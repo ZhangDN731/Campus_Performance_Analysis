@@ -2256,11 +2256,11 @@ function stuModalMsg(text, type){
 function stuShowAdd(){
   if(!currentAccount) return;
   const role = stuRole();
-  const campus = stuRole() === 'admin' ? '' : (currentAccount.campus || '');
-  const cls = role === 'homeroom' ? (currentAccount.cls || '') : '';
+  const campus = role === 'admin' ? (stuUI.campus || '') : (currentAccount.campus || '');
+  const cls = role === 'homeroom' ? (currentAccount.cls || '') : (stuUI.cls || '');
   const campusField = role === 'admin'
     ? '<div class="stu-form-group"><label>校区</label><select id="stuAddCampus" onchange="stuAddCampusChanged()">' +
-      stuCampusOptions().map(c => '<option value="' + esc2(c) + '">' + esc2(c.replace('校区', '')) + '</option>').join('') + '</select></div>'
+      stuCampusOptions().map(c => '<option value="' + esc2(c) + '"' + (campus === c ? ' selected' : '') + '>' + esc2(c.replace('校区', '')) + '</option>').join('') + '</select></div>'
     : '<div class="stu-form-group"><label>校区</label><input type="text" value="' + esc2(campus.replace('校区', '')) + '" readonly></div>';
   const clsField = role === 'homeroom'
     ? '<div class="stu-form-group"><label>班级</label><input type="text" value="' + esc2(cls) + '" readonly></div>'
@@ -2322,7 +2322,7 @@ function stuShowTransfer(id){
   if(!s) return alert('找不到该学生，请刷新后重试。');
   if(stuStatusName(s) !== '在读') return alert('只有“在读”学生可以转班。');
   const campuses = stuCanCrossCampus() ? stuCampusOptions() : [stuFixedCampus()].filter(Boolean);
-  const options = campuses.map(c => '<option value="' + esc2(c) + '">' + esc2(c.replace('校区', '')) + '</option>').join('');
+  const options = campuses.map(c => '<option value="' + esc2(c) + '"' + (c === s.campus ? ' selected' : '') + '>' + esc2(c.replace('校区', '')) + '</option>').join('');
   stuModalOpen(
     '<h3>转班 / 转校区</h3>' +
     '<p>转班后生成新的当前考号，旧考号保留在考号历史；原班级历史成绩不会被搬到新班。</p>' +
