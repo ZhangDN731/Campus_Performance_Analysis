@@ -127,7 +127,12 @@
   }
   async function apiGetMaster() {
     if (!CFG.token) throw new Error('未配置 GitHub Token');
-    var res = await fetch(contentsUrl() + '&t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store', signal: timeoutSignal(15000) });
+    var res;
+    try {
+      res = await fetch(contentsUrl() + '&t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store', signal: timeoutSignal(15000) });
+    } catch (e) {
+      throw new Error('无法连接 GitHub API（超时或网络受限），请检查代理后重试');
+    }
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('读取学生主档失败：HTTP ' + res.status);
     var j = await res.json();
@@ -178,12 +183,17 @@
       branch: CFG.branch
     };
     if (remote && remote.sha) body.sha = remote.sha;
-    var res = await fetch(CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH, {
-      method: 'PUT',
-      headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders()),
-      body: JSON.stringify(body),
-      signal: timeoutSignal(15000)
-    });
+    var res;
+    try {
+      res = await fetch(CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH, {
+        method: 'PUT',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders()),
+        body: JSON.stringify(body),
+        signal: timeoutSignal(15000)
+      });
+    } catch (e) {
+      throw new Error('无法连接 GitHub API（超时或网络受限），请检查代理后重试');
+    }
     if (!res.ok) {
       var err = '';
       try { err = (await res.json()).message || ''; } catch (e) {}
