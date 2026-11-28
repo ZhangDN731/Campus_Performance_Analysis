@@ -295,6 +295,65 @@ body.role-homeroom .campus-grid{grid-template-columns:1fr}
 .dean-sync.err{color:#b91c1c}
 .dean-search{height:32px;border:1px solid #d8dee9;border-radius:9px;padding:0 10px;font-size:.78rem;min-width:170px}
 .dean-empty{color:#94a3b8;font-size:.78rem;padding:10px 2px}
+
+/* ===== 学生管理：主档、赋号、转班/转校、状态变更 ===== */
+.student-panel{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 2px 8px}
+.stu-card{background:#fff;border:1px solid #e5eaf4;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.stu-card h3{margin:0 0 4px;font-size:.92rem;color:#1e293b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stu-card p.tip{margin:0 0 10px;font-size:.76rem;line-height:1.7;color:#64748b}
+.stu-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:12px}
+.stu-stat{background:#f8fafc;border:1px solid #eef2f7;border-radius:11px;padding:10px 12px;text-align:center}
+.stu-stat b{display:block;font-size:1.18rem;line-height:1.2;color:#312e81;font-variant-numeric:tabular-nums}
+.stu-stat span{display:block;margin-top:3px;font-size:.7rem;color:#64748b;font-weight:700}
+.stu-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stu-tools input[type=text],.stu-tools select{height:34px;border:1px solid #d8dee9;border-radius:9px;padding:0 10px;font-size:.8rem;background:#fff;color:#0f172a;font-family:inherit}
+.stu-tools input[type=text]{min-width:180px;flex:1 1 180px}
+.stu-scope{height:34px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid #e0e7ff;border-radius:9px;background:#f8faff;color:#3730a3;font-size:.78rem;font-weight:700}
+.stu-tools .stu-add{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.stu-tools .stu-add:hover{background:#4338ca}
+.stu-btn-sm{padding:5px 10px;border-radius:8px;border:1px solid #dbe2ea;background:#fff;color:#334155;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.stu-btn-sm:hover{background:#f8fafc}
+.stu-btn-sm.primary{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
+.stu-btn-sm.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.stu-table-wrap{border:1px solid #eef2f7;border-radius:11px;overflow:auto;max-height:calc(100vh - 390px);min-height:180px}
+.stu-table{width:100%;border-collapse:collapse;min-width:0;font-size:.78rem;table-layout:fixed}
+.stu-table thead th{position:sticky;top:0;background:#f8fafc;color:#64748b;font-size:.7rem;font-weight:800;text-align:left;padding:9px 10px;border-bottom:1px solid #eef2f7;z-index:1}
+.stu-table tbody td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:middle}
+.stu-table tbody tr:hover{background:#f8faff}
+.stu-table .no{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;color:#3730a3;white-space:nowrap}
+.stu-table .id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#64748b;white-space:nowrap}
+.stu-table .stu-sub{display:block;margin-top:2px;color:#94a3b8;font-size:.66rem;font-weight:500;line-height:1.35}
+.stu-table .stu-sub span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.stu-status{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:800;white-space:nowrap}
+.stu-status.s0{background:#f0fdf4;color:#15803d}
+.stu-status.s1{background:#eff6ff;color:#1d4ed8}
+.stu-status.s2{background:#fff7ed;color:#c2410c}
+.stu-status.s3{background:#f5f3ff;color:#6d28d9}
+.stu-status.s4{background:#fef2f2;color:#b91c1c}
+.stu-actions{display:flex;gap:5px;flex-wrap:nowrap}
+.stu-note{font-size:.74rem;line-height:1.7;color:#64748b;margin:8px 2px 0}
+.stu-empty{color:#94a3b8;font-size:.8rem;padding:26px 10px;text-align:center}
+.stu-modal-mask{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:18px}
+.stu-modal{width:min(520px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 30px 70px rgba(2,6,23,.35);border:1px solid #e2e8f0}
+.stu-modal h3{font-size:1rem;font-weight:800;color:#1e293b;margin:0 0 4px}
+.stu-modal p{font-size:.76rem;line-height:1.65;color:#64748b;margin:0 0 12px}
+.stu-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stu-form-group{margin-bottom:12px}
+.stu-form-group label{display:block;font-size:.76rem;font-weight:800;color:#475569;margin-bottom:5px}
+.stu-form-group input,.stu-form-group select,.stu-form-group textarea{width:100%;border:1px solid #d8dee9;border-radius:9px;padding:9px 11px;font-size:.84rem;font-family:inherit;background:#fff;color:#0f172a}
+.stu-form-group textarea{min-height:70px;resize:vertical}
+.stu-form-group input:focus,.stu-form-group select:focus,.stu-form-group textarea:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.stu-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.stu-modal-actions .stu-btn-sm{padding:8px 14px}
+.stu-form-msg{font-size:.76rem;color:#b91c1c;min-height:18px;margin-top:4px}
+.stu-info-box{background:#f8fafc;border:1px solid #eef2f7;border-radius:10px;padding:9px 11px;font-size:.78rem;line-height:1.7;color:#475569;margin-bottom:12px}
+.stu-info-box b{color:#3730a3}
+@media(max-width:760px){
+  .stu-form-row{grid-template-columns:1fr}
+  .stu-table-wrap{max-height:none}
+  .stu-tools input[type=text]{flex:1 1 100%}
+  .stu-tools select{flex:1}
+}
 </style>
 </head>
 <body>
@@ -342,6 +401,7 @@ body.role-homeroom .campus-grid{grid-template-columns:1fr}
       <button type="button" class="on" id="tabUploadBtn" onclick="switchAdminTab('upload')">成绩上传</button>
       <button type="button" id="tabTeacherBtn" onclick="switchAdminTab('teacher')">账号管理</button>
       <button type="button" id="tabDeanBtn" onclick="switchAdminTab('dean')" style="display:none">本校区账号</button>
+      <button type="button" id="tabStudentBtn" onclick="switchAdminTab('student')">学生管理</button>
     </div>
 
     <div class="upload-cols" id="uploadCols">
@@ -441,8 +501,14 @@ body.role-homeroom .campus-grid{grid-template-columns:1fr}
 
     <div class="dean-panel" id="deanPanel" style="display:none"></div>
 
+    <div class="student-panel" id="studentPanel" style="display:none"></div>
+
     <a href="../index.html" class="back-link">← 返回首页</a>
   </div>
+</div>
+
+<div class="stu-modal-mask" id="stuModal" style="display:none" onclick="stuModalClose(event)">
+  <div class="stu-modal" id="stuModalBox" onclick="event.stopPropagation()"></div>
 </div>
 
 <script>
@@ -578,26 +644,39 @@ async function sharedAccountAsync(user, pass, campusHint){
 }
 function switchAdminTab(mode){
   const panel = $('teacherPanel'), cols = $('uploadCols');
-  const dean = $('deanPanel');
-  const upBtn = $('tabUploadBtn'), tBtn = $('tabTeacherBtn'), dBtn = $('tabDeanBtn');
+  const dean = $('deanPanel'), students = $('studentPanel');
+  const upBtn = $('tabUploadBtn'), tBtn = $('tabTeacherBtn'), dBtn = $('tabDeanBtn'), sBtn = $('tabStudentBtn');
   const isDean = currentAccount && currentAccount.role === 'dean';
+  const roleHint = $('roleHint');
+  if(roleHint) roleHint.style.display = mode === 'upload' ? 'block' : 'none';
   document.body.classList.toggle('teacher-mode', mode === 'teacher');
   document.body.classList.toggle('dean-mode', mode === 'dean');
+  document.body.classList.toggle('student-mode', mode === 'student');
   if(mode === 'teacher'){
     cols.style.display = 'none'; panel.style.display = 'block';
     if(dean) dean.style.display = 'none';
-    if(upBtn) upBtn.classList.remove('on'); if(tBtn) tBtn.classList.add('on'); if(dBtn) dBtn.classList.remove('on');
+    if(students) students.style.display = 'none';
+    if(upBtn) upBtn.classList.remove('on'); if(tBtn) tBtn.classList.add('on'); if(dBtn) dBtn.classList.remove('on'); if(sBtn) sBtn.classList.remove('on');
     /* 直接在本页容器里打开管理台，不再内嵌校区页 iframe */
     if (window.__openAdmin) window.__openAdmin('users');
   }else if(mode === 'dean' && isDean){
     cols.style.display = 'none'; panel.style.display = 'none';
+    if(students) students.style.display = 'none';
     if(dean) dean.style.display = 'block';
-    if(upBtn) upBtn.classList.remove('on'); if(tBtn) tBtn.classList.remove('on'); if(dBtn) dBtn.classList.add('on');
+    if(upBtn) upBtn.classList.remove('on'); if(tBtn) tBtn.classList.remove('on'); if(dBtn) dBtn.classList.add('on'); if(sBtn) sBtn.classList.remove('on');
     renderDeanPanel();
+  }else if(mode === 'student'){
+    cols.style.display = 'none'; panel.style.display = 'none';
+    if(dean) dean.style.display = 'none';
+    if(students) students.style.display = 'block';
+    if(upBtn) upBtn.classList.remove('on'); if(tBtn) tBtn.classList.remove('on'); if(dBtn) dBtn.classList.remove('on'); if(sBtn) sBtn.classList.add('on');
+    if (window.Auth && typeof window.Auth.closeAdmin === 'function') window.Auth.closeAdmin();
+    renderStudentPanel();
   }else{
     panel.style.display = 'none'; cols.style.display = '';
     if(dean) dean.style.display = 'none';
-    if(tBtn) tBtn.classList.remove('on'); if(upBtn) upBtn.classList.add('on'); if(dBtn) dBtn.classList.remove('on');
+    if(students) students.style.display = 'none';
+    if(tBtn) tBtn.classList.remove('on'); if(upBtn) upBtn.classList.add('on'); if(dBtn) dBtn.classList.remove('on'); if(sBtn) sBtn.classList.remove('on');
     if (window.Auth && typeof window.Auth.closeAdmin === 'function') window.Auth.closeAdmin();
   }
 }
@@ -688,10 +767,11 @@ async function showUploadPage(){
   if(role === 'homeroom') document.body.classList.add('role-homeroom');
   $('currentUser').textContent = currentAccount.label + '（' + currentAccount.user + '）';
   const adminTabs = $('adminTabs');
-  adminTabs.style.display = (role === 'admin' || role === 'dean') ? 'flex' : 'none';
-  const tBtn = $('tabTeacherBtn'), dBtn = $('tabDeanBtn'), uBtn = $('tabUploadBtn');
+  adminTabs.style.display = (role === 'admin' || role === 'dean' || role === 'homeroom') ? 'flex' : 'none';
+  const tBtn = $('tabTeacherBtn'), dBtn = $('tabDeanBtn'), uBtn = $('tabUploadBtn'), sBtn = $('tabStudentBtn');
   if(tBtn) tBtn.style.display = role === 'admin' ? '' : 'none';
   if(dBtn) dBtn.style.display = role === 'dean' ? '' : 'none';
+  if(sBtn) sBtn.style.display = (role === 'admin' || role === 'dean' || role === 'homeroom') ? '' : 'none';
   if(uBtn) uBtn.style.display = '';
   if(role === 'dean' && dBtn){
     /* 教务默认仍看上传页，需要时可切到「本校区账号」 */
@@ -1952,6 +2032,398 @@ function renderDeanPanel(){
 function esc2(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
+
+/* ==================== 学生管理：主档 / 赋号 / 转班转校 / 状态变更 ==================== */
+const stuUI = { campus: '', cls: '', status: '全部', q: '', busy: false };
+const STU_STATUS = ['在读', '休学', '转出', '毕业', '作废'];
+
+function stuRole(){ return (currentAccount && currentAccount.role) || ''; }
+function stuFixedCampus(){
+  if(stuRole() === 'admin') return '';
+  return (currentAccount && currentAccount.campus) || '';
+}
+function stuFixedCls(){
+  if(stuRole() !== 'homeroom') return '';
+  return (currentAccount && currentAccount.cls) || '';
+}
+function stuCanMove(){ return stuRole() === 'admin' || stuRole() === 'dean'; }
+function stuCanCrossCampus(){ return stuRole() === 'admin'; }
+function stuStatusName(s){ return (s && s.status) || '在读'; }
+function stuStatusClass(s){
+  const st = stuStatusName(s);
+  return st === '在读' ? 's0' : st === '休学' ? 's1' : st === '转出' ? 's2' : st === '毕业' ? 's3' : 's4';
+}
+function stuClassSort(a, b){
+  const ma = String(a).match(/^(\d+)类(?:(\d+))?$/), mb = String(b).match(/^(\d+)类(?:(\d+))?$/);
+  if(ma && mb){
+    const x = Number(ma[1]) - Number(mb[1]);
+    if(x) return x;
+    return Number(ma[2] || 1) - Number(mb[2] || 1);
+  }
+  return String(a).localeCompare(String(b), 'zh');
+}
+function stuBaseStudents(){
+  const data = StudentRegistry.getData();
+  if(!data) return [];
+  const campus = stuFixedCampus(), cls = stuFixedCls();
+  return (data.students || []).filter(s => {
+    if(campus && s.campus !== campus) return false;
+    if(cls && s.cls !== cls) return false;
+    if(stuUI.campus && s.campus !== stuUI.campus) return false;
+    return true;
+  });
+}
+function stuFilteredStudents(){
+  const q = stuUI.q.trim().toLowerCase();
+  let list = stuBaseStudents();
+  if(stuUI.campus) list = list.filter(s => s.campus === stuUI.campus);
+  if(stuUI.cls) list = list.filter(s => s.cls === stuUI.cls);
+  if(stuUI.status && stuUI.status !== '全部') list = list.filter(s => stuStatusName(s) === stuUI.status);
+  if(q) list = list.filter(s => [s.no, s.id, s.name, s.campus, s.cls, s.status].some(v => String(v || '').toLowerCase().indexOf(q) >= 0));
+  return list.sort((a, b) => String(a.campus || '').localeCompare(String(b.campus || ''), 'zh') || stuClassSort(a.cls, b.cls) || String(a.no || '').localeCompare(String(b.no || '')));
+}
+function stuClassOptions(){
+  const base = stuBaseStudents().filter(s => !stuUI.campus || s.campus === stuUI.campus);
+  return Array.from(new Set(base.map(s => s.cls))).sort(stuClassSort);
+}
+function stuCampusOptions(){
+  if(stuRole() !== 'admin') return [stuFixedCampus()].filter(Boolean);
+  const names = (StudentRegistry.campusNames() || []).slice();
+  return names.length ? names : ['龙泉校区', '星耀校区', '睿智校区', '廊坊校区'];
+}
+function stuClassDatalist(campus){
+  const data = StudentRegistry.getData();
+  const list = ((data && data.students) || []).filter(s => !campus || s.campus === campus);
+  const names = Array.from(new Set(list.map(s => s.cls))).sort(stuClassSort);
+  return names.map(c => '<option value="' + esc2(c) + '"></option>').join('');
+}
+function stuUpdateRosterCache(campus){
+  try{
+    if(window.__CLASS_ROSTER__ && campus) window.__CLASS_ROSTER__[campus] = StudentRegistry.rosterFor(campus);
+  }catch(e){}
+}
+function stuSummaryHtml(){
+  const base = stuBaseStudents();
+  const counts = { total: base.length, 在读: 0, 休学: 0, 转出: 0, 其他: 0 };
+  base.forEach(s => {
+    const st = stuStatusName(s);
+    if(st === '在读') counts.在读++;
+    else if(st === '休学') counts.休学++;
+    else if(st === '转出') counts.转出++;
+    else counts.其他++;
+  });
+  return [
+    ['档案总数', counts.total],
+    ['在读', counts.在读],
+    ['休学', counts.休学],
+    ['转出', counts.转出],
+    ['毕业/作废', counts.其他]
+  ].map(x => '<div class="stu-stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('');
+}
+function stuPermissionNote(){
+  if(stuRole() === 'admin') return '管理员可跨校区操作。新增学生自动赋号；转班、转校区、休学、转出、毕业、作废全部写入异动记录，系统不提供物理删除。';
+  if(stuRole() === 'dean') return '教务可新增本校区学生、在本校区内转班、调整状态；跨校区转学请联系管理员。所有操作写入异动记录，不能物理删除学生。';
+  return '班主任只能新增本班学生，可查看本班全部学生；转班、转校区、休学、转出等请联系校区教务，不能删除学生。';
+}
+function renderStudentPanel(){
+  const panel = $('studentPanel');
+  if(!panel || !currentAccount) return;
+  if(!window.StudentRegistry){ panel.innerHTML = '<div class="stu-empty">学生主档模块尚未加载，请刷新页面。</div>'; return; }
+  panel.innerHTML = '<div class="stu-empty">正在读取学生主档…</div>';
+  StudentRegistry.load().then(() => {
+    if(stuRole() !== 'admin') stuUI.campus = stuFixedCampus();
+    if(stuRole() === 'homeroom') stuUI.cls = stuFixedCls();
+    const campusFilter = stuRole() === 'admin'
+      ? '<select id="stuCampusFilter" onchange="stuOnCampusChange()"><option value="">全部校区</option>' + stuCampusOptions().map(c => '<option value="' + esc2(c) + '"' + (stuUI.campus === c ? ' selected' : '') + '>' + esc2(c.replace('校区', '')) + '</option>').join('') + '</select>'
+      : '<span class="stu-scope">' + esc2((currentAccount.campus || '') + ' · ' + (currentAccount.role === 'homeroom' ? (currentAccount.cls || '') : '全校区')) + '</span>';
+    const classFilter = stuRole() === 'homeroom' ? '' :
+      '<select id="stuClassFilter" onchange="stuOnClassChange()"><option value="">全部班级</option>' +
+      stuClassOptions().map(c => '<option value="' + esc2(c) + '"' + (stuUI.cls === c ? ' selected' : '') + '>' + esc2(c) + '</option>').join('') + '</select>';
+    panel.innerHTML =
+      '<div class="stu-card">' +
+        '<h3>学生主档 <span style="font-size:.72rem;color:#64748b;font-weight:600">10 位当前考号 · 永久档案号</span></h3>' +
+        '<p class="tip">' + esc2(stuPermissionNote()) + '</p>' +
+        '<div class="stu-summary" id="stuSummary">' + stuSummaryHtml() + '</div>' +
+        '<div class="stu-tools">' +
+          campusFilter + classFilter +
+          '<select id="stuStatusFilter" onchange="stuOnStatusChange()"><option value="全部"' + (stuUI.status === '全部' ? ' selected' : '') + '>全部状态</option>' +
+            STU_STATUS.map(st => '<option value="' + st + '"' + (stuUI.status === st ? ' selected' : '') + '>' + st + '</option>').join('') +
+          '</select>' +
+          '<input type="text" id="stuSearch" value="' + esc2(stuUI.q) + '" placeholder="搜索姓名 / 考号 / 班级">' +
+          '<button type="button" class="stu-btn-sm stu-add" onclick="stuShowAdd()">+ 新增学生</button>' +
+          '<button type="button" class="stu-btn-sm" onclick="stuDownloadMaster()">下载学生主档</button>' +
+          '<button type="button" class="stu-btn-sm" onclick="stuRefresh()">刷新</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stu-card">' +
+        '<h3>学生名单 <span id="stuCount" style="font-weight:600;color:#64748b;font-size:.75rem"></span></h3>' +
+        '<div id="stuList"></div>' +
+        '<div id="stuNote" class="stu-note"></div>' +
+      '</div>';
+    const inp = $('stuSearch');
+    if(inp){
+      inp.addEventListener('input', () => {
+        stuUI.q = inp.value;
+        clearTimeout(window.__STU_T);
+        window.__STU_T = setTimeout(stuRenderList, 220);
+      });
+    }
+    stuRenderList();
+  }).catch(e => {
+    panel.innerHTML = '<div class="stu-empty">学生主档读取失败：' + esc2(e.message || '网络异常') + '</div>';
+  });
+}
+function stuOnCampusChange(){
+  const el = $('stuCampusFilter');
+  stuUI.campus = el ? el.value : '';
+  stuUI.cls = '';
+  renderStudentPanel();
+}
+function stuOnClassChange(){
+  const el = $('stuClassFilter');
+  stuUI.cls = el ? el.value : '';
+  stuRenderList();
+}
+function stuOnStatusChange(){
+  const el = $('stuStatusFilter');
+  stuUI.status = el ? (el.value || '全部') : '全部';
+  stuRenderList();
+}
+function stuRenderList(){
+  const box = $('stuList'), cnt = $('stuCount'), note = $('stuNote');
+  if(!box) return;
+  const list = stuFilteredStudents();
+  if(cnt) cnt.textContent = '共 ' + list.length + ' 人';
+  const show = list.slice(0, 300);
+  if(!list.length){
+    box.innerHTML = '<div class="stu-empty">没有符合条件的学生。可调整筛选，或新增学生。</div>';
+  }else{
+    box.innerHTML = '<div class="stu-table-wrap"><table class="stu-table"><thead><tr>' +
+      '<th style="width:120px">当前考号</th><th>学生</th><th style="width:104px">校区 / 班级</th><th style="width:62px">状态</th><th style="width:124px">操作</th>' +
+      '</tr></thead><tbody>' + show.map(s => {
+        const manage = stuCanMove();
+        let actions = '<span style="color:#94a3b8">仅查看</span>';
+        if(manage){
+          actions = '<div class="stu-actions">' +
+            (stuStatusName(s) === '在读' ? '<button type="button" class="stu-btn-sm primary" onclick="stuShowTransfer(\'' + esc2(s.id) + '\')">转班</button>' : '') +
+            '<button type="button" class="stu-btn-sm" onclick="stuShowStatus(\'' + esc2(s.id) + '\')">状态</button>' +
+          '</div>';
+        }
+        return '<tr>' +
+          '<td class="no">' + esc2(s.no) + '</td>' +
+          '<td><b>' + esc2(s.name) + '</b><span class="stu-sub">档案 <span>' + esc2(s.id) + '</span> · 更新 ' + esc2(String(s.lastChange || '—').slice(5)) + '</span></td>' +
+          '<td>' + esc2(String(s.campus || '').replace('校区', '')) + ' · ' + esc2(s.cls) + '</td>' +
+          '<td><span class="stu-status ' + stuStatusClass(s) + '">' + esc2(stuStatusName(s)) + '</span></td>' +
+          '<td>' + actions + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  if(note) note.textContent = list.length > 300 ? ('为保证页面流畅，当前只显示前 300 人；还有 ' + (list.length - 300) + ' 人，请用搜索或筛选缩小范围。') : '';
+}
+async function stuRefresh(){
+  try{
+    await StudentRegistry.load({fresh:true, api:true});
+    if(window.__CLASS_ROSTER__){
+      (StudentRegistry.campusNames() || []).forEach(c => stuUpdateRosterCache(c));
+    }
+    renderStudentPanel();
+  }catch(e){ alert('刷新失败：' + (e.message || '网络异常')); }
+}
+function stuDownloadMaster(){
+  try{
+    if(!StudentRegistry.getData()) throw new Error('学生主档尚未加载');
+    const name = StudentRegistry.downloadMaster();
+    if(window.__STU_MSG) window.__STU_MSG = name;
+  }catch(e){ alert('下载失败：' + (e.message || '未知错误')); }
+}
+function stuModalOpen(html){
+  const mask = $('stuModal'), box = $('stuModalBox');
+  if(!mask || !box) return;
+  box.innerHTML = html;
+  mask.style.display = 'flex';
+}
+function stuModalClose(ev){
+  if(ev && ev.target && ev.target !== $('stuModal') && ev.target.closest && ev.target.closest('.stu-modal')) return;
+  const mask = $('stuModal');
+  if(mask) mask.style.display = 'none';
+}
+function stuModalMsg(text, type){
+  const el = $('stuFormMsg');
+  if(!el) return;
+  el.style.color = type === 'ok' ? '#15803d' : '#b91c1c';
+  el.textContent = text;
+}
+function stuShowAdd(){
+  if(!currentAccount) return;
+  const role = stuRole();
+  const campus = stuRole() === 'admin' ? '' : (currentAccount.campus || '');
+  const cls = role === 'homeroom' ? (currentAccount.cls || '') : '';
+  const campusField = role === 'admin'
+    ? '<div class="stu-form-group"><label>校区</label><select id="stuAddCampus" onchange="stuAddCampusChanged()">' +
+      stuCampusOptions().map(c => '<option value="' + esc2(c) + '">' + esc2(c.replace('校区', '')) + '</option>').join('') + '</select></div>'
+    : '<div class="stu-form-group"><label>校区</label><input type="text" value="' + esc2(campus.replace('校区', '')) + '" readonly></div>';
+  const clsField = role === 'homeroom'
+    ? '<div class="stu-form-group"><label>班级</label><input type="text" value="' + esc2(cls) + '" readonly></div>'
+    : '<div class="stu-form-group"><label>班级</label><input type="text" id="stuAddCls" list="stuAddClsList" value="' + esc2(cls) + '" placeholder="如 1类、2类1"><datalist id="stuAddClsList">' + stuClassDatalist(campus) + '</datalist></div>';
+  stuModalOpen(
+    '<h3>新增学生</h3>' +
+    '<p>提交后系统按 10 位规则自动赋号，写入学生主档并同步 GitHub。不可手工指定考号，也不提供删除。</p>' +
+    '<div class="stu-form-row">' + campusField + clsField + '</div>' +
+    '<div class="stu-form-group"><label>学生姓名</label><input type="text" id="stuAddName" placeholder="请输入真实姓名" autocomplete="off"></div>' +
+    '<div class="stu-form-group"><label>备注（可选）</label><input type="text" id="stuAddRemark" placeholder="如 招生来源、原学校"></div>' +
+    '<div class="stu-form-msg" id="stuFormMsg"></div>' +
+    '<div class="stu-modal-actions"><button type="button" class="stu-btn-sm" onclick="stuModalClose()">取消</button><button type="button" class="stu-btn-sm primary" id="stuAddSubmit" onclick="stuAddSave()">确认新增并赋号</button></div>'
+  );
+  const name = $('stuAddName'); if(name) name.focus();
+}
+function stuAddCampusChanged(){
+  const el = $('stuAddCampus');
+  const campus = el ? el.value : '';
+  const dl = $('stuAddClsList');
+  if(dl) dl.innerHTML = stuClassDatalist(campus);
+}
+async function stuAddSave(){
+  if(stuUI.busy) return;
+  const name = ($('stuAddName') ? $('stuAddName').value : '').trim();
+  const remark = ($('stuAddRemark') ? $('stuAddRemark').value : '').trim();
+  const role = stuRole();
+  const campus = role === 'admin' ? ($('stuAddCampus') ? $('stuAddCampus').value : '') : (currentAccount.campus || '');
+  const cls = role === 'homeroom' ? (currentAccount.cls || '') : (($('stuAddCls') ? $('stuAddCls').value : '') || '').trim();
+  if(!name) return stuModalMsg('请填写学生姓名。');
+  if(!campus) return stuModalMsg('请选择校区。');
+  if(!cls) return stuModalMsg('请填写班级，如 1类、2类1。');
+  stuUI.busy = true;
+  const btn = $('stuAddSubmit'); if(btn) btn.disabled = true;
+  stuModalMsg('正在写入学生主档并同步 GitHub，请稍候…', 'ok');
+  try{
+    await StudentRegistry.load();
+    const s = StudentRegistry.addStudent(campus, cls, name, {
+      applicant: (currentAccount.label || currentAccount.user || ''),
+      reason: '学生管理新增并自动赋号',
+      remark: remark
+    });
+    await StudentRegistry.save({ message: '学生管理：新增 ' + campus + ' ' + cls + ' ' + name + '（' + s.no + '）' });
+    stuUpdateRosterCache(campus);
+    stuUI.campus = campus; stuUI.cls = cls; stuUI.status = '全部'; stuUI.q = '';
+    stuModalClose();
+    renderStudentPanel();
+    setTimeout(() => alert('已新增 ' + name + '，当前考号：' + s.no + '\n已写入学生主档并同步 GitHub。'), 20);
+  }catch(e){
+    await StudentRegistry.load({fresh:true, api:true}).catch(() => {});
+    stuModalMsg(e.message || '保存失败');
+  }finally{
+    stuUI.busy = false;
+    const b = $('stuAddSubmit'); if(b) b.disabled = false;
+  }
+}
+function stuShowTransfer(id){
+  if(!stuCanMove()) return;
+  const s = StudentRegistry.findByAnyNo(id);
+  if(!s) return alert('找不到该学生，请刷新后重试。');
+  if(stuStatusName(s) !== '在读') return alert('只有“在读”学生可以转班。');
+  const campuses = stuCanCrossCampus() ? stuCampusOptions() : [stuFixedCampus()].filter(Boolean);
+  const options = campuses.map(c => '<option value="' + esc2(c) + '">' + esc2(c.replace('校区', '')) + '</option>').join('');
+  stuModalOpen(
+    '<h3>转班 / 转校区</h3>' +
+    '<p>转班后生成新的当前考号，旧考号保留在考号历史；原班级历史成绩不会被搬到新班。</p>' +
+    '<div class="stu-info-box">学生：<b>' + esc2(s.name) + '</b>　原校区：<b>' + esc2(s.campus) + '</b>　原班级：<b>' + esc2(s.cls) + '</b><br>当前考号：<b>' + esc2(s.no) + '</b>　永久档案号：<b>' + esc2(s.id) + '</b></div>' +
+    '<div class="stu-form-row">' +
+      '<div class="stu-form-group"><label>目标校区</label><select id="stuMoveCampus" onchange="stuMoveCampusChanged()">' + options + '</select></div>' +
+      '<div class="stu-form-group"><label>目标班级</label><input type="text" id="stuMoveCls" list="stuMoveClsList" value="" placeholder="如 2类1"><datalist id="stuMoveClsList">' + stuClassDatalist(campuses[0] || '') + '</datalist></div>' +
+    '</div>' +
+    '<div class="stu-form-group"><label>转班原因</label><input type="text" id="stuMoveReason" placeholder="如 校区调整、班级重编"></div>' +
+    '<div class="stu-form-msg" id="stuFormMsg"></div>' +
+    '<div class="stu-modal-actions"><button type="button" class="stu-btn-sm" onclick="stuModalClose()">取消</button><button type="button" class="stu-btn-sm primary" id="stuMoveSubmit" onclick="stuTransferSave(\'' + esc2(s.id) + '\')">确认转班</button></div>'
+  );
+  const mc = $('stuMoveCampus'); if(mc && mc.value === s.campus) { const cl = $('stuMoveCls'); if(cl) cl.value = s.cls; }
+}
+function stuMoveCampusChanged(){
+  const el = $('stuMoveCampus');
+  const dl = $('stuMoveClsList');
+  if(dl) dl.innerHTML = stuClassDatalist(el ? el.value : '');
+  const cl = $('stuMoveCls'); if(cl) cl.value = '';
+}
+async function stuTransferSave(id){
+  if(stuUI.busy) return;
+  const s = StudentRegistry.findByAnyNo(id);
+  if(!s) return stuModalMsg('找不到该学生。');
+  const targetCampus = ($('stuMoveCampus') ? $('stuMoveCampus').value : '') || '';
+  const targetCls = (($('stuMoveCls') ? $('stuMoveCls').value : '') || '').trim();
+  const reason = (($('stuMoveReason') ? $('stuMoveReason').value : '') || '').trim();
+  if(!targetCampus || !targetCls) return stuModalMsg('请选择目标校区并填写目标班级。');
+  if(targetCampus === s.campus && targetCls === s.cls) return stuModalMsg('目标校区和班级与原班级相同，无需转班。');
+  try{ StudentRegistry.classParts(targetCls); }catch(e){ return stuModalMsg(e.message); }
+  if(!stuCanCrossCampus() && targetCampus !== s.campus) return stuModalMsg('跨校区转学只能由管理员操作。');
+  stuUI.busy = true;
+  const btn = $('stuMoveSubmit'); if(btn) btn.disabled = true;
+  stuModalMsg('正在写入新考号并同步 GitHub，请稍候…', 'ok');
+  try{
+    const oldNo = s.no, oldCampus = s.campus, oldCls = s.cls;
+    const moved = StudentRegistry.transferStudent(s.id, targetCampus, targetCls, {
+      applicant: (currentAccount.label || currentAccount.user || ''),
+      reason: reason || '学生管理转班'
+    });
+    await StudentRegistry.save({ message: '学生管理：' + moved.name + ' 转班 ' + oldCls + ' → ' + targetCls + '（' + oldNo + ' → ' + moved.no + '）' });
+    stuUpdateRosterCache(oldCampus); stuUpdateRosterCache(targetCampus);
+    stuModalClose();
+    renderStudentPanel();
+    setTimeout(() => alert(moved.name + ' 已转班：' + oldCampus + ' ' + oldCls + ' → ' + targetCampus + ' ' + targetCls + '\n新考号：' + moved.no + '\n旧考号 ' + oldNo + ' 已保留在考号历史。'), 20);
+  }catch(e){
+    await StudentRegistry.load({fresh:true, api:true}).catch(() => {});
+    stuModalMsg(e.message || '转班失败');
+  }finally{
+    stuUI.busy = false;
+    const b = $('stuMoveSubmit'); if(b) b.disabled = false;
+  }
+}
+function stuShowStatus(id){
+  if(!stuCanMove()) return;
+  const s = StudentRegistry.findByAnyNo(id);
+  if(!s) return alert('找不到该学生，请刷新后重试。');
+  stuModalOpen(
+    '<h3>变更学生状态</h3>' +
+    '<p>状态变更不会删除学生，也不改动历史成绩和考号历史；作废后仍保留档案记录。</p>' +
+    '<div class="stu-info-box">学生：<b>' + esc2(s.name) + '</b>　' + esc2(s.campus) + ' · ' + esc2(s.cls) + '　当前考号：<b>' + esc2(s.no) + '</b><br>当前状态：<b>' + esc2(stuStatusName(s)) + '</b></div>' +
+    '<div class="stu-form-group"><label>调整为</label><select id="stuStatusSel">' +
+      STU_STATUS.map(st => '<option value="' + st + '"' + (st === stuStatusName(s) ? ' selected' : '') + '>' + st + '</option>').join('') +
+    '</select></div>' +
+    '<div class="stu-form-group"><label>变更原因</label><input type="text" id="stuStatusReason" placeholder="如 休学、转出、毕业"></div>' +
+    '<div class="stu-form-msg" id="stuFormMsg"></div>' +
+    '<div class="stu-modal-actions"><button type="button" class="stu-btn-sm" onclick="stuModalClose()">取消</button><button type="button" class="stu-btn-sm primary" id="stuStatusSubmit" onclick="stuStatusSave(\'' + esc2(s.id) + '\')">确认变更</button></div>'
+  );
+}
+async function stuStatusSave(id){
+  if(stuUI.busy) return;
+  const s = StudentRegistry.findByAnyNo(id);
+  if(!s) return stuModalMsg('找不到该学生。');
+  const status = $('stuStatusSel') ? $('stuStatusSel').value : '';
+  const reason = (($('stuStatusReason') ? $('stuStatusReason').value : '') || '').trim();
+  if(!status) return stuModalMsg('请选择状态。');
+  if(status === stuStatusName(s)) return stuModalMsg('状态没有变化。');
+  if(status !== '在读' && !reason) return stuModalMsg('请填写变更原因。');
+  if(status === '作废' && !confirm('确认作废 ' + s.name + ' 的学生档案？\n不会物理删除，历史记录会保留，可联系管理员恢复为在读。')) return;
+  stuUI.busy = true;
+  const btn = $('stuStatusSubmit'); if(btn) btn.disabled = true;
+  stuModalMsg('正在写入异动记录并同步 GitHub，请稍候…', 'ok');
+  try{
+    const old = stuStatusName(s);
+    StudentRegistry.setStatus(s.id, status, {
+      applicant: (currentAccount.label || currentAccount.user || ''),
+      reason: reason || '学生管理状态变更'
+    });
+    await StudentRegistry.save({ message: '学生管理：' + s.name + ' 状态 ' + old + ' → ' + status });
+    stuUpdateRosterCache(s.campus);
+    stuModalClose();
+    renderStudentPanel();
+    setTimeout(() => alert(s.name + ' 状态已变更为：' + status + '\n档案仍保留，可在学生主档中查回。'), 20);
+  }catch(e){
+    await StudentRegistry.load({fresh:true, api:true}).catch(() => {});
+    stuModalMsg(e.message || '状态变更失败');
+  }finally{
+    stuUI.busy = false;
+    const b = $('stuStatusSubmit'); if(b) b.disabled = false;
+  }
+}
 function deanMsg(text, type){
   const box = $('deanMsg');
   if(!box) return;
@@ -2022,7 +2494,7 @@ async function deanEnsureHomerooms(){
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script>window.__AUTH_HOST = 'admin';</script>
 <script src="../assets/js/roster.js?v=1"></script>
-<script src="../assets/js/student-registry.js?v=1"></script>
+<script src="../assets/js/student-registry.js?v=2"></script>
 <script src="../assets/config/ai-config.js?v=2"></script>
 <script src="../assets/js/remote-sync.js?v=1"></script>
 <script src="../assets/js/auth.js?v=8"></script>

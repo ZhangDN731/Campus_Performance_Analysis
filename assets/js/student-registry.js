@@ -22,6 +22,7 @@
   var STATE = {
     data: null,
     sha: '',
+    baseText: '',
     loading: null,
     loadedFrom: ''
   };
@@ -121,9 +122,12 @@
   function contentsUrl() {
     return CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH + '?ref=' + CFG.branch;
   }
+  function timeoutSignal(ms) {
+    try { return AbortSignal.timeout(ms); } catch (e) { return undefined; }
+  }
   async function apiGetMaster() {
     if (!CFG.token) throw new Error('未配置 GitHub Token');
-    var res = await fetch(contentsUrl() + '&t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store' });
+    var res = await fetch(contentsUrl() + '&t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store', signal: timeoutSignal(15000) });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('读取学生主档失败：HTTP ' + res.status);
     var j = await res.json();
@@ -137,7 +141,7 @@
     STATE.loading = (async function () {
       var text = '';
       var from = '';
-      if (opts.api !== false && CFG.token) {
+      if (opts.api === true && CFG.token) {
         try {
           var remote = await apiGetMaster();
           if (remote) { text = remote.text; STATE.sha = remote.sha; from = 'api'; }
@@ -151,6 +155,7 @@
         from = 'static';
       }
       STATE.data = ensureDataShape(JSON.parse(text));
+      STATE.baseText = text;
       STATE.loadedFrom = from;
       return STATE.data;
     })();
@@ -162,20 +167,22 @@
     if (!STATE.data) throw new Error('学生主档尚未加载');
     if (!CFG.token) throw new Error('未配置 GitHub Token，无法保存学生主档');
     var remote = await apiGetMaster();
-    if (remote && STATE.sha && remote.sha !== STATE.sha && !opts.force) {
+    if (remote && STATE.baseText && remote.text !== STATE.baseText && !opts.force) {
       throw new Error('学生主档刚被其他人更新，请刷新页面后重试，避免考号重复');
     }
     STATE.data.updatedAt = today();
+    var serialized = JSON.stringify(STATE.data, null, 2);
     var body = {
       message: opts.message || ('更新学生主档 ' + STATE.data.updatedAt),
-      content: utf8ToB64(JSON.stringify(STATE.data, null, 2)),
+      content: utf8ToB64(serialized),
       branch: CFG.branch
     };
     if (remote && remote.sha) body.sha = remote.sha;
     var res = await fetch(CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH, {
       method: 'PUT',
       headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders()),
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      signal: timeoutSignal(15000)
     });
     if (!res.ok) {
       var err = '';
@@ -184,6 +191,7 @@
     }
     var out = await res.json();
     STATE.sha = out.content && out.content.sha ? out.content.sha : '';
+    STATE.baseText = serialized;
     return out;
   }
 
