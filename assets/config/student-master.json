@@ -10029,6 +10029,17 @@
       "enrollDate": "",
       "lastChange": "2026-11-28",
       "remark": "首次赋号（原表无考号）"
+    },
+    {
+      "id": "2704010101",
+      "no": "2704010101",
+      "name": "API链路测试生",
+      "campus": "廊坊校区",
+      "cls": "1类",
+      "status": "在读",
+      "enrollDate": "2026-11-28",
+      "lastChange": "2026-11-28",
+      "remark": ""
     }
   ],
   "history": [
@@ -28602,6 +28613,21 @@
       "applicant": "系统迁移",
       "approver": "管理员",
       "reason": "星耀原成绩表无考号，首次统一赋10位号",
+      "related": ""
+    },
+    {
+      "id": "2704010101",
+      "date": "2026-11-28",
+      "type": "新增",
+      "oldCampus": "廊坊校区",
+      "oldCls": "1类",
+      "newCampus": "廊坊校区",
+      "newCls": "1类",
+      "oldNo": "",
+      "newNo": "2704010101",
+      "applicant": "管理员",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
       "related": ""
     }
   ]
