@@ -938,14 +938,23 @@ function renderTemplates(){
           <div class="tpl-desc">正在查询最新文件…</div>
         </div>
       </div>
+      <div class="tpl-item roster-card" data-campus="${c.name}">
+        <div class="tpl-icon">🧾</div>
+        <div class="tpl-text">
+          <div class="tpl-name">最新考号名单</div>
+          <div class="tpl-desc">${currentAccount.role === 'homeroom' ? '本班（' + (currentAccount.cls || '') + '）· 点击下载' : '本校区全部班级 · 点击下载'}</div>
+        </div>
+      </div>
       <div class="upload-zone grade-zone" data-file="${c.file}" data-name="${c.name}">
         <div class="icon">📁</div>
         <div class="title">${currentAccount.role === 'homeroom' ? '拖拽上传本班（' + (currentAccount.cls || '') + '）成绩' : '拖拽上传' + c.name}</div>
         <div class="desc">${currentAccount.role === 'homeroom' ? '只需包含本班工作表，其他班不会被改动' : '点击选择或拖拽 .xlsx 到此处'}</div>
       </div>`;
     grid.insertBefore(col, grid.querySelector('.status-col'));
-    const card = col.querySelector('.tpl-item');
+    const card = col.querySelector('.tpl-item[data-path]');
     card.addEventListener('click', ()=>onGradeCardClick(card));
+    const rosterCard = col.querySelector('.roster-card');
+    if(rosterCard) rosterCard.addEventListener('click', ()=>onRosterCardClick(rosterCard));
     const zoneEl = col.querySelector('.grade-zone');
     zoneEl.addEventListener('click', ()=>{ selectGradeCampus(c.file, c.name, zoneEl); $('fileInput').click(); });
     zoneEl.addEventListener('dragover', e=>{e.preventDefault();zoneEl.classList.add('dragover');});
@@ -957,6 +966,24 @@ function renderTemplates(){
     });
     if(repoSizeMap) probeGradeCard(card);
   });
+}
+
+async function onRosterCardClick(card){
+  if(!window.StudentRegistry){ alert('学生主档模块尚未加载，请刷新页面。'); return; }
+  const campus = card.dataset.campus;
+  const cls = currentAccount.role === 'homeroom' ? (currentAccount.cls || '') : '';
+  const desc = card.querySelector('.tpl-desc');
+  try{
+    await StudentRegistry.load();
+    if(!StudentRegistry.hasCampus(campus)) throw new Error(campus + '还没有学生主档，请先由教务/管理员完成首次成绩上传');
+    if(cls && !StudentRegistry.hasClass(campus, cls)) throw new Error('本班还没有学生主档');
+    const name = StudentRegistry.downloadRoster(campus, cls);
+    desc.textContent = '已下载：' + name;
+    setTimeout(()=>{ desc.textContent = cls ? ('本班（' + cls + '）· 点击下载') : '本校区全部班级 · 点击下载'; }, 5000);
+  }catch(e){
+    desc.textContent = e.message || '下载失败';
+    alert('最新考号名单下载失败：' + (e.message || '未知错误'));
+  }
 }
 
 async function probeGradeCard(card){
@@ -1021,7 +1048,7 @@ async function onGradeCardClick(card){
 
 /* 上传成功后刷新卡片状态（刚上传的文件立即显示为最新版） */
 function refreshGradeCards(){
-  document.querySelectorAll('#gradeGrid .tpl-item').forEach(probeGradeCard);
+  document.querySelectorAll('#gradeGrid .tpl-item[data-path]').forEach(probeGradeCard);
 }
 
 /* ==================== 文件上传 ==================== */
@@ -1288,15 +1315,17 @@ async function validateUploadBytes(bytes, campus, onlyCls){
     const mat = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null});
     const layout = Roster.sheetLayout ? Roster.sheetLayout(mat) : {noCol:-1};
     if(firstTime){
-      /* 首次上传：必须自带考号列，否则无法建立考号记录单 */
-      if(layout.noCol < 0){ errs.push(name + '：缺少「考号」列'); return; }
+      /* 首次上传：允许只有姓名+成绩，正式上传时会自动赋号；这里只检查姓名完整性 */
       const start = layout.vertical ? 1 : 2;
+      const seen = {};
       for(let r = start; r < mat.length; r++){
         const row = mat[r] || [];
         const nm = String(row[layout.nameCol] ?? '').trim();
         if(!nm) continue;
-        if(!String(row[layout.noCol] ?? '').trim()) errs.push(name + '：' + nm + ' 缺少考号');
+        seen[nm] = (seen[nm] || 0) + 1;
+        if(seen[nm] > 1) errs.push(name + '：同班重名「' + nm + '」，无法安全赋号');
       }
+      if(!Object.keys(seen).length) errs.push(name + '：没有识别到学生姓名');
       return;
     }
     const ref = roster.students[name];
@@ -1366,9 +1395,32 @@ async function doUpload(){
     setProgress(30, currentAccount.role === 'homeroom' ? '读取并合并本班成绩…' : '编码文件…');
     let buf = await selectedFile.arrayBuffer();
     let bytes = new Uint8Array(buf);
-    /* 上传前按考号+姓名核对，不一致直接拒绝 */
-    const hadRoster = !!(window.__CLASS_ROSTER__ && window.__CLASS_ROSTER__[campusName] &&
-      window.__CLASS_ROSTER__[campusName].students && Object.keys(window.__CLASS_ROSTER__[campusName].students).length);
+    /* 学生主档：首次上传自动赋 10 位号；常规上传按主档核对并补齐考号 */
+    let hadRoster = false;
+    let assignedNote = '';
+    if(window.StudentRegistry){
+      setProgress(32, '读取学生主档…');
+      await StudentRegistry.load();
+      hadRoster = StudentRegistry.hasCampus(campusName);
+      if(!hadRoster && currentAccount.role === 'homeroom'){
+        throw new Error('本校区还没有学生主档，首次上传请由教务或管理员完成，系统会统一赋号');
+      }
+      const wbForNo = XLSX.read(bytes, {type:'array'});
+      const assignRes = StudentRegistry.assignWorkbook(wbForNo, campusName, {
+        allowNew: !hadRoster && (currentAccount.role === 'dean' || currentAccount.role === 'admin'),
+        onlyClass: currentAccount.role === 'homeroom' ? currentAccount.cls : '',
+        applicant: currentAccount.label || currentAccount.user || '',
+        approver: currentAccount.role === 'admin' ? '管理员' : '',
+        reason: hadRoster ? '上传前按学生主档补齐/校验考号' : '首次上传自动赋号'
+      });
+      if(assignRes.assigned.length){
+        setProgress(36, '保存新增学生考号…');
+        await StudentRegistry.save({message:'首次上传自动赋号：' + campusName + ' ' + assignRes.assigned.length + ' 人'});
+        assignedNote = '<br>已自动为 <b>' + assignRes.assigned.length + '</b> 名新生生成 10 位考号，并写入学生主档。';
+      }
+      bytes = StudentRegistry.bytesFromWorkbook(wbForNo);
+      window.__CLASS_ROSTER__[campusName] = StudentRegistry.rosterFor(campusName);
+    }
     const rosterErrs = await validateUploadBytes(bytes, campusName, currentAccount.role === 'homeroom' ? currentAccount.cls : '');
     if(rosterErrs.length){
       setProgress(0, '考号核对未通过');
@@ -1419,6 +1471,9 @@ async function doUpload(){
       if(!hadRoster && (currentAccount.role === 'dean' || currentAccount.role === 'admin')){
         try{ buildKaohaoFromBytes(bytes, campusName); kaohaoNote = '<br>已生成「' + campusName.replace(/校区$/, '') + '考号记录单」，请保存归档。'; }catch(e){ console.warn('考号记录单生成失败：', e); }
       }
+      if(!kaohaoNote && assignedNote){
+        try{ buildKaohaoFromBytes(bytes, campusName); }catch(e){ console.warn('考号记录单生成失败：', e); }
+      }
       /* 教务 / 管理员上传整份成绩：识别工作表班级，自动补建本校区班主任账号 */
       let autoNote = '';
       if((currentAccount.role === 'dean' || currentAccount.role === 'admin') && window.Auth && Auth.ensureHomerooms){
@@ -1435,6 +1490,7 @@ async function doUpload(){
       showResult('success',
         `✅ 上传成功！<br>文件：<b>${targetFile}</b>` +
         (currentAccount.role === 'homeroom' ? `<br>已合并 <b>${currentAccount.cls}</b> 本班工作表，其他班级保持原样。` : '') +
+        assignedNote +
         kaohaoNote +
         autoNote +
         `<br>GitHub Pages 将在 1-2 分钟内自动更新。<br>访问地址：<a href="https://${GITHUB_OWNER}.github.io/${GITHUB_REPO}/" target="_blank">https://${GITHUB_OWNER}.github.io/${GITHUB_REPO}/</a>`
@@ -1966,9 +2022,10 @@ async function deanEnsureHomerooms(){
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script>window.__AUTH_HOST = 'admin';</script>
 <script src="../assets/js/roster.js?v=1"></script>
+<script src="../assets/js/student-registry.js?v=1"></script>
 <script src="../assets/config/ai-config.js?v=2"></script>
 <script src="../assets/js/remote-sync.js?v=1"></script>
-<script src="../assets/js/auth.js?v=7"></script>
+<script src="../assets/js/auth.js?v=8"></script>
 <script>window.__AUTH_LOGOUT_HOOK = doLogout;</script>
 <script>
 /* 管理台默认班级：在本页直接解析成绩表，生成班级名单与班级-科目映射（无需内嵌校区页） */
@@ -1986,11 +2043,19 @@ window.__AUTH_ENSURE_ROSTER__ = async function (campus) {
   });
   var job = (async function () {
     var roster = null;
-    /* 1) 优先仓库内最新成绩表 */
-    if (file) {
+    /* 1) 学生主档优先：当前考号以主档为准 */
+    if (window.StudentRegistry) {
+      try {
+        await StudentRegistry.load();
+        var sr = StudentRegistry.rosterFor(campus);
+        if (sr && Object.keys(sr.students || {}).length) roster = sr;
+      } catch (e) { /* 回退成绩表 */ }
+    }
+    /* 2) 仓库内最新成绩表 */
+    if (!roster && file) {
       try { var f = await fetchRepoFile('data/' + file); if (f && f.bytes) roster = Roster.rosterFromBytes(f.bytes); } catch (e) { /* 回退内嵌 */ }
     }
-    /* 2) 回退内嵌 base64 成绩表 */
+    /* 3) 回退内嵌 base64 成绩表 */
     if (!roster) {
       var short = String(campus).replace(/校区$/, '');
       try {
@@ -2008,6 +2073,13 @@ window.__AUTH_ENSURE_ROSTER__ = async function (campus) {
   window.__ROSTER_PENDING[campus] = job;
   return job;
 };
+/* 学生主档写入 GitHub 所需配置；未登录时也可只读名单 */
+try {
+  if (window.StudentRegistry) StudentRegistry.configure({
+    owner: GITHUB_OWNER, repo: GITHUB_REPO, branch: GITHUB_BRANCH,
+    token: _dec()
+  });
+} catch (e) { console.warn('学生主档配置失败', e); }
 </script>
 </body>
 </html>

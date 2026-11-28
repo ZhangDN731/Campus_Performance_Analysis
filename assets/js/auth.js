@@ -102,7 +102,10 @@
 
   /* 四类角色：admin 管理员 / dean 教务 / homeroom 班主任 / teacher 任课老师 */
   const ROLE_TEXT = { admin: '管理员', dean: '教务', homeroom: '班主任', teacher: '任课老师' };
-  function roleText(u) { return ROLE_TEXT[(u && u.role) || ''] || '账号'; }
+  function roleText(u) {
+    if (u && u.isLeader) return u.label || '组长';
+    return ROLE_TEXT[(u && u.role) || ''] || '账号';
+  }
 
   /* 页签分组：核心分析（含预估学习目标）/ 报表处理组 / 拓展分析 */
   const PAGES_CORE = ['f6', 'f7', 'f5', 'f3a', 'f1a', 'goals'];

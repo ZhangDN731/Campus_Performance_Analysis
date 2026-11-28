@@ -1,0 +1,557 @@
+/* ============================================================
+   student-registry.js — 学生主档、10 位考号、异动历史
+   · 运行时主档：assets/config/student-master.json
+   · 人类可读快照：data/students/学生主档.xlsx
+   · 考号规则：27 + 校区2位 + 大类2位 + 班序2位 + 学生序号2位
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var MASTER_PATH = 'assets/config/student-master.json';
+  var XLSX_PATH = 'data/students/学生主档.xlsx';
+  var ACTIVE_STATUS = { '在读': 1, '休学': 1 };
+  var SCHEMA_VERSION = 2;
+
+  var CFG = {
+    owner: 'zhangdn731',
+    repo: 'Campus_Performance_Analysis',
+    branch: 'main',
+    token: '',
+    apiBase: 'https://api.github.com'
+  };
+  var STATE = {
+    data: null,
+    sha: '',
+    loading: null,
+    loadedFrom: ''
+  };
+
+  function trim(v) { return String(v == null ? '' : v).trim(); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function scriptBase() {
+    try {
+      var s = document.currentScript;
+      if (s && s.src) return new URL('../../', s.src).href;
+    } catch (e) {}
+    return '../';
+  }
+  var BASE = scriptBase();
+
+  function configure(opts) {
+    opts = opts || {};
+    Object.keys(opts).forEach(function (k) { if (opts[k] != null) CFG[k] = opts[k]; });
+    if (!CFG.token && typeof global.__GH_TOKEN__ === 'string') CFG.token = global.__GH_TOKEN__;
+    return CFG;
+  }
+
+  function campusNames() {
+    if (STATE.data && STATE.data.campuses) return Object.keys(STATE.data.campuses);
+    return ['龙泉校区', '星耀校区', '睿智校区', '廊坊校区'];
+  }
+  function campusCode(campus) {
+    var m = STATE.data && STATE.data.campuses ? STATE.data.campuses : null;
+    if (m && m[campus]) return m[campus];
+    var fallback = { '龙泉校区': '01', '星耀校区': '02', '睿智校区': '03', '廊坊校区': '04' };
+    return fallback[campus] || '';
+  }
+  function classParts(cls) {
+    var m = trim(cls).match(/^(\d{1,2})类(?:(\d{1,2}))?$/);
+    if (!m) throw new Error('无法解析班级“' + cls + '”，请使用“1类”“2类1”这样的标准名称');
+    return { major: Number(m[1]), classNo: Number(m[2] || 1) };
+  }
+  function classCode(cls) {
+    var p = classParts(cls);
+    return pad2(p.major) + pad2(p.classNo);
+  }
+  function stageCode() {
+    var g = STATE.data && STATE.data.generation ? String(STATE.data.generation).replace(/[^0-9]/g, '') : '27';
+    return g.slice(-2).padStart(2, '0');
+  }
+  function prefix(campus, cls) {
+    var cc = campusCode(campus);
+    if (!cc) throw new Error('未知校区：' + campus);
+    return stageCode() + cc + classCode(cls);
+  }
+  function makeNo(campus, cls, serial) {
+    var n = Number(serial);
+    if (!Number.isInteger(n) || n < 1 || n > 99) throw new Error('学生序号必须是 01—99，当前：' + serial);
+    return prefix(campus, cls) + pad2(n);
+  }
+  function parseNo(no) {
+    var s = trim(no);
+    if (!/^\d{10}$/.test(s)) return null;
+    return { stage: s.slice(0, 2), campus: s.slice(2, 4), major: s.slice(4, 6), cls: s.slice(6, 8), serial: Number(s.slice(8, 10)) };
+  }
+  function statusActive(st) { return !st || ACTIVE_STATUS[st] === 1; }
+
+  function ensureDataShape(d) {
+    d = d || {};
+    d.version = SCHEMA_VERSION;
+    d.generation = d.generation || '27届';
+    d.campuses = d.campuses || { '龙泉校区': '01', '星耀校区': '02', '睿智校区': '03', '廊坊校区': '04' };
+    d.students = Array.isArray(d.students) ? d.students : [];
+    d.history = Array.isArray(d.history) ? d.history : [];
+    d.changes = Array.isArray(d.changes) ? d.changes : [];
+    return d;
+  }
+
+  function b64ToUtf8(b64) {
+    var bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function utf8ToB64(text) {
+    var bytes = new TextEncoder().encode(text);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 8192) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    }
+    return btoa(bin);
+  }
+  function apiHeaders() {
+    var h = { 'Accept': 'application/vnd.github+json' };
+    if (CFG.token) h.Authorization = 'Bearer ' + CFG.token;
+    return h;
+  }
+  function contentsUrl() {
+    return CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH + '?ref=' + CFG.branch;
+  }
+  async function apiGetMaster() {
+    if (!CFG.token) throw new Error('未配置 GitHub Token');
+    var res = await fetch(contentsUrl() + '&t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('读取学生主档失败：HTTP ' + res.status);
+    var j = await res.json();
+    return { sha: j.sha || '', text: b64ToUtf8(j.content || '') };
+  }
+
+  function load(opts) {
+    opts = opts || {};
+    if (STATE.data && !opts.fresh) return Promise.resolve(STATE.data);
+    if (STATE.loading && !opts.fresh) return STATE.loading;
+    STATE.loading = (async function () {
+      var text = '';
+      var from = '';
+      if (opts.api !== false && CFG.token) {
+        try {
+          var remote = await apiGetMaster();
+          if (remote) { text = remote.text; STATE.sha = remote.sha; from = 'api'; }
+        } catch (e) { /* 回退静态文件 */ }
+      }
+      if (!text) {
+        var url = BASE + MASTER_PATH + '?t=' + Date.now();
+        var res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('学生主档不存在或无法读取：HTTP ' + res.status);
+        text = await res.text();
+        from = 'static';
+      }
+      STATE.data = ensureDataShape(JSON.parse(text));
+      STATE.loadedFrom = from;
+      return STATE.data;
+    })();
+    return STATE.loading.finally(function () { STATE.loading = null; });
+  }
+
+  async function save(opts) {
+    opts = opts || {};
+    if (!STATE.data) throw new Error('学生主档尚未加载');
+    if (!CFG.token) throw new Error('未配置 GitHub Token，无法保存学生主档');
+    var remote = await apiGetMaster();
+    if (remote && STATE.sha && remote.sha !== STATE.sha && !opts.force) {
+      throw new Error('学生主档刚被其他人更新，请刷新页面后重试，避免考号重复');
+    }
+    STATE.data.updatedAt = today();
+    var body = {
+      message: opts.message || ('更新学生主档 ' + STATE.data.updatedAt),
+      content: utf8ToB64(JSON.stringify(STATE.data, null, 2)),
+      branch: CFG.branch
+    };
+    if (remote && remote.sha) body.sha = remote.sha;
+    var res = await fetch(CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH, {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders()),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      var err = '';
+      try { err = (await res.json()).message || ''; } catch (e) {}
+      throw new Error('保存学生主档失败：HTTP ' + res.status + (err ? ' ' + err : ''));
+    }
+    var out = await res.json();
+    STATE.sha = out.content && out.content.sha ? out.content.sha : '';
+    return out;
+  }
+
+  function allStudents(campus) {
+    var list = (STATE.data && STATE.data.students) || [];
+    return campus ? list.filter(function (s) { return s.campus === campus; }) : list.slice();
+  }
+  function studentsOf(campus, cls, includeInactive) {
+    return allStudents(campus).filter(function (s) {
+      return trim(s.cls) === trim(cls) && (includeInactive || statusActive(s.status));
+    });
+  }
+  function findByAnyNo(key) {
+    var k = trim(key);
+    var list = (STATE.data && STATE.data.students) || [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (trim(s.no) === k || trim(s.id) === k) return s;
+      var h = (STATE.data.history || []).filter(function (x) { return x.id === s.id && trim(x.no) === k; });
+      if (h.length) return s;
+    }
+    return null;
+  }
+  function findByNo(campus, cls, no) {
+    var s = findByAnyNo(no);
+    if (!s) return null;
+    if (campus && s.campus !== campus) return null;
+    if (cls && trim(s.cls) !== trim(cls)) return null;
+    return s;
+  }
+  function hasCampus(campus) {
+    return allStudents(campus).some(function (s) { return statusActive(s.status); });
+  }
+  function hasClass(campus, cls) {
+    return studentsOf(campus, cls).length > 0;
+  }
+  function maxSerial(campus, cls) {
+    var ids = prefix(campus, cls);
+    var list = (STATE.data && STATE.data.students) || [];
+    var max = 0;
+    list.forEach(function (s) {
+      if (s.campus !== campus || trim(s.cls) !== trim(cls)) return;
+      [s.no].concat((STATE.data.history || []).filter(function (h) { return h.id === s.id; }).map(function (h) { return h.no; }))
+        .forEach(function (no) {
+          var n = trim(no);
+          if (n.indexOf(ids) === 0) {
+            var x = Number(n.slice(ids.length));
+            if (Number.isInteger(x) && x > max) max = x;
+          }
+        });
+    });
+    return max;
+  }
+  function nextSerial(campus, cls, reserved) {
+    var max = maxSerial(campus, cls);
+    (reserved || []).forEach(function (n) { if (Number(n) > max) max = Number(n); });
+    var n = max + 1;
+    if (n > 99) throw new Error(trim(cls) + ' 已超过 99 人，10 位考号无法继续发号，请先拆班或申请 11 位方案');
+    return n;
+  }
+
+  function addStudent(campus, cls, name, opts) {
+    opts = opts || {};
+    name = trim(name);
+    if (!name) throw new Error('学生姓名不能为空');
+    var dup = studentsOf(campus, cls).filter(function (s) { return trim(s.name) === name; });
+    if (dup.length) throw new Error('本班已有同名在读学生“' + name + '”，请补充区分信息后再新增');
+    var serial = nextSerial(campus, cls, opts.reserved);
+    var no = makeNo(campus, cls, serial);
+    var s = {
+      id: no, no: no, name: name, campus: campus, cls: trim(cls), status: '在读',
+      enrollDate: opts.enrollDate || today(), lastChange: today(), remark: opts.remark || ''
+    };
+    STATE.data.students.push(s);
+    STATE.data.changes.push({
+      id: no, date: today(), type: '新增', oldCampus: campus, oldCls: trim(cls),
+      newCampus: campus, newCls: trim(cls), oldNo: '', newNo: no,
+      applicant: opts.applicant || '学生管理', approver: opts.approver || '',
+      reason: opts.reason || '新增学生并自动赋号', related: opts.related || ''
+    });
+    return s;
+  }
+
+  function transferStudent(idOrNo, newCampus, newCls, opts) {
+    opts = opts || {};
+    var s = findByAnyNo(idOrNo);
+    if (!s) throw new Error('找不到学生：' + idOrNo);
+    if (!statusActive(s.status)) throw new Error('该生当前状态为“' + s.status + '”，不能转班');
+    var oldNo = trim(s.no), oldCampus = s.campus, oldCls = s.cls;
+    var serial = nextSerial(newCampus, newCls);
+    var newNo = makeNo(newCampus, newCls, serial);
+    STATE.data.history.push({
+      id: s.id, no: oldNo, campus: oldCampus, cls: oldCls,
+      from: s.lastChange || '', to: today(), type: '转班/转校区'
+    });
+    s.no = newNo;
+    s.campus = newCampus;
+    s.cls = trim(newCls);
+    s.lastChange = today();
+    STATE.data.changes.push({
+      id: s.id, date: today(), type: oldCampus === newCampus ? '转班' : '转校区',
+      oldCampus: oldCampus, oldCls: oldCls, newCampus: newCampus, newCls: trim(newCls),
+      oldNo: oldNo, newNo: newNo,
+      applicant: opts.applicant || '', approver: opts.approver || '',
+      reason: opts.reason || '', related: opts.related || ''
+    });
+    return s;
+  }
+
+  function setStatus(idOrNo, status, opts) {
+    opts = opts || {};
+    var allowed = { '在读': 1, '休学': 1, '转出': 1, '毕业': 1, '作废': 1 };
+    if (!allowed[status]) throw new Error('不支持的状态：' + status);
+    var s = findByAnyNo(idOrNo);
+    if (!s) throw new Error('找不到学生：' + idOrNo);
+    var old = s.status || '在读';
+    s.status = status;
+    s.lastChange = today();
+    STATE.data.changes.push({
+      id: s.id, date: today(), type: '状态变更',
+      oldCampus: s.campus, oldCls: s.cls, newCampus: s.campus, newCls: s.cls,
+      oldNo: s.no, newNo: s.no,
+      applicant: opts.applicant || '', approver: opts.approver || '',
+      reason: (old + '→' + status) + (opts.reason ? '；' + opts.reason : ''), related: ''
+    });
+    return s;
+  }
+
+  function normalizeNames(list) {
+    var seen = {};
+    (list || []).forEach(function (x) {
+      var n = trim(x);
+      if (!n) return;
+      seen[n] = (seen[n] || 0) + 1;
+    });
+    return seen;
+  }
+
+  function detectLayout(rows) {
+    var nameCol = -1, noCol = -1;
+    for (var r = 0; r < Math.min(3, rows.length); r++) {
+      var row = rows[r] || [];
+      for (var c = 0; c < row.length; c++) {
+        var h = trim(row[c]).replace(/\s+/g, '');
+        if (nameCol < 0 && (h === '姓名' || h === '学生姓名')) nameCol = c;
+        if (noCol < 0 && (h === '考号' || h === '学号' || h === '学生考号')) noCol = c;
+      }
+    }
+    if (nameCol < 0) nameCol = noCol >= 0 ? Math.min(noCol + 1, 1) : 0;
+    return { nameCol: nameCol, noCol: noCol };
+  }
+
+  function usedColumns(rows) {
+    var max = 0;
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r] || [];
+      for (var c = row.length - 1; c >= 0; c--) {
+        if (trim(row[c]) !== '') { if (c + 1 > max) max = c + 1; break; }
+      }
+    }
+    return max;
+  }
+
+  function shiftRange(range, at) {
+    var r = XLSX.utils.decode_range(range);
+    if (r.s.c >= at) r.s.c += 1;
+    if (r.e.c >= at) r.e.c += 1;
+    return XLSX.utils.encode_range(r);
+  }
+
+  function normalizeSheet(wb, sheetName, campus, opts) {
+    var ws = wb.Sheets[sheetName];
+    var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, blankrows: true });
+    var layout = detectLayout(rows);
+    var used = usedColumns(rows);
+    if (!used) throw new Error(sheetName + '：没有识别到有效内容');
+    var names = [], headerRow = -1;
+    for (var r = 0; r < Math.min(3, rows.length); r++) {
+      var rr = rows[r] || [];
+      if (trim(rr[layout.nameCol]) === '姓名' || trim(rr[layout.nameCol]) === '学生姓名') headerRow = r;
+    }
+    if (headerRow < 0) headerRow = 1;
+    for (var ri = headerRow + 1; ri < rows.length; ri++) {
+      var nm = trim((rows[ri] || [])[layout.nameCol]);
+      if (nm) names.push({ row: ri, name: nm });
+    }
+    if (!names.length) throw new Error(sheetName + '：没有识别到学生姓名');
+    var dups = normalizeNames(names.map(function (x) { return x.name; }));
+    var dupNames = Object.keys(dups).filter(function (n) { return dups[n] > 1; });
+    if (dupNames.length) throw new Error(sheetName + '：同班重名 ' + dupNames.join('、') + '，请补充身份证后四位或学籍号后再上传');
+
+    var master = studentsOf(campus, sheetName, false);
+    var byName = {};
+    master.forEach(function (s) {
+      if (!byName[s.name]) byName[s.name] = [];
+      byName[s.name].push(s);
+    });
+    var assigned = [], existing = [];
+    var reserved = [];
+    names.forEach(function (x) {
+      var found = byName[x.name] && byName[x.name].length === 1 ? byName[x.name][0] : null;
+      if (found) {
+        existing.push(found);
+        if (found.no) reserved.push(String(found.no).slice(-2));
+      } else {
+        if (!opts.allowNew) throw new Error(sheetName + '：学生“' + x.name + '”不在学生主档，请先在学生管理新增，不能在上传成绩时偷偷发号');
+        var s = addStudent(campus, sheetName, x.name, {
+          applicant: opts.applicant || '首次上传', approver: opts.approver || '',
+          reason: '首次上传自动赋号', related: opts.related || ''
+        });
+        assigned.push(s);
+        reserved.push(String(s.no).slice(-2));
+      }
+    });
+
+    var insertAt = layout.noCol >= 0 ? layout.noCol : layout.nameCol;
+    var aoa = [];
+    rows.forEach(function (row) {
+      var out = [];
+      for (var c = 0; c < used; c++) out.push(row[c] == null ? null : row[c]);
+      if (layout.noCol < 0) out.splice(insertAt, 0, null);
+      aoa.push(out);
+    });
+    if (layout.noCol < 0) {
+      aoa[headerRow][insertAt] = '考号';
+    }
+    names.forEach(function (x) {
+      var s = byName[x.name] && byName[x.name].length === 1 ? byName[x.name][0] : assigned.find(function (a) { return a.name === x.name; });
+      if (!s) throw new Error('赋号失败：' + x.name);
+      aoa[x.row][insertAt] = s.no;
+    });
+
+    var newWs = XLSX.utils.aoa_to_sheet(aoa);
+    if (ws['!cols']) {
+      var cols = ws['!cols'].slice();
+      if (layout.noCol < 0) cols.splice(insertAt, 0, { wch: 14 });
+      newWs['!cols'] = cols;
+    }
+    if (ws['!merges']) {
+      newWs['!merges'] = ws['!merges'].map(function (m) {
+        var range = XLSX.utils.encode_range(m);
+        return XLSX.utils.decode_range(layout.noCol < 0 ? shiftRange(range, insertAt) : range);
+      });
+    }
+    return { ws: newWs, assigned: assigned, existing: existing, names: names };
+  }
+
+  function assignWorkbook(wb, campus, opts) {
+    opts = opts || {};
+    if (!STATE.data) throw new Error('学生主档尚未加载');
+    if (!wb || !wb.SheetNames) throw new Error('成绩工作簿为空');
+    var out = { wb: wb, classes: [], assigned: [], existing: [] };
+    var names = wb.SheetNames.slice();
+    if (opts.onlyClass) {
+      var target = names.filter(function (n) { return trim(n) === trim(opts.onlyClass); });
+      if (!target.length) throw new Error('上传文件里没有找到本班工作表“' + opts.onlyClass + '”');
+      names = target.slice(0, 1);
+    }
+    names.forEach(function (name) {
+      var cls = trim(name);
+      if (!cls) return;
+      var one = normalizeSheet(wb, name, campus, opts);
+      wb.Sheets[name] = one.ws;
+      out.classes.push(cls);
+      out.assigned = out.assigned.concat(one.assigned);
+      out.existing = out.existing.concat(one.existing);
+    });
+    return out;
+  }
+
+  function rosterFor(campus) {
+    var classes = [], students = {}, noMap = {}, map = {};
+    var list = allStudents(campus).filter(function (s) { return statusActive(s.status); });
+    list.forEach(function (s) {
+      var cls = trim(s.cls);
+      if (!students[cls]) { students[cls] = []; noMap[cls] = {}; classes.push(cls); }
+      students[cls].push({ no: s.no, name: s.name });
+      noMap[cls][s.no] = s.name;
+    });
+    return { classes: classes, map: map, students: students, noMap: noMap };
+  }
+
+  function classSort(a, b) {
+    try { return classCode(a) < classCode(b) ? -1 : 1; } catch (e) { return a.localeCompare(b, 'zh'); }
+  }
+
+  function buildRosterBook(campus, cls) {
+    var wb = XLSX.utils.book_new();
+    var classes = cls ? [trim(cls)] : Object.keys(rosterFor(campus).students).sort(classSort);
+    classes.forEach(function (c) {
+      var list = studentsOf(campus, c, false);
+      var aoa = [['考号', '姓名', '校区', '班级', '在册状态', '最近异动日期']];
+      list.forEach(function (s) { aoa.push([s.no, s.name, s.campus, s.cls, s.status || '在读', s.lastChange || '']); });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), c);
+    });
+    return wb;
+  }
+
+  function downloadRoster(campus, cls) {
+    if (!STATE.data) throw new Error('学生主档尚未加载');
+    var wb = buildRosterBook(campus, cls);
+    var short = String(campus || '').replace(/校区$/, '');
+    var name = [stageCode() + '届', short, cls || '全部班级', '最新考号名单', today()].join('_') + '.xlsx';
+    XLSX.writeFile(wb, name);
+    return name;
+  }
+
+  function buildMasterBook() {
+    var wb = XLSX.utils.book_new();
+    var s1 = [['档案号', '当前考号', '姓名', '届别', '校区', '班级', '在册状态', '入学日期', '最近异动日期', '备注']];
+    allStudents().forEach(function (s) {
+      s1.push([s.id, s.no, s.name, STATE.data.generation, s.campus, s.cls, s.status || '在读', s.enrollDate || '', s.lastChange || '', s.remark || '']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), '学生主档');
+    var s2 = [['档案号', '考号', '校区', '班级', '生效日期', '失效日期', '异动类型']];
+    (STATE.data.history || []).forEach(function (h) { s2.push([h.id, h.no, h.campus, h.cls, h.from || '', h.to || '', h.type || '']); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), '考号历史');
+    var s3 = [['异动编号', '日期', '档案号', '姓名', '类型', '原校区', '原班级', '新校区', '新班级', '原考号', '新考号', '申请人', '审批人', '原因', '关联文件']];
+    (STATE.data.changes || []).forEach(function (c, i) {
+      var s = findByAnyNo(c.id) || {};
+      s3.push(['YD' + String(i + 1).padStart(4, '0'), c.date, c.id, s.name || '', c.type || '', c.oldCampus || '', c.oldCls || '', c.newCampus || '', c.newCls || '', c.oldNo || '', c.newNo || '', c.applicant || '', c.approver || '', c.reason || '', c.related || '']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), '异动记录');
+    return wb;
+  }
+
+  function downloadMaster() {
+    if (!STATE.data) throw new Error('学生主档尚未加载');
+    var wb = buildMasterBook();
+    var name = '学生主档_' + today() + '.xlsx';
+    XLSX.writeFile(wb, name);
+    return name;
+  }
+
+  function bytesFromWorkbook(wb) {
+    return XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  }
+
+  global.StudentRegistry = {
+    configure: configure,
+    load: load,
+    save: save,
+    today: today,
+    campusNames: campusNames,
+    campusCode: campusCode,
+    classParts: classParts,
+    prefix: prefix,
+    makeNo: makeNo,
+    parseNo: parseNo,
+    nextSerial: nextSerial,
+    allStudents: allStudents,
+    studentsOf: studentsOf,
+    findByAnyNo: findByAnyNo,
+    findByNo: findByNo,
+    hasCampus: hasCampus,
+    hasClass: hasClass,
+    addStudent: addStudent,
+    transferStudent: transferStudent,
+    setStatus: setStatus,
+    assignWorkbook: assignWorkbook,
+    rosterFor: rosterFor,
+    downloadRoster: downloadRoster,
+    downloadMaster: downloadMaster,
+    buildMasterBook: buildMasterBook,
+    bytesFromWorkbook: bytesFromWorkbook,
+    masterPath: MASTER_PATH,
+    xlsxPath: XLSX_PATH,
+    getData: function () { return STATE.data; },
+    getState: function () { return { sha: STATE.sha, loadedFrom: STATE.loadedFrom }; }
+  };
+})(window);
