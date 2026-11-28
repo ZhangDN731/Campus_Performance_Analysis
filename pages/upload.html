@@ -2130,7 +2130,7 @@ function renderStudentPanel(){
   if(!panel || !currentAccount) return;
   if(!window.StudentRegistry){ panel.innerHTML = '<div class="stu-empty">学生主档模块尚未加载，请刷新页面。</div>'; return; }
   panel.innerHTML = '<div class="stu-empty">正在读取学生主档…</div>';
-  StudentRegistry.load().then(() => {
+  StudentRegistry.load({fresh:true, api:true}).catch(() => StudentRegistry.load()).then(() => {
     if(stuRole() !== 'admin') stuUI.campus = stuFixedCampus();
     if(stuRole() === 'homeroom') stuUI.cls = stuFixedCls();
     const campusFilter = stuRole() === 'admin'
@@ -2296,7 +2296,7 @@ async function stuAddSave(){
   const btn = $('stuAddSubmit'); if(btn) btn.disabled = true;
   stuModalMsg('正在写入学生主档并同步 GitHub，请稍候…', 'ok');
   try{
-    await StudentRegistry.load();
+    await StudentRegistry.load({fresh:true, api:true});
     const s = StudentRegistry.addStudent(campus, cls, name, {
       applicant: (currentAccount.label || currentAccount.user || ''),
       reason: '学生管理新增并自动赋号',
