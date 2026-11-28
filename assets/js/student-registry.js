@@ -17,7 +17,8 @@
     repo: 'Campus_Performance_Analysis',
     branch: 'main',
     token: '',
-    apiBase: 'https://api.github.com'
+    apiBase: 'https://api.github.com',
+    proxyBase: 'http://127.0.0.1:8767/gh?u='
   };
   var STATE = {
     data: null,
@@ -114,10 +115,10 @@
     }
     return btoa(bin);
   }
-  function apiHeaders() {
+  function apiHeaders(extra) {
     var h = { 'Accept': 'application/vnd.github+json' };
     if (CFG.token) h.Authorization = 'Bearer ' + CFG.token;
-    return h;
+    return Object.assign(h, extra || {});
   }
   function contentsUrl() {
     return CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH + '?ref=' + CFG.branch;
@@ -125,14 +126,31 @@
   function timeoutSignal(ms) {
     try { return AbortSignal.timeout(ms); } catch (e) { return undefined; }
   }
+  function apiFetchOnce(url, opts, ms) {
+    return fetch(url, Object.assign({}, opts, { cache: 'no-store', signal: timeoutSignal(ms) }));
+  }
+  async function apiFetch(path, opts) {
+    opts = opts || {};
+    var req = { method: opts.method || 'GET', headers: apiHeaders(opts.headers) };
+    if (opts.body) req.body = opts.body;
+    var directError = '';
+    try {
+      var direct = await apiFetchOnce(CFG.apiBase + path, req, 30000);
+      if (direct.status < 500) return direct;
+      directError = '直连 HTTP ' + direct.status;
+    } catch (e) {
+      directError = '直连失败（' + (e && e.name === 'TimeoutError' ? '超时' : '网络受限') + '）';
+    }
+    // 直连被本机代理/hosts 拦截时，走本机 127.0.0.1:8767 转发器；转发器最终仍请求 GitHub API
+    try {
+      return await apiFetchOnce(CFG.proxyBase + encodeURIComponent(CFG.apiBase + path), req, 120000);
+    } catch (e2) {
+      throw new Error('无法连接 GitHub API（' + directError + '，本地转发器也不可用），请确认 tools/github_api_proxy.py 已启动');
+    }
+  }
   async function apiGetMaster() {
     if (!CFG.token) throw new Error('未配置 GitHub Token');
-    var res;
-    try {
-      res = await fetch(contentsUrl() + '&t=' + Date.now(), { headers: apiHeaders(), cache: 'no-store', signal: timeoutSignal(15000) });
-    } catch (e) {
-      throw new Error('无法连接 GitHub API（超时或网络受限），请检查代理后重试');
-    }
+    var res = await apiFetch('/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH + '?ref=' + CFG.branch + '&t=' + Date.now());
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('读取学生主档失败：HTTP ' + res.status);
     var j = await res.json();
@@ -159,6 +177,7 @@
         text = await res.text();
         from = 'static';
       }
+      text = text.replace(/\r\n?/g, '\n');
       STATE.data = ensureDataShape(JSON.parse(text));
       STATE.baseText = text;
       STATE.loadedFrom = from;
@@ -172,7 +191,7 @@
     if (!STATE.data) throw new Error('学生主档尚未加载');
     if (!CFG.token) throw new Error('未配置 GitHub Token，无法保存学生主档');
     var remote = await apiGetMaster();
-    if (remote && STATE.baseText && remote.text !== STATE.baseText && !opts.force) {
+    if (remote && STATE.baseText && remote.text.replace(/\r\n?/g, '\n') !== STATE.baseText && !opts.force) {
       throw new Error('学生主档刚被其他人更新，请刷新页面后重试，避免考号重复');
     }
     STATE.data.updatedAt = today();
@@ -185,14 +204,13 @@
     if (remote && remote.sha) body.sha = remote.sha;
     var res;
     try {
-      res = await fetch(CFG.apiBase + '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH, {
+      res = await apiFetch('/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH, {
         method: 'PUT',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders()),
-        body: JSON.stringify(body),
-        signal: timeoutSignal(15000)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
       });
     } catch (e) {
-      throw new Error('无法连接 GitHub API（超时或网络受限），请检查代理后重试');
+      throw new Error(e.message || '无法连接 GitHub API（超时或网络受限），请检查代理后重试');
     }
     if (!res.ok) {
       var err = '';
