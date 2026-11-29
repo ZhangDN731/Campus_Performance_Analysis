@@ -957,7 +957,7 @@ function initSimpleBar(key, labels, data, color, name){
     tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>p[0].name+'<br/>'+name+': '+p[0].value},
     grid:{left:45,right:15,top:18,bottom:40},
     xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
-    yAxis:{type:'value',name:name,nameTextStyle:{fontSize:9}},
+    yAxis:{type:'value'},
     series:[{type:'bar',data:data,itemStyle:{color:color,borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:8}}]
   },true);
 }
@@ -983,7 +983,7 @@ function renderAllOverviewCharts(){
     legend:{data:TUITION_BANDS,bottom:0,textStyle:{fontSize:9},type:'scroll'},
     grid:{left:45,right:15,top:15,bottom:45},
     xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
-    yAxis:{type:'value',name:'专业数',nameTextStyle:{fontSize:9}},
+    yAxis:{type:'value'},
     series:TUITION_BANDS.map((b,i) => ({
       name:b, type:'bar', stack:'fee', data:feeMatrix.map(row => row[i]),
       itemStyle:{color:TUITION_COLORS[i]}
@@ -1001,7 +1001,7 @@ function renderCatPublicPrivateMin(){
     legend:{data:['公办最低分','民办最低分'],bottom:0,textStyle:{fontSize:11}},
     grid:{left:50,right:25,top:20,bottom:40},
     xAxis:{type:'category',data:labels,axisLabel:{fontSize:10,interval:0}},
-    yAxis:{type:'value',name:'分数',nameTextStyle:{fontSize:10}},
+    yAxis:{type:'value'},
     series:[
       {name:'公办最低分',type:'bar',data:aggs.map((a,i)=>({value:a.pubMin!=null?a.pubMin:0,itemStyle:{color:cats[i].id===currentCat?'#059669':'#a7f3d0',borderRadius:[4,4,0,0]}})),label:{show:true,position:'top',fontSize:9}},
       {name:'民办最低分',type:'bar',data:aggs.map((a,i)=>({value:a.priMin!=null?a.priMin:0,itemStyle:{color:cats[i].id===currentCat?'#d97706':'#fde68a',borderRadius:[4,4,0,0]}})),label:{show:true,position:'top',fontSize:9}},
