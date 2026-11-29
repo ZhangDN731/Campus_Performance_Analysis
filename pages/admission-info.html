@@ -27,7 +27,7 @@
   --shadow:0 4px 16px rgba(79,70,229,0.08);
   --shadow-lg:0 8px 30px rgba(79,70,229,0.12);
 }
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#eef2f9;color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#eef2f9;color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column}
 body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(900px 620px at 12% 8%,rgba(99,102,241,.20),transparent 62%),radial-gradient(820px 560px at 88% 12%,rgba(6,182,212,.18),transparent 60%),radial-gradient(760px 700px at 70% 92%,rgba(168,85,247,.14),transparent 62%),radial-gradient(700px 520px at 20% 88%,rgba(59,130,246,.14),transparent 60%),linear-gradient(160deg,#f4f7fd 0%,#eaeff8 45%,#f2f5fb 100%);background-attachment:fixed}
 #particleCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.34}
 /* ===== 玻璃卡片：统一半透明 + 模糊 ===== */
@@ -46,7 +46,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .cat-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-color:transparent;box-shadow:0 2px 6px rgba(79,70,229,0.25)}
 .cat-btn.all-cat{border-color:var(--purple);color:var(--purple)}
 .cat-btn.all-cat.active{background:linear-gradient(135deg,var(--purple),var(--primary));box-shadow:0 2px 6px rgba(139,92,246,0.25)}
-.container{max-width:1600px;margin:0 auto;padding:16px 20px 50px}
+.container{max-width:1600px;width:100%;margin:0 auto;padding:16px 20px 30px;flex:1;display:flex;flex-direction:column}
 .data-loading{padding:60px 20px;text-align:center;color:var(--text2);font-size:15px}
 .data-loading .spinner{width:38px;height:38px;border:3px solid #dfe3f5;border-top-color:var(--primary);border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -66,7 +66,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .dual-col .label{font-size:10.5px}
 .dual-div{width:1px;height:34px;background:var(--border);margin:0 6px;flex:none}
 /* 看板内关键数据卡（2列×3行） */
-.stats-body{height:170px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:6px;align-items:center}
+.stats-body{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:6px;align-items:center}
 .stat-cell{text-align:center;border-radius:10px;background:#f8fafc;padding:4px 6px}
 .stat-cell .num{font-size:20px;font-weight:800;line-height:1.1}
 .stat-cell .label{font-size:10.5px;color:var(--text2);margin-top:2px;font-weight:500}
@@ -88,12 +88,13 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 /* 筛选分割线 */
 .filter-divider{width:1px;height:22px;background:var(--border);opacity:.6;flex:none}
 
-.charts-section{margin-bottom:14px}
-.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.chart-card{background:var(--card);border-radius:14px;padding:12px 10px 8px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+#singleView{flex:1;display:flex;flex-direction:column;min-height:0}
+.charts-section{flex:1;display:flex;flex-direction:column;margin-bottom:14px;min-height:0}
+.charts-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.chart-card{background:var(--card);border-radius:14px;padding:12px 10px 8px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
 .chart-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .chart-card-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px;text-align:center;letter-spacing:0.5px}
-.chart-card-body{width:100%;height:170px}
+.chart-card-body{width:100%;flex:1;min-height:170px;height:auto}
 
 .controls{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;z-index:20}
 .type-tabs{display:flex;flex-wrap:wrap;gap:4px;background:#f1f5f9;padding:4px;border-radius:10px;margin-bottom:12px}
