@@ -13,66 +13,6 @@
       "createdAt": "系统内置"
     },
     {
-      "u": "longquan",
-      "name": "龙泉教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "龙泉校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "龙泉校区教务",
-      "file": "27届龙泉周测成绩.xlsx",
-      "targetFile": "data/targets/龙泉校区目标.xlsx"
-    },
-    {
-      "u": "xingyao",
-      "name": "星耀教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "星耀校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "星耀校区教务",
-      "file": "27届星耀周测成绩.xlsx",
-      "targetFile": "data/targets/星耀校区目标.xlsx"
-    },
-    {
-      "u": "ruizhi",
-      "name": "睿智教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "睿智校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "睿智校区教务",
-      "file": "27届睿智周测成绩.xlsx",
-      "targetFile": "data/targets/睿智校区目标.xlsx"
-    },
-    {
-      "u": "langfang",
-      "name": "廊坊教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "廊坊校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "廊坊校区教务",
-      "file": "27届廊坊周测成绩.xlsx",
-      "targetFile": "data/targets/廊坊校区目标.xlsx"
-    },
-    {
       "u": "zhoujinghui",
       "name": "周景辉",
       "role": "teacher",
@@ -337,6 +277,66 @@
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号"
+    },
+    {
+      "u": "longquan",
+      "name": "龙泉教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "龙泉校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "龙泉校区教务",
+      "file": "27届龙泉周测成绩.xlsx",
+      "targetFile": "data/targets/龙泉校区目标.xlsx"
+    },
+    {
+      "u": "xingyao",
+      "name": "星耀教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "星耀校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "星耀校区教务",
+      "file": "27届星耀周测成绩.xlsx",
+      "targetFile": "data/targets/星耀校区目标.xlsx"
+    },
+    {
+      "u": "ruizhi",
+      "name": "睿智教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "睿智校区教务",
+      "file": "27届睿智周测成绩.xlsx",
+      "targetFile": "data/targets/睿智校区目标.xlsx"
+    },
+    {
+      "u": "langfang",
+      "name": "廊坊教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "廊坊校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "廊坊校区教务",
+      "file": "27届廊坊周测成绩.xlsx",
+      "targetFile": "data/targets/廊坊校区目标.xlsx"
     },
     {
       "u": "龙泉周景辉",
@@ -1292,79 +1292,118 @@
       },
       "龙泉周景辉": {
         "mode": "self",
-        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc"
+        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
+        "share": ""
       },
       "龙泉颜立营": {
         "mode": "self",
-        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc"
+        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
+        "share": ""
       },
       "龙泉吴恩乐": {
         "mode": "self",
-        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg"
+        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
+        "share": ""
       },
       "龙泉陈莹哲": {
         "mode": "self",
-        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk"
+        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
+        "share": ""
       },
       "龙泉杜翠花": {
         "mode": "self",
-        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp"
+        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
+        "share": ""
       },
       "龙泉张迪楠": {
         "mode": "self",
-        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg"
+        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
+        "share": ""
       },
       "龙泉王玄烨": {
         "mode": "self",
-        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm"
+        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
+        "share": ""
       },
       "龙泉杜得京": {
         "mode": "self",
-        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh"
+        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
+        "share": ""
       },
       "龙泉徐静娜": {
         "mode": "self",
-        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf"
+        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
+        "share": ""
       },
       "龙泉尹雅蕾": {
         "mode": "self",
-        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx"
+        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
+        "share": ""
       },
       "龙泉贾晓迈": {
         "mode": "self",
-        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke"
+        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
+        "share": ""
       },
       "龙泉王敏婕": {
         "mode": "self",
-        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj"
+        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
+        "share": ""
       },
       "龙泉李欣茹": {
         "mode": "self",
-        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv"
+        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
+        "share": ""
       },
       "龙泉张洁": {
         "mode": "self",
-        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn"
+        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
+        "share": ""
       },
       "龙泉杜佳雯": {
         "mode": "self",
-        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl"
+        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
+        "share": ""
       },
       "龙泉赵晓亚": {
         "mode": "self",
-        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp"
+        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
+        "share": ""
       },
       "龙泉丁然": {
         "mode": "self",
-        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu"
+        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
+        "share": ""
       },
       "龙泉周红": {
         "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre"
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
+        "share": ""
       },
       "龙泉曹广汉": {
         "mode": "self",
-        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo"
+        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": ""
+      },
+      "睿智胡龙雪": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "睿智杨世霖": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "星耀崔秀芬": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "星耀郄丽娟": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
       }
     }
   }
