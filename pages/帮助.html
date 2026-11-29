@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1180">
+<title>帮助 · 河北尚学单招成绩分析系统</title>
+<style>
+:root{
+  --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--primary:#4f46e5;
+  --bg1:#eef1ff;--bg2:#e6fbff;--glass:rgba(255,255,255,.82);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:
+    radial-gradient(900px 500px at 12% 0%,rgba(99,102,241,.20),transparent 65%),
+    radial-gradient(900px 520px at 88% 8%,rgba(6,182,212,.18),transparent 65%),
+    linear-gradient(160deg,var(--bg1),var(--bg2) 55%,#f8fbff);
+  padding:30px 22px 46px;
+}
+.wrap{max-width:1180px;margin:0 auto}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.back{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#4338ca;background:rgba(255,255,255,.78);
+  border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:700;font-size:.82rem;box-shadow:0 6px 18px rgba(79,70,229,.08)}
+.nav-tip{font-size:.76rem;color:var(--muted);font-weight:600}
+.hero{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:26px 28px;
+  box-shadow:0 18px 55px rgba(37,58,120,.12);backdrop-filter:blur(14px);margin-bottom:18px}
+.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:2px;color:#0891b2;margin-bottom:9px}
+h1{margin:0;font-size:clamp(1.6rem,3.2vw,2.3rem);letter-spacing:-.5px}
+h1 span{color:var(--primary)}
+.hero p{margin:10px 0 0;color:var(--muted);font-size:.88rem;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:20px 22px;box-shadow:0 12px 36px rgba(37,58,120,.09);backdrop-filter:blur(12px)}
+.card h2{font-size:1.02rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 i{font-style:normal;font-size:1.1rem}
+.card p,.card li{font-size:.82rem;line-height:1.85;color:#334155}
+.card p{margin:0 0 8px}
+ul{margin:4px 0 0;padding-left:19px}
+.steps{counter-reset:step;list-style:none;padding:0;margin:6px 0 0}
+.steps li{counter-increment:step;position:relative;padding:7px 0 7px 32px;line-height:1.75}
+.steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:20px;height:20px;border-radius:50%;
+  background:#eef2ff;color:#4338ca;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tag{display:inline-block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:800;margin-right:5px}
+.warn{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:.78rem;color:#92400e;line-height:1.75}
+.table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:10px}
+.table th{background:#f5f3ff;color:#4338ca;text-align:left;padding:8px 10px;border-bottom:1px solid #ddd6fe;white-space:nowrap}
+.table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top}
+.table td b{color:#1e293b}
+.full{grid-column:1/-1}
+.foot{margin-top:18px;text-align:center;font-size:.7rem;color:#94a3b8}
+a.inline{color:#4338ca;font-weight:700;text-decoration:none}
+
+</style>
+<style>/* 只保留平板/大屏布局：手机端不再单独适配 */
+html,body{min-width:1024px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a class="back" href="../index.html">← 返回首页</a>
+    <div class="nav-tip">河北尚学单招 · 成绩分析系统使用帮助</div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">HEBEI SHANGXUE · HELP CENTER</div>
+    <h1>成绩分析系统 <span>使用帮助</span></h1>
+    <p>按角色说明账号、上传、查分与跨校区往期成绩规则。所有成绩在浏览器本地解析，不上传服务器；账号、学生主档与 AI 配置会在登录后同步到 GitHub 配置仓库。</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><i>🔐</i>账号与默认密码</h2>
+      <p><span class="tag">管理员</span>管理四校区账号、审核注册、维护学生主档。</p>
+      <p><span class="tag">教务</span>管理本校区班级、学生异动和成绩上传。</p>
+      <p><span class="tag">班主任</span>查看本班成绩，可新增本班学生。</p>
+      <p><span class="tag">任课老师</span>查看所教班级与科目的成绩。</p>
+      <div class="warn">除管理员外，教务、班主任、任课老师的初始密码都是 <b>123456</b>。首次登录都会弹出改密提醒，可点“稍后再说”，但建议尽快改成个人密码。</div>
+    </div>
+
+    <div class="card">
+      <h2><i>📤</i>成绩上传</h2>
+      <ul>
+        <li>点击下方“打开成绩上传”，用管理员或教务账号登录。</li>
+        <li>选择校区，拖入或选择周测 Excel；系统按表头识别班级、考号、姓名和科目。</li>
+        <li>上传后会自动对齐最高满分，满分变动的科目会在页面提示。</li>
+        <li>“姓名”列必须是文字姓名，“考号”列必须是 10 位数字，两列不要混填。</li>
+      </ul>
+      <p><a class="inline" href="upload.html">→ 打开成绩上传（登录后同步）</a></p>
+    </div>
+
+    <div class="card">
+      <h2><i>🏫</i>校区成绩分析</h2>
+      <ul>
+        <li>首页四张校区卡显示班级数、考试次数、最近一次成绩，以及最近一个周六周测是否已更新。</li>
+        <li>周日查看时，“周测”会自动定位到昨天（周六），不会退到上周。</li>
+        <li>进入校区页后先选班级与科目，再使用核心分析、报表处理组、拓展分析等功能。</li>
+        <li>班级、科目默认不选，避免误把全部数据当成某个班的结果。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><i>🔁</i>跨校区往期成绩</h2>
+      <p>学生转班或转校区后，考号会变，但永久档案号和异动记录不变。新校区老师按下面步骤查旧成绩：</p>
+      <ol class="steps">
+        <li>在任意校区页点右上角“跨校区查往期”。</li>
+        <li>输入学生姓名或当前 10 位考号；同名多人时再点选具体学生。</li>
+        <li>系统按永久档案号串出“原校区 · 原班级 · 旧考号”，自动到对应校区成绩表回查。</li>
+        <li>结果按考试列出总分与各科分数，可直接对比转校区前后的变化。</li>
+      </ol>
+      <div class="warn">例：龙泉 2 类转到星耀 6 类后，星耀班主任输入该生姓名，能看到龙泉 2 类时期的全部周测；旧考号来自学生主档的异动记录，不要求老师手工记旧号。</div>
+    </div>
+
+    <div class="card full">
+      <h2><i>🧭</i>角色能做什么</h2>
+      <table class="table">
+        <thead><tr><th>角色</th><th>成绩查看</th><th>学生管理</th><th>账号与配置</th></tr></thead>
+        <tbody>
+          <tr><td><b>管理员</b></td><td>四校区全部班级与科目</td><td>跨校区新增、转班、转校区、状态调整</td><td>账号审核、AI 配置、数据备份</td></tr>
+          <tr><td><b>教务</b></td><td>本校区全部班级与科目</td><td>本校区新增、转班、状态调整；跨校区联系管理员</td><td>可上传本校区成绩</td></tr>
+          <tr><td><b>班主任</b></td><td>本班全部科目</td><td>新增本班学生；转班联系教务</td><td>无账号管理权限</td></tr>
+          <tr><td><b>任课老师</b></td><td>所教班级与科目</td><td>只读</td><td>无账号管理权限</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card full">
+      <h2><i>🛠️</i>常见问题</h2>
+      <p><b>1. 姓名列显示成考号？</b> 上传表的“姓名”列被填成了 10 位考号。系统按表头取值，会把考号当姓名。请把姓名改成真实姓名后重新上传；学生主档里已有姓名的，系统会优先按考号还原。</p>
+      <p><b>2. 首页周测显示未更新？</b> 首页按“最近一个周六”判断。周日应显示昨天的日期；如果仍显示更早日期，刷新页面或清理浏览器缓存。</p>
+      <p><b>3. 学生名单加载慢？</b> 学生主档会先读本地缓存，再后台同步远程；名单默认先显示 120 人，点“再显示 120 人”继续展开，搜索姓名或考号最快。</p>
+      <p><b>4. 转校区后旧成绩去哪了？</b> 旧成绩留在原校区成绩表里，用“跨校区查往期”按永久档案号回查，不复制、不改分。</p>
+    </div>
+  </div>
+
+  <div class="foot">制作者：ZhangD!n@mnmnmnmnm · 成绩仅在浏览器本地解析，不上传服务器</div>
+</div>
+</body>
+</html>

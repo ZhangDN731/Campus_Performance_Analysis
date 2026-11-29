@@ -143,16 +143,12 @@ h1{font-size:clamp(1rem,2.6vw,1.3rem);font-weight:800;letter-spacing:-.3px;color
 }
 .foot b{color:var(--text-sub);font-weight:800}
 
-@media (max-width:520px){
-  .alts{grid-template-columns:1fr}
-  .reasons{grid-template-columns:1fr}
-}
-@media (max-height:600px){
-  .stage{gap:8px}
-  .code{font-size:clamp(3rem,10vw,5rem)}
-  .reasons{display:none}
-}
-@media (hover:none){#particles{opacity:.2}}
+
+
+
+</style>
+<style>/* 只保留平板/大屏布局：手机端不再单独适配 */
+html,body{min-width:1024px}
 </style>
 </head>
 <body>
@@ -211,13 +207,6 @@ h1{font-size:clamp(1rem,2.6vw,1.3rem);font-weight:800;letter-spacing:-.3px;color
         <span class="alt-t">
           <span class="alt-n">睿智校区</span>
           <span class="alt-s">RUIZHI · 等待成绩上传</span>
-        </span>
-      </a>
-      <a href="通用成绩分析.html" class="alt">
-        <i>📊</i>
-        <span class="alt-t">
-          <span class="alt-n">通用分析</span>
-          <span class="alt-s">GENERIC · 手动上传</span>
         </span>
       </a>
     </div>

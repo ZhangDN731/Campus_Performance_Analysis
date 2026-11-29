@@ -158,7 +158,7 @@
     });
     SEED.forEach(t => {
       users.push({
-        u: PY[t.name], name: t.name, role: 'teacher', subject: t.subject, campus: '龙泉校区',
+        u: teacherUser('龙泉校区', t.name), name: t.name, role: 'teacher', subject: t.subject, campus: '龙泉校区',
         pwd: DEFAULT_PWD, defaultPwd: true, status: 'active', classes: [], createdAt: '预置账号', seed: true,
         isLeader: LEADERS.indexOf(t.name) >= 0, mode: 'self'
       });
@@ -267,6 +267,17 @@
         cm[key] = u.classes.slice();
       }
     });
+    /* 一次性清理旧版“姓名拼音”教师账号：只删除与中文账号同名同校区的纯拼音记录，避免误删手工账号 */
+    const legacyPinyin = o.users.filter(x => x.role === 'teacher' && /^[a-z]+$/.test(x.u || '') &&
+      o.users.some(y => y.role === 'teacher' && y !== x && y.name === x.name && (y.campus || '龙泉校区') === (x.campus || '龙泉校区') &&
+        !/^[a-z]+$/.test(y.u || '')));
+    if (legacyPinyin.length) {
+      const dead = new Set(legacyPinyin.map(x => x.u));
+      o.users = o.users.filter(x => !dead.has(x.u));
+      if (!Array.isArray(o.deletedUsers)) o.deletedUsers = [];
+      legacyPinyin.forEach(x => { if (o.deletedUsers.indexOf(x.u) < 0) o.deletedUsers.push(x.u); });
+      o.__pinyinPurged = true;
+    }
     if (!o.ai || typeof o.ai !== 'object') o.ai = aiDefaults();
     if (!o.ai.global) o.ai.global = aiDefaults().global;
     if (!o.ai.teachers || typeof o.ai.teachers !== 'object') o.ai.teachers = {};
@@ -918,6 +929,17 @@
       return db.users.filter(x => x.role === 'teacher' && x.status === 'active' && (x.campus || '龙泉校区') === CAMPUS).map(x => x.name);
     },
     /* ---- 教务 / 上传页使用的账号自助维护（改完即写库并自动推 GitHub） ---- */
+    changePassword: function (uu, npw) {
+      const u = findUser(String(uu || ''));
+      if (!u) return { ok: false, error: '账号不存在' };
+      const pw = String(npw || '');
+      if (pw.length < 6) return { ok: false, error: '密码至少 6 位' };
+      u.pwd = pw;
+      u.defaultPwd = false;
+      saveDB();
+      logAct((u.name || u.u) + ' 修改了登录密码');
+      return { ok: true };
+    },
     listAccounts: function (campus, role) {
       return db.users.filter(x => x.role !== 'admin' &&
         (!campus || (x.campus || '龙泉校区') === campus) &&
@@ -1856,8 +1878,8 @@
       open_('admin');
       return;
     }
-    /* 班主任 / 教务不强制改密，统一默认密码 123456；任课老师保留首次改密提醒 */
-    if (u.role === 'teacher' && (u.pwd === DEFAULT_PWD || u.defaultPwd)) {
+    /* 班主任 / 教务 / 任课老师统一使用 123456 初始密码：首次登录都提示改密，可点“稍后再说” */
+    if (u.role !== 'admin' && (u.pwd === DEFAULT_PWD || u.defaultPwd)) {
       u.defaultPwd = true; saveDB(); view = 'change-pwd'; renderCard(); return;
     }
     /* 班主任 / 任课老师：登录后直接落在成绩分析页（弹窗关掉），个人资料从右上角头像进入 */
@@ -2151,6 +2173,10 @@
   /* ---------------- 初始化 ---------------- */
   function init() {
     db = loadDB();
+    if (db && db.__pinyinPurged) {
+      delete db.__pinyinPurged;
+      saveDB();
+    }
     /* 独立打开的校区页：旧版与上传页共用的会话键不再采信；若是有效教师则迁移到校区会话，管理员/失效会话直接丢弃。上传页独立管理台不做此迁移 */
     if (!inIframe() && window.__AUTH_HOST !== 'admin') {
       let old = '';

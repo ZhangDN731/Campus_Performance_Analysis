@@ -9,6 +9,7 @@
 
   var MASTER_PATH = 'assets/config/student-master.json';
   var XLSX_PATH = 'data/students/学生主档.xlsx';
+  var CACHE_KEY = 'ss.studentMaster.cache.v1';
   var ACTIVE_STATUS = { '在读': 1, '休学': 1 };
   var SCHEMA_VERSION = 2;
 
@@ -101,6 +102,21 @@
     return d;
   }
 
+  /* 先用上次读到的本机缓存立即可视，网络数据随后在后台刷新 */
+  function hydrateFromCache() {
+    try {
+      var text = global.localStorage && localStorage.getItem(CACHE_KEY);
+      if (!text) return;
+      STATE.data = ensureDataShape(JSON.parse(text));
+      STATE.baseText = text;
+      STATE.loadedFrom = 'cache';
+    } catch (e) { /* 缓存损坏时忽略 */ }
+  }
+  function saveCache(text) {
+    try { if (global.localStorage) localStorage.setItem(CACHE_KEY, text); } catch (e) {}
+  }
+  hydrateFromCache();
+
   function b64ToUtf8(b64) {
     var bin = atob(String(b64 || '').replace(/\s+/g, ''));
     var bytes = new Uint8Array(bin.length);
@@ -181,6 +197,7 @@
       STATE.data = ensureDataShape(JSON.parse(text));
       STATE.baseText = text;
       STATE.loadedFrom = from;
+      saveCache(text);
       return STATE.data;
     })();
     return STATE.loading.finally(function () { STATE.loading = null; });
@@ -220,6 +237,7 @@
     var out = await res.json();
     STATE.sha = out.content && out.content.sha ? out.content.sha : '';
     STATE.baseText = serialized;
+    saveCache(serialized);
     return out;
   }
 
@@ -249,6 +267,28 @@
     if (campus && s.campus !== campus) return null;
     if (cls && trim(s.cls) !== trim(cls)) return null;
     return s;
+  }
+  /* 跨校区历史：返回该档案当前考号 + 全部旧考号（用于从原校区成绩表回查） */
+  function historyNos(idOrNo) {
+    var s = findByAnyNo(idOrNo);
+    if (!s) return [];
+    var out = [trim(s.no), trim(s.id)];
+    (STATE.data.history || []).forEach(function (h) {
+      if (h.id === s.id && trim(h.no)) out.push(trim(h.no));
+    });
+    (STATE.data.changes || []).forEach(function (c) {
+      if (c.id !== s.id) return;
+      if (trim(c.oldNo)) out.push(trim(c.oldNo));
+      if (trim(c.newNo)) out.push(trim(c.newNo));
+    });
+    return out.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  }
+  function nameOf(idOrNo) {
+    var s = findByAnyNo(idOrNo);
+    return s ? s.name : '';
+  }
+  function recordOf(idOrNo) {
+    return findByAnyNo(idOrNo);
   }
   function hasCampus(campus) {
     return allStudents(campus).some(function (s) { return statusActive(s.status); });
@@ -573,6 +613,9 @@
     allStudents: allStudents,
     studentsOf: studentsOf,
     findByAnyNo: findByAnyNo,
+    historyNos: historyNos,
+    nameOf: nameOf,
+    recordOf: recordOf,
     findByNo: findByNo,
     hasCampus: hasCampus,
     hasClass: hasClass,

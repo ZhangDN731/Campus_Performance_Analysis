@@ -68,27 +68,28 @@ h1 .accent{
 
 /* ===== 总览数据条：突出数据，整条居中 ===== */
 .overview{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:clamp(10px,1.4vw,16px);
-  max-width:1000px;margin-left:auto;margin-right:auto;
-  margin-bottom:clamp(18px,2.6vw,28px);
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);
+  max-width:1180px;margin-left:auto;margin-right:auto;
+  margin-bottom:clamp(18px,2.6vw,28px);align-items:stretch;
 }
 .ov-card{
   padding:clamp(14px,2vw,20px) clamp(12px,1.6vw,18px);border-radius:var(--radius-s);
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   border:1px solid var(--stroke);box-shadow:var(--shadow-m);text-align:center;
-  transition:transform .22s,box-shadow .22s;
+  transition:transform .22s,box-shadow .22s;min-height:132px;
+  display:flex;flex-direction:column;justify-content:center;
 }
 .ov-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-l)}
-.ov-upload{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  text-decoration:none;min-width:130px;padding:clamp(12px,1.6vw,16px) clamp(14px,1.8vw,20px);
+.ov-tool{
+  align-items:center;gap:5px;text-decoration:none;cursor:pointer;
   background:linear-gradient(135deg,rgba(8,145,178,.12),rgba(79,70,229,.1));
-  border:1px solid rgba(8,145,178,.3);cursor:pointer;
+  border:1px solid rgba(8,145,178,.3);
 }
-.ov-upload:hover{border-color:rgba(8,145,178,.55);box-shadow:0 6px 24px rgba(8,145,178,.18)}
-.ov-upload-icon{font-size:24px;line-height:1}
-.ov-upload-text{font-size:.88rem;font-weight:800;color:#0e7490}
-.ov-upload-sub{font-size:.68rem;color:var(--text-muted)}
+.ov-tool:hover{border-color:rgba(8,145,178,.55);box-shadow:0 6px 24px rgba(8,145,178,.18)}
+.ov-tool-icon{font-size:24px;line-height:1}
+.ov-tool-text{font-size:.9rem;font-weight:800;color:#0e7490}
+.ov-tool-sub{font-size:.68rem;color:var(--text-muted)}
+.ov-clock .ov-time{font-size:clamp(1.25rem,2.5vw,1.75rem);font-weight:800;line-height:1.15;color:var(--primary-darker);font-variant-numeric:tabular-nums}
 .ov-label{
   font-size:.7rem;font-weight:800;letter-spacing:1px;color:var(--text-muted);
   text-transform:uppercase;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -117,7 +118,6 @@ h1 .accent{
 /* ===== 功能入口卡片：四个校区一排，工具卡单独一排 ===== */
 .grid{display:grid;gap:clamp(12px,1.6vw,18px);grid-template-columns:repeat(4,minmax(0,1fr))}
 .grid-campus{grid-template-columns:repeat(4,minmax(0,1fr))}
-.grid-tools{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(4px,0.8vw,8px)}
 .card.campus{grid-row:auto}
 /* 校区卡顶部色条：四个校区各自一条，快速区分 */
 .card.campus::after{
@@ -159,7 +159,7 @@ h1 .accent{
   font-size:clamp(1.12rem,2.1vw,1.42rem);font-weight:800;letter-spacing:-.4px;
   color:var(--text-main);line-height:1.25;
 }
-.card-en{font-size:.7rem;color:var(--text-muted);font-weight:700;letter-spacing:1.1px;margin-top:3px}
+.card-en{font-size:.62rem;color:var(--text-muted);font-weight:700;letter-spacing:.7px;margin-top:3px;white-space:nowrap}
 
 /* 卡片内数据：这是首页的重点 */
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -181,6 +181,9 @@ h1 .accent{
 .metric-v.muted{color:var(--text-muted);font-size:.9rem}
 .metric.wide{grid-column:1/-1}
 
+.metric-status{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.metric-note{font-size:.68rem;color:var(--text-muted);font-weight:700;white-space:normal;line-height:1.5}
+.metric-note b{color:var(--accent-dark);font-weight:800}
 .badge{
   display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
   padding:4px 12px;border-radius:99px;font-size:.71rem;font-weight:800;letter-spacing:.3px;
@@ -194,9 +197,6 @@ h1 .accent{
 .card-upload{border-color:rgba(8,145,178,.25);background:linear-gradient(135deg,rgba(240,253,250,.9),rgba(236,254,255,.9))}
 .card-upload:hover{border-color:rgba(8,145,178,.5);box-shadow:0 8px 30px rgba(8,145,178,.15)}
 .badge-warn{color:#b45309;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.26)}
-.badge-generic{color:#7c3aed;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.22)}
-.card-generic{border-color:rgba(124,58,237,.25);background:linear-gradient(135deg,rgba(250,245,255,.9),rgba(245,243,255,.9))}
-.card-generic:hover{border-color:rgba(124,58,237,.5);box-shadow:0 8px 30px rgba(124,58,237,.15)}
 /* 学习目标卡：青绿强调 */
 .badge-learn{color:#0e7490;background:rgba(8,145,178,.11);border:1px solid rgba(8,145,178,.22)}
 .card-learning{border-color:rgba(6,182,212,.28);background:linear-gradient(135deg,rgba(236,254,255,.9),rgba(240,249,255,.9))}
@@ -262,28 +262,10 @@ h1 .accent{
 }
 
 /* ===== 响应式 ===== */
-@media (max-width:900px){
-  .grid,.grid-campus{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .card.campus{grid-row:auto}
-  .grid-tools{grid-template-columns:1fr}
-  .overview{max-width:none}
-}
-@media (max-width:620px){
-  body{padding:16px 12px 26px}
-  .grid,.grid-2,.grid-campus,.grid-tools{grid-template-columns:1fr}
-  .card.campus{grid-row:auto}
-  .overview{grid-template-columns:1fr}
-  .ov-upload{display:none}
-  .card:hover{transform:translateY(-3px)}
-  .card-icon{width:42px;height:42px;font-size:20px;border-radius:12px}
-  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:400px){
-  .overview{gap:8px}
-  .ov-value{font-size:1.4rem}
-  .metrics{grid-template-columns:1fr}
-}
-@media (hover:none){#particles{opacity:.2}}
+
+
+
+
 @media print{
   body::before,#particles{display:none!important}
   .card,.ov-card,.features{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
@@ -303,25 +285,25 @@ h1 .accent{
 
   <!-- ===== 总览：跨校区汇总的真实数据 ===== -->
   <div class="overview" id="overview">
-    <div class="ov-card">
-      <div class="ov-label">覆盖班级</div>
-      <div class="ov-value cyan" id="ovClasses">—</div>
-      <div class="ov-sub" id="ovClassesSub">正在读取成绩文件…</div>
-    </div>
+    <a href="pages/admission-info.html" class="ov-card ov-tool">
+      <div class="ov-tool-icon">🏛️</div>
+      <div class="ov-tool-text">大类信息</div>
+      <div class="ov-tool-sub">分数线 · 计划 · 一分一档</div>
+    </a>
     <div class="ov-card">
       <div class="ov-label">成绩记录</div>
       <div class="ov-value" id="ovStudents">—</div>
-      <div class="ov-sub">学生 × 考试 条数</div>
+      <div class="ov-sub" id="ovStatsSub">正在读取成绩文件…</div>
     </div>
-    <div class="ov-card">
-      <div class="ov-label">最新周测</div>
-      <div class="ov-value green" id="ovExam">—</div>
-      <div class="ov-sub" id="ovExamSub">正在读取…</div>
+    <div class="ov-card ov-clock">
+      <div class="ov-label">当前时间</div>
+      <div class="ov-time" id="ovNow">—</div>
+      <div class="ov-sub" id="ovNowSub">正在校准…</div>
     </div>
-    <a href="pages/upload.html" class="ov-card ov-upload">
-      <div class="ov-upload-icon">📤</div>
-      <div class="ov-upload-text">成绩上传</div>
-      <div class="ov-upload-sub">登录后同步</div>
+    <a href="pages/帮助.html" class="ov-card ov-tool">
+      <div class="ov-tool-icon">❓</div>
+      <div class="ov-tool-text">帮助</div>
+      <div class="ov-tool-sub">使用说明与账号规则</div>
     </a>
   </div>
 
@@ -342,10 +324,11 @@ h1 .accent{
         <div class="metrics" id="m-lq">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric"><div class="metric-k">最新周测</div><div class="metric-v cyan" data-k="latest">—</div></div>
-          <div class="metric"><div class="metric-k" data-kl="updateLabel">上周六周测</div><div class="metric-v" data-k="update">—</div></div>
+          <div class="metric metric-status">
+            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
+            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          </div>
         </div>
-        <span class="badge badge-load" data-k="badge">正在读取成绩…</span>
       </a>
 
       <a href="pages/星耀校区.html" class="card campus" id="card-xy">
@@ -360,10 +343,11 @@ h1 .accent{
         <div class="metrics" id="m-xy">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric"><div class="metric-k">最新周测</div><div class="metric-v cyan" data-k="latest">—</div></div>
-          <div class="metric"><div class="metric-k" data-kl="updateLabel">上周六周测</div><div class="metric-v" data-k="update">—</div></div>
+          <div class="metric metric-status">
+            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
+            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          </div>
         </div>
-        <span class="badge badge-load" data-k="badge">正在读取成绩…</span>
       </a>
 
       <a href="pages/睿智校区.html" class="card campus" id="card-rz">
@@ -378,10 +362,11 @@ h1 .accent{
         <div class="metrics" id="m-rz">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric"><div class="metric-k">最新周测</div><div class="metric-v cyan" data-k="latest">—</div></div>
-          <div class="metric"><div class="metric-k" data-kl="updateLabel">上周六周测</div><div class="metric-v" data-k="update">—</div></div>
+          <div class="metric metric-status">
+            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
+            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          </div>
         </div>
-        <span class="badge badge-load" data-k="badge">正在读取成绩…</span>
       </a>
 
       <a href="pages/廊坊校区.html" class="card campus" id="card-lf">
@@ -396,43 +381,11 @@ h1 .accent{
         <div class="metrics" id="m-lf">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric"><div class="metric-k">最新周测</div><div class="metric-v cyan" data-k="latest">—</div></div>
-          <div class="metric"><div class="metric-k" data-kl="updateLabel">上周六周测</div><div class="metric-v" data-k="update">—</div></div>
-        </div>
-        <span class="badge badge-load" data-k="badge">正在读取成绩…</span>
-      </a>
-
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-label">工具与数据</div>
-    <div class="grid grid-tools">
-
-      <a href="pages/通用成绩分析.html" class="card card-generic" id="card-generic">
-        <div class="card-top">
-          <div class="card-icon">📊</div>
-          <div class="card-titles">
-            <div class="card-title">通用分析</div>
-            <div class="card-en">GENERIC ANALYSIS</div>
+          <div class="metric metric-status">
+            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
+            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
           </div>
-          <span class="arrow">→</span>
         </div>
-        <div class="card-desc">任意格式成绩表上传即分析，不绑定校区；适合临时表格、外部成绩与单次核对。</div>
-        <span class="badge badge-generic">手动上传</span>
-      </a>
-
-      <a href="pages/admission-info.html" class="card card-admission">
-        <div class="card-top">
-          <div class="card-icon">🏛️</div>
-          <div class="card-titles">
-            <div class="card-title">大类信息</div>
-            <div class="card-en">ADMISSION DATA</div>
-          </div>
-          <span class="arrow">→</span>
-        </div>
-        <div class="card-desc">按考试大类查询分数线、招生计划与一分一档，辅助预估学习目标与志愿定位。</div>
-        <span class="badge badge-admission">分数线 · 计划 · 一分一档</span>
       </a>
 
     </div>
@@ -516,8 +469,13 @@ const isTotalSubject = s => { const b = baseSubject(s); return b === '总分' ||
 function expectedSaturday(d) {
   const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const dow = (t.getDay() + 6) % 7;                 // 周一=0 … 周日=6
-  t.setDate(t.getDate() - dow - 2);                // 退到本周一，再退 2 天 = 上周六
+  t.setDate(t.getDate() - (dow + 2) % 7);          // 最近一个周六：周六=0，周日只退 1 天
   return t;
+}
+function satAgo(d) {
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const dow = (t.getDay() + 6) % 7;
+  return (dow + 2) % 7;
 }
 function parseExamDate(name) {
   const m = String(name || '').match(/(\d{1,2})[.\-/月](\d{1,2})/);
@@ -679,12 +637,16 @@ async function fetchFirst(candidates) {
 
 /* 把「上一周周六周测是否已更新」写进卡片第 4 项指标 */
 const satLabel = sat => (sat.getMonth() + 1) + '.' + sat.getDate();
+const satLabelHint = sat => {
+  const ago = satAgo(new Date());
+  return satLabel(sat) + (ago === 0 ? '（今天）' : ago === 1 ? '（昨天）' : '');
+};
 function renderUpdateMetric(key, exams) {
   const sat = expectedSaturday(new Date());
   const wrap = $('m-' + key);
   const kl = wrap ? wrap.querySelector('[data-kl="updateLabel"]') : null;
-  if (kl) kl.textContent = satLabel(sat) + '周测';
-  if (!exams || !exams.length) { setMetric(key, 'update', '—', 'muted'); return null; }
+  if (kl) kl.textContent = satLabelHint(sat) + '周测';
+  if (!exams || !exams.length) { setMetric(key, 'update', '暂无成绩', 'muted'); return null; }
   const found = latestSaturdayExam(exams, sat);
   if (found) {
     setMetric(key, 'update', '已更新', '');
@@ -740,30 +702,28 @@ function renderOverview(list) {
   const classes = ok.reduce((n, i) => n + i.classes.length, 0);
   const students = ok.reduce((n, i) => n + i.students, 0);
   const allExams = [...new Set(ok.flatMap(i => i.exams))];
-  const latest = allExams.length ? allExams[allExams.length - 1] : '—';
 
-  $('ovClasses').innerHTML = classes + '<span class="unit">个</span>';
-  $('ovClassesSub').textContent = ok.map(i => i.file.replace(/\.xlsx?$/i, '')).join(' · ') || '未读取到数据';
   $('ovStudents').innerHTML = students >= 10000
     ? (Math.round(students / 1000) / 10) + '<span class="unit">万条</span>'
     : students + '<span class="unit">条</span>';
-
-  $('ovExam').textContent = latest;
-  $('ovExam').style.fontSize = latest.length > 8 ? 'clamp(1.05rem,2.4vw,1.4rem)' : '';
-  const changed = ok.reduce((n, i) => n + i.markChanges, 0);
-  $('ovExamSub').textContent = changed > 0
-    ? '共 ' + allExams.length + ' 次考试 · ' + changed + ' 项已对齐最高满分'
-    : '共 ' + allExams.length + ' 次考试';
+  $('ovStatsSub').textContent = ok.length
+    ? ('覆盖 ' + classes + ' 个班级 · ' + allExams.length + ' 次考试')
+    : '未读取到成绩文件';
 }
 
-/* ===== 实时时间 ===== */
+/* ===== 实时时间（页脚 + 首页当前时间卡） ===== */
 (function () {
   const el = $('currentTime');
+  const now = $('ovNow');
+  const nowSub = $('ovNowSub');
   const p = n => String(n).padStart(2, '0');
+  const wd = ['周日','周一','周二','周三','周四','周五','周六'];
   function tick() {
     const d = new Date();
     el.textContent = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
       ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    if (now) now.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    if (nowSub) nowSub.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd[d.getDay()] + ' · 每秒自动刷新';
   }
   tick();
   setInterval(tick, 1000);
@@ -829,13 +789,13 @@ function renderOverview(list) {
       setBadge(c.key, '解析库加载失败，请刷新', 'badge-warn');
       setMetric(c.key, 'align', '无法读取本地成绩文件', 'muted');
     });
-    $('ovClassesSub').textContent = '解析库未加载，可刷新重试';
+    $('ovStatsSub').textContent = '解析库未加载，可刷新重试';
     return;
   }
   Promise.all(CAMPUSES.map(loadCampus))
     .then(renderOverview)
     .catch(() => {
-      $('ovClassesSub').textContent = '读取失败，可进入校区页手动上传';
+      $('ovStatsSub').textContent = '读取失败，可进入校区页手动上传';
     });
 })();
 </script>

@@ -187,23 +187,8 @@ body.role-admin .campus-pick{display:flex}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .preview-error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 14px;font-size:.78rem;margin-bottom:16px}
-@media (max-width:760px){
-  .upload-cols{grid-template-columns:1fr;grid-template-rows:none;row-gap:16px}
-  .up-col{grid-row:auto;display:flex;flex-direction:column}
-  .tpl-list{grid-template-columns:1fr}
-  .campus-grid{grid-template-columns:1fr}
-  .campus-col .upload-zone{min-height:80px}
-  .campus-chips{gap:6px}
-}
-@media (max-width:480px){
-  .card{padding:24px 18px}
-  .upload-header{flex-direction:column;align-items:flex-start;gap:8px}
-  .campus-col .upload-zone{min-height:80px}
-  .chip{font-size:14px;padding:8px 4px}
-  .preview-grid{grid-template-columns:repeat(2,1fr)}
-  .preview-item .pi-num{font-size:1.15rem}
-  .form-group input{font-size:16px}
-}
+
+
 
 /* ===== 教师管理页签：与三校区管理台共用同一个 admin ===== */
 .admin-tabs{display:none;gap:6px;margin:0 0 18px;}
@@ -348,12 +333,19 @@ body.role-homeroom .campus-grid{grid-template-columns:1fr}
 .stu-form-msg{font-size:.76rem;color:#b91c1c;min-height:18px;margin-top:4px}
 .stu-info-box{background:#f8fafc;border:1px solid #eef2f7;border-radius:10px;padding:9px 11px;font-size:.78rem;line-height:1.7;color:#475569;margin-bottom:12px}
 .stu-info-box b{color:#3730a3}
-@media(max-width:760px){
-  .stu-form-row{grid-template-columns:1fr}
-  .stu-table-wrap{max-height:none}
-  .stu-tools input[type=text]{flex:1 1 100%}
-  .stu-tools select{flex:1}
-}
+.pwdr-mask{position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center}
+.pwdr-card{width:min(440px,92vw);background:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 24px 70px rgba(15,23,42,.28);border:1px solid #e2e8f0}
+.pwdr-card h3{margin:0 0 8px;font-size:1.08rem;color:#1e293b}
+.pwdr-card p{margin:0 0 14px;font-size:.84rem;line-height:1.7;color:#64748b}
+.pwdr-card label{display:block;font-size:.8rem;color:#475569;margin:10px 0 4px}
+.pwdr-card input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:.88rem}
+.pwdr-msg{min-height:20px;margin-top:8px;font-size:.78rem;color:#b91c1c}
+.pwdr-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pwdr-actions button{padding:9px 16px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+.pwdr-actions .primary{background:#4f46e5;border-color:#4f46e5;color:#fff}
+</style>
+<style>/* 只保留平板/大屏布局：手机端不再单独适配 */
+html,body{min-width:1024px}
 </style>
 </head>
 <body>
@@ -615,11 +607,11 @@ function matchSharedUsers(users, user, pass, campusHint){
     return {user:u.u, role:'admin', label:'管理员', name:u.name || '管理员', shared:true};
   }
   if(u.role === 'dean'){
-    return {user:u.u, role:'dean', label:(u.campus || '') + '教务', name:u.name || '教务',
+    return {u:u.u, user:u.u, pwd:u.pwd, defaultPwd:u.defaultPwd !== false, role:'dean', label:(u.campus || '') + '教务', name:u.name || '教务',
       campus:u.campus, file:f.file || u.file, targetFile:f.targetFile || u.targetFile, shared:true};
   }
   if(u.role === 'homeroom'){
-    return {user:u.u, role:'homeroom', label:(u.campus || '') + ' · ' + (u.cls || '') + '班主任',
+    return {u:u.u, user:u.u, pwd:u.pwd, defaultPwd:u.defaultPwd !== false, role:'homeroom', label:(u.campus || '') + ' · ' + (u.cls || '') + '班主任',
       name:u.name || '', campus:u.campus, cls:u.cls || '',
       file:f.file, targetFile:f.targetFile, shared:true};
   }
@@ -690,6 +682,43 @@ let gradeDest = null;     /* 成绩上传目标路径（管理员随所选校区
 let targetDest = null;    /* 目标表上传目标路径，如 data/targets/龙泉校区目标.xlsx */
 const targetMetaCache = {}; /* 目标卡片状态：path → {exists,size} */
 
+/* 教务 / 班主任使用默认密码登录时，显示与校区页一致的改密提醒 */
+function showPwdReminder(acc) {
+  const login = acc.u || acc.user || '';
+  const old = document.getElementById('pwdrMask');
+  if (old) old.remove();
+  const mask = document.createElement('div');
+  mask.id = 'pwdrMask';
+  mask.className = 'pwdr-mask';
+  mask.innerHTML = '<div class="pwdr-card" role="dialog" aria-modal="true">' +
+    '<h3>你正在使用初始密码</h3>' +
+    '<p>账号「' + (acc.u || '') + '」仍在使用默认密码 123456。为避免他人代登录，请改成只有本人知道的密码。</p>' +
+    '<label>新密码（至少 6 位）</label><input id="pwdrNew" type="password" autocomplete="new-password">' +
+    '<label>确认新密码</label><input id="pwdrNew2" type="password" autocomplete="new-password">' +
+    '<div class="pwdr-msg" id="pwdrMsg"></div>' +
+    '<div class="pwdr-actions"><button type="button" id="pwdrLater">稍后再说</button><button type="button" class="primary" id="pwdrSave">保存新密码</button></div>' +
+    '</div>';
+  document.body.appendChild(mask);
+  const close = () => mask.remove();
+  document.getElementById('pwdrLater').onclick = close;
+  document.getElementById('pwdrSave').onclick = function () {
+    const p1 = document.getElementById('pwdrNew').value;
+    const p2 = document.getElementById('pwdrNew2').value;
+    const msg = document.getElementById('pwdrMsg');
+    if (p1.length < 6) { msg.textContent = '新密码至少 6 位'; return; }
+    if (p1 !== p2) { msg.textContent = '两次输入的密码不一致'; return; }
+    if (!window.Auth || typeof Auth.changePassword !== 'function') { msg.textContent = '当前环境无法修改密码，请联系管理员'; return; }
+    const r = Auth.changePassword(login, p1);
+    if (!r || !r.ok) { msg.textContent = (r && r.error) || '修改失败，请联系管理员'; return; }
+    acc.u = login; acc.user = login;
+    acc.pwd = p1;
+    acc.defaultPwd = false;
+    currentAccount = acc;
+    try { sessionStorage.setItem('upload_user', JSON.stringify(currentAccount)); } catch (e) {}
+    close();
+  };
+}
+
 async function doLogin(){
   const user = $('username').value.trim();
   const pass = $('password').value;
@@ -720,6 +749,7 @@ async function doLogin(){
     currentAccount = shared;
     sessionStorage.setItem('upload_user', JSON.stringify(currentAccount));
     showUploadPage();
+    if (shared.role !== 'admin' && (shared.defaultPwd || shared.pwd === '123456')) showPwdReminder(shared);
     return;
   }
   if(acc && acc.hash === hash && acc.role !== 'teacher'){
@@ -728,6 +758,7 @@ async function doLogin(){
     if(acc.role === 'admin'){ try{ localStorage.setItem('pw_lq_session_v1', user); }catch(e){} }
     sessionStorage.setItem('upload_user', JSON.stringify(currentAccount));
     showUploadPage();
+    if (currentAccount.role !== 'admin' && (currentAccount.defaultPwd || pass === '123456')) showPwdReminder(currentAccount);
     return;
   }
   err.textContent = '账户或密码错误（教务 / 班主任默认密码 123456；任课老师请到成绩分析页登录）';
@@ -735,6 +766,8 @@ async function doLogin(){
 }
 
 function doLogout(){
+  const pwdMask = document.getElementById('pwdrMask');
+  if (pwdMask) pwdMask.remove();
   sessionStorage.removeItem('upload_user');
   if(currentAccount && currentAccount.role === 'admin'){
     try{ localStorage.removeItem('pw_lq_session_v1'); }catch(e){}
@@ -2034,7 +2067,7 @@ function esc2(s){
 }
 
 /* ==================== 学生管理：主档 / 赋号 / 转班转校 / 状态变更 ==================== */
-const stuUI = { campus: '', cls: '', status: '全部', q: '', busy: false };
+const stuUI = { campus: '', cls: '', status: '全部', q: '', busy: false, limit: 120 };
 const STU_STATUS = ['在读', '休学', '转出', '毕业', '作废'];
 
 function stuRole(){ return (currentAccount && currentAccount.role) || ''; }
@@ -2130,7 +2163,7 @@ function renderStudentPanel(){
   if(!panel || !currentAccount) return;
   if(!window.StudentRegistry){ panel.innerHTML = '<div class="stu-empty">学生主档模块尚未加载，请刷新页面。</div>'; return; }
   panel.innerHTML = '<div class="stu-empty">正在读取学生主档…</div>';
-  StudentRegistry.load({fresh:true, api:true}).catch(() => StudentRegistry.load()).then(() => {
+  const paint = () => {
     if(stuRole() !== 'admin') stuUI.campus = stuFixedCampus();
     if(stuRole() === 'homeroom') stuUI.cls = stuFixedCls();
     const campusFilter = stuRole() === 'admin'
@@ -2163,12 +2196,22 @@ function renderStudentPanel(){
     const inp = $('stuSearch');
     if(inp){
       inp.addEventListener('input', () => {
-        stuUI.q = inp.value;
+        stuUI.q = inp.value; stuUI.limit = 120;
         clearTimeout(window.__STU_T);
         window.__STU_T = setTimeout(stuRenderList, 220);
       });
     }
     stuRenderList();
+  };
+  /* 先画缓存，网络刷新放后台，避免首屏一直停在“正在读取” */
+  StudentRegistry.load().then(() => {
+    paint();
+    if (!window.__STU_BG_REFRESH) {
+      window.__STU_BG_REFRESH = true;
+      StudentRegistry.load({ fresh: true, api: true }).then(() => {
+        if (currentAccount) paint();
+      }).catch(() => {});
+    }
   }).catch(e => {
     panel.innerHTML = '<div class="stu-empty">学生主档读取失败：' + esc2(e.message || '网络异常') + '</div>';
   });
@@ -2176,17 +2219,17 @@ function renderStudentPanel(){
 function stuOnCampusChange(){
   const el = $('stuCampusFilter');
   stuUI.campus = el ? el.value : '';
-  stuUI.cls = '';
+  stuUI.cls = ''; stuUI.limit = 120;
   renderStudentPanel();
 }
 function stuOnClassChange(){
   const el = $('stuClassFilter');
-  stuUI.cls = el ? el.value : '';
+  stuUI.cls = el ? el.value : ''; stuUI.limit = 120;
   stuRenderList();
 }
 function stuOnStatusChange(){
   const el = $('stuStatusFilter');
-  stuUI.status = el ? (el.value || '全部') : '全部';
+  stuUI.status = el ? (el.value || '全部') : '全部'; stuUI.limit = 120;
   stuRenderList();
 }
 function stuRenderList(){
@@ -2194,7 +2237,7 @@ function stuRenderList(){
   if(!box) return;
   const list = stuFilteredStudents();
   if(cnt) cnt.textContent = '共 ' + list.length + ' 人';
-  const show = list.slice(0, 300);
+  const show = list.slice(0, stuUI.limit || 120);
   if(!list.length){
     box.innerHTML = '<div class="stu-empty">没有符合条件的学生。可调整筛选，或新增学生。</div>';
   }else{
@@ -2218,7 +2261,15 @@ function stuRenderList(){
         '</tr>';
       }).join('') + '</tbody></table></div>';
   }
-  if(note) note.textContent = list.length > 300 ? ('为保证页面流畅，当前只显示前 300 人；还有 ' + (list.length - 300) + ' 人，请用搜索或筛选缩小范围。') : '';
+  if(note){
+    note.innerHTML = list.length > show.length
+      ? ('已先显示 ' + show.length + ' / ' + list.length + ' 人。<button type="button" class="stu-btn-sm" onclick="stuLoadMore()">再显示 120 人</button> 搜索姓名或考号可更快定位。')
+      : ('已显示全部 ' + list.length + ' 人。');
+  }
+}
+function stuLoadMore(){
+  stuUI.limit = (stuUI.limit || 120) + 120;
+  stuRenderList();
 }
 async function stuRefresh(){
   try{
@@ -2494,7 +2545,7 @@ async function deanEnsureHomerooms(){
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script>window.__AUTH_HOST = 'admin';</script>
 <script src="../assets/js/roster.js?v=1"></script>
-<script src="../assets/js/student-registry.js?v=4"></script>
+<script src="../assets/js/student-registry.js?v=5"></script>
 <script src="../assets/config/ai-config.js?v=2"></script>
 <script src="../assets/js/remote-sync.js?v=1"></script>
 <script src="../assets/js/auth.js?v=8"></script>

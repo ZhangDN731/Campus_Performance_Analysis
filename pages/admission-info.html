@@ -146,67 +146,16 @@ tr:nth-child(even):hover{background:#f0f4ff}
 .admin-note{font-size:11.5px;color:var(--text3);margin-top:12px;line-height:1.7}
 .footer{text-align:center;padding:18px;color:var(--text2);font-size:11.5px}
 /* ===== 响应式：平板横屏/小桌面 900-1200px ===== */
-@media(max-width:1200px){
-  .stats{grid-template-columns:repeat(4,1fr)}
-  .charts-grid{grid-template-columns:repeat(2,1fr)}
-}
+
 /* ===== 响应式：平板竖屏/大屏手机 600-900px ===== */
-@media(max-width:900px){
-  .container{padding:12px 14px 40px}
-  .topbar{padding:10px 16px}
-  .topbar h1{font-size:17px}
-  .topbar h1 span{font-size:11px}
-  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
-  .stat-card{padding:12px 8px}
-  .stat-card .num{font-size:20px}
-  .charts-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .chart-card-body{height:200px}
-  .cat-buttons{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-  .cat-btn{flex-shrink:0;padding:5px 11px;font-size:11.5px}
-  .type-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .type-tab{flex-shrink:0;min-width:75px;padding:8px 10px;font-size:12px}
-  .modal-stats{grid-template-columns:repeat(2,1fr)}
-}
+
 /* ===== 响应式：手机 <600px ===== */
-@media(max-width:600px){
-  .container{padding:10px 10px 30px}
-  .topbar{padding:8px 12px}
-  .topbar-row1{gap:6px;margin-bottom:8px}
-  .topbar h1{font-size:15px}
-  .topbar h1 span{display:none}
-  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
-  .stat-card{padding:10px 6px;border-radius:10px}
-  .stat-card .num{font-size:18px}
-  .stat-card .label{font-size:10.5px}
-  .charts-grid{grid-template-columns:1fr;gap:10px}
-  .chart-card{padding:10px 8px 6px;border-radius:12px}
-  .chart-card-body{height:220px}
-  .chart-card-title{font-size:12px}
-  .controls{padding:12px;border-radius:12px}
-  .type-tab{min-width:70px;padding:7px 8px;font-size:11.5px}
-  .toolbar{gap:8px}
-  .search-box{min-width:100%}
-  .tool-btn{padding:7px 12px;font-size:12px}
-  .filter-row{gap:10px}
-  .filter-group{flex:1;min-width:45%}
-  .filter-group input,.filter-group select{width:100%}
-  th,td{padding:6px 5px;font-size:11px}
-  thead th{font-size:11px;padding:9px 6px}
-  .modal{max-height:90vh;margin:10px}
-  .modal-header{padding:14px 16px}
-  .modal-body{padding:12px 14px}
-  .modal-stats{grid-template-columns:repeat(2,1fr);gap:8px}
-  .modal-stat{padding:8px}
-  .modal-stat .num{font-size:16px}
-  .modal-table{font-size:11px}
-  .modal-table th,.modal-table td{padding:6px 5px}
-}
+
 /* ===== 超小屏 <380px ===== */
-@media(max-width:380px){
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .stat-card .num{font-size:16px}
-  .chart-card-body{height:200px}
-}
+
+</style>
+<style>/* 只保留平板/大屏布局：手机端不再单独适配 */
+html,body{min-width:1024px}
 </style>
 </head>
 <body>
