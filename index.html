@@ -90,6 +90,8 @@ h1 .accent{
 .ov-tool-text{font-size:.9rem;font-weight:800;color:#0e7490}
 .ov-tool-sub{font-size:.68rem;color:var(--text-muted)}
 .ov-clock .ov-time{font-size:clamp(1.25rem,2.5vw,1.75rem);font-weight:800;line-height:1.15;color:var(--primary-darker);font-variant-numeric:tabular-nums}
+.ov-version .ov-ver{font-size:clamp(1.02rem,1.65vw,1.28rem);font-weight:800;line-height:1.15;letter-spacing:.2px;color:var(--primary-darker);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-version .ov-sub{letter-spacing:.8px}
 .ov-label{
   font-size:.7rem;font-weight:800;letter-spacing:1px;color:var(--text-muted);
   text-transform:uppercase;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -276,10 +278,10 @@ h1 .accent{
       <div class="ov-tool-text">大类信息</div>
       <div class="ov-tool-sub">分数线 · 计划 · 一分一档</div>
     </a>
-    <div class="ov-card">
-      <div class="ov-label">成绩记录</div>
-      <div class="ov-value" id="ovStudents">—</div>
-      <div class="ov-sub" id="ovStatsSub">正在读取成绩文件…</div>
+    <div class="ov-card ov-version" title="河北尚学单招成绩分析系统 1.0.261201 · zhang 制作">
+      <div class="ov-label">当前版本</div>
+      <div class="ov-value ov-ver">1.0.261201</div>
+      <div class="ov-sub">zhang 制作</div>
     </div>
     <div class="ov-card ov-clock">
       <div class="ov-label">当前时间</div>
@@ -689,21 +691,6 @@ async function loadCampus(c) {
   return info;
 }
 
-/* ===== 汇总到顶部总览条 ===== */
-function renderOverview(list) {
-  const ok = list.filter(Boolean);
-  const classes = ok.reduce((n, i) => n + i.classes.length, 0);
-  const students = ok.reduce((n, i) => n + i.students, 0);
-  const allExams = [...new Set(ok.flatMap(i => i.exams))];
-
-  $('ovStudents').innerHTML = students >= 10000
-    ? (Math.round(students / 1000) / 10) + '<span class="unit">万条</span>'
-    : students + '<span class="unit">条</span>';
-  $('ovStatsSub').textContent = ok.length
-    ? ('覆盖 ' + classes + ' 个班级 · ' + allExams.length + ' 次考试')
-    : '未读取到成绩文件';
-}
-
 /* ===== 实时时间（首页当前时间卡） ===== */
 (function () {
   const now = $('ovNow');
@@ -779,13 +766,11 @@ function renderOverview(list) {
       setBadge(c.key, '解析库加载失败，请刷新', 'badge-warn');
       setMetric(c.key, 'align', '无法读取本地成绩文件', 'muted');
     });
-    $('ovStatsSub').textContent = '解析库未加载，可刷新重试';
     return;
   }
   Promise.all(CAMPUSES.map(loadCampus))
-    .then(renderOverview)
     .catch(() => {
-      $('ovStatsSub').textContent = '读取失败，可进入校区页手动上传';
+      console.warn('部分校区成绩读取失败，可进入对应校区页重试');
     });
 })();
 </script>

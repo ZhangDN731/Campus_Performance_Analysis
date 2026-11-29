@@ -3,137 +3,865 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1180">
-<title>帮助 · 河北尚学单招成绩分析系统</title>
+<title>功能总览 · 河北尚学单招成绩分析系统</title>
 <style>
 :root{
-  --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--primary:#4f46e5;
-  --bg1:#eef1ff;--bg2:#e6fbff;--glass:rgba(255,255,255,.82);
+  --ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;
+  --primary:#4f46e5;--primary2:#4338ca;--cyan:#0891b2;
+  --bg:#f3f6fc;--card:rgba(255,255,255,.88);--glass:rgba(255,255,255,.72);
+  --shadow:0 18px 55px rgba(37,58,120,.12);--shadow-s:0 10px 30px rgba(37,58,120,.08);
+  --radius:18px;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
-  margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  color:var(--ink);background:
-    radial-gradient(900px 500px at 12% 0%,rgba(99,102,241,.20),transparent 65%),
-    radial-gradient(900px 520px at 88% 8%,rgba(6,182,212,.18),transparent 65%),
-    linear-gradient(160deg,var(--bg1),var(--bg2) 55%,#f8fbff);
-  padding:30px 22px 46px;
+  margin:0;min-width:1024px;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 520px at 10% 0%,rgba(99,102,241,.18),transparent 64%),
+    radial-gradient(900px 540px at 92% 6%,rgba(6,182,212,.16),transparent 64%),
+    linear-gradient(160deg,#f0f3ff 0%,#e9fbff 48%,#f8fbff 100%);
+  line-height:1.72;
 }
-.wrap{max-width:1180px;margin:0 auto}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
-.back{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#4338ca;background:rgba(255,255,255,.78);
-  border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:700;font-size:.82rem;box-shadow:0 6px 18px rgba(79,70,229,.08)}
-.nav-tip{font-size:.76rem;color:var(--muted);font-weight:600}
-.hero{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:26px 28px;
-  box-shadow:0 18px 55px rgba(37,58,120,.12);backdrop-filter:blur(14px);margin-bottom:18px}
-.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:2px;color:#0891b2;margin-bottom:9px}
-h1{margin:0;font-size:clamp(1.6rem,3.2vw,2.3rem);letter-spacing:-.5px}
-h1 span{color:var(--primary)}
-.hero p{margin:10px 0 0;color:var(--muted);font-size:.88rem;line-height:1.8}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:20px 22px;box-shadow:0 12px 36px rgba(37,58,120,.09);backdrop-filter:blur(12px)}
-.card h2{font-size:1.02rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.card h2 i{font-style:normal;font-size:1.1rem}
-.card p,.card li{font-size:.82rem;line-height:1.85;color:#334155}
-.card p{margin:0 0 8px}
-ul{margin:4px 0 0;padding-left:19px}
-.steps{counter-reset:step;list-style:none;padding:0;margin:6px 0 0}
-.steps li{counter-increment:step;position:relative;padding:7px 0 7px 32px;line-height:1.75}
-.steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:20px;height:20px;border-radius:50%;
-  background:#eef2ff;color:#4338ca;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center}
-.tag{display:inline-block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:800;margin-right:5px}
-.warn{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:.78rem;color:#92400e;line-height:1.75}
-.table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:10px}
-.table th{background:#f5f3ff;color:#4338ca;text-align:left;padding:8px 10px;border-bottom:1px solid #ddd6fe;white-space:nowrap}
-.table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top}
-.table td b{color:#1e293b}
-.full{grid-column:1/-1}
-.foot{margin-top:18px;text-align:center;font-size:.7rem;color:#94a3b8}
-a.inline{color:#4338ca;font-weight:700;text-decoration:none}
+a{color:var(--primary2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 60px}
 
-</style>
-<style>/* 只保留平板/大屏布局：手机端不再单独适配 */
-html,body{min-width:1024px}
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(248,251,255,.82);border-bottom:1px solid rgba(226,232,240,.9);
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:14px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:.78rem;font-weight:800;color:#3730a3;
+  box-shadow:0 4px 12px rgba(79,70,229,.07);white-space:nowrap;
+}
+.back:hover{text-decoration:none;border-color:#c7d2fe}
+.topbar-title{font-size:.83rem;font-weight:800;color:#1e293b;white-space:nowrap}
+.topbar-title span{color:var(--muted);font-weight:600}
+.topbar-nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.topbar-nav a{
+  padding:5px 9px;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;white-space:nowrap;
+}
+.topbar-nav a:hover{background:#eef2ff;color:#4338ca;text-decoration:none}
+.version-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:#ecfeff;border:1px solid #a5f3fc;color:#0e7490;font-size:.7rem;font-weight:800;white-space:nowrap;
+}
+
+/* ===== 首屏 ===== */
+.hero{
+  margin:26px 0 18px;padding:34px 38px 30px;border-radius:26px;
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(240,249,255,.88));
+  border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-80px;top:-110px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,70,229,.18),rgba(6,182,212,.02) 70%,transparent 72%);
+}
+.hero::before{
+  content:"";position:absolute;left:0;top:0;width:100%;height:5px;
+  background:linear-gradient(90deg,#4f46e5,#0891b2,#22c55e);
+}
+.eyebrow{font-size:.7rem;font-weight:900;letter-spacing:2.4px;color:var(--cyan);margin-bottom:10px}
+h1{margin:0;font-size:clamp(1.85rem,3.5vw,2.55rem);line-height:1.22;letter-spacing:-.8px}
+h1 em{font-style:normal;color:var(--primary)}
+.hero-lead{
+  margin:14px 0 0;max-width:820px;color:#475569;font-size:.9rem;line-height:1.86;
+}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:.74rem;font-weight:700;color:#334155;
+}
+.meta-chip b{color:#4338ca}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.stat{
+  padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.76);
+  border:1px solid rgba(226,232,240,.9);box-shadow:0 6px 18px rgba(37,58,120,.05);
+}
+.stat b{display:block;font-size:1.45rem;line-height:1.2;color:#312e81;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:.7rem;color:var(--muted);font-weight:700;margin-top:2px}
+
+/* ===== 通用块 ===== */
+.section{margin-top:28px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.section-title{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:900;letter-spacing:.3px}
+.section-title i{
+  font-style:normal;display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:9px;background:#eef2ff;color:#4338ca;font-size:.82rem;
+}
+.section-sub{font-size:.75rem;color:var(--muted);margin:0}
+
+/* ===== 角色入口 ===== */
+.role-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.role-card{
+  --accent:#0891b2;display:flex;flex-direction:column;gap:7px;padding:18px 16px;border-radius:16px;
+  background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.72));
+  border:1px solid var(--line);box-shadow:var(--shadow-s);position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.role-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.role-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(37,58,120,.14);border-color:var(--accent);text-decoration:none}
+.role-ico{font-size:24px;line-height:1}
+.role-card b{font-size:.86rem;color:#0f172a}
+.role-card small{font-size:.7rem;color:var(--muted);line-height:1.6;min-height:3.2em}
+.role-card .go{font-size:.7rem;font-weight:900;color:var(--accent);margin-top:auto}
+
+/* ===== 角色区块 ===== */
+.role-block{
+  --accent:#0891b2;
+  margin-top:30px;padding:26px 28px 28px;border-radius:var(--radius);
+  background:var(--card);border:1px solid rgba(255,255,255,.92);box-shadow:var(--shadow);
+  scroll-margin-top:78px;position:relative;overflow:hidden;
+}
+.role-block::before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,var(--accent),rgba(255,255,255,.2))}
+.role-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.role-num{
+  flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;
+  background:color-mix(in srgb,var(--accent) 12%,white);border:1px solid color-mix(in srgb,var(--accent) 30%,white);
+  color:var(--accent);font-weight:900;font-size:1rem;
+}
+.role-head h2{margin:0;font-size:1.25rem;letter-spacing:-.4px}
+.role-head p{margin:5px 0 0;font-size:.8rem;color:#475569}
+.role-tag{
+  display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:3px 9px;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 10%,white);color:var(--accent);font-size:.66rem;font-weight:900;vertical-align:2px;
+}
+
+.scope{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+.scope-box{
+  padding:14px 16px;border-radius:13px;background:#f8fafc;border:1px solid #e8edf5;
+}
+.scope-box b{display:flex;align-items:center;gap:7px;font-size:.76rem;color:#334155;margin-bottom:6px}
+.scope-box p{margin:0;font-size:.76rem;line-height:1.78;color:#475569}
+.scope-box.ok{border-color:#bbf7d0;background:#f0fdf4}
+.scope-box.warn{border-color:#fde68a;background:#fffbeb}
+.scope-box.no{border-color:#e2e8f0;background:#f8fafc}
+
+.subhead{display:flex;align-items:center;gap:9px;margin:20px 0 10px;font-size:.83rem;font-weight:900;color:#1e293b}
+.subhead i{font-style:normal;width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feature{
+  padding:15px 17px;border-radius:14px;background:#fff;border:1px solid #e8edf5;
+  box-shadow:0 4px 14px rgba(15,23,42,.04);transition:border-color .18s,box-shadow .18s;
+}
+.feature:hover{border-color:color-mix(in srgb,var(--accent) 38%,white);box-shadow:0 8px 22px rgba(37,58,120,.09)}
+.feature h3{margin:0 0 6px;font-size:.82rem;display:flex;align-items:center;gap:8px;color:#0f172a}
+.feature h3 .n{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;
+  border-radius:7px;background:color-mix(in srgb,var(--accent) 11%,white);color:var(--accent);font-size:.66rem;font-weight:900;
+}
+.feature p{margin:0;font-size:.75rem;line-height:1.8;color:#475569}
+.feature .where{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:6px;background:#f8fafc;border:1px solid #edf2f7;font-size:.66rem;color:#64748b;font-weight:700}
+
+.mini-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+.mini-list div{
+  display:flex;gap:9px;padding:10px 12px;border-radius:11px;background:#f8fafc;border:1px solid #edf2f7;
+  font-size:.75rem;line-height:1.7;color:#475569;
+}
+.mini-list b{flex:none;color:#1e293b;font-weight:800}
+.mini-list .lock{color:#94a3b8;font-weight:700;font-size:.66rem;margin-left:auto;white-space:nowrap}
+
+.note{
+  margin-top:14px;padding:12px 15px;border-radius:11px;font-size:.76rem;line-height:1.8;
+  background:#fffbeb;border:1px solid #fde68a;color:#92400e;
+}
+.note.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.note.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.note b{font-weight:900}
+
+/* ===== 权限矩阵 ===== */
+.matrix-wrap{overflow:auto;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-s)}
+table.matrix{width:100%;border-collapse:collapse;font-size:.73rem;min-width:880px}
+.matrix th,.matrix td{padding:10px 12px;border-bottom:1px solid #edf2f7;text-align:center;vertical-align:middle}
+.matrix th{background:#f5f7ff;color:#3730a3;font-weight:900;position:sticky;top:0}
+.matrix td:first-child,.matrix th:first-child{text-align:left;font-weight:800;color:#1e293b;position:sticky;left:0;background:#fff;z-index:2}
+.matrix th:first-child{background:#f5f7ff;z-index:3}
+.matrix tr:nth-child(even) td{background:#fbfcff}
+.matrix tr:nth-child(even) td:first-child{background:#fbfcff}
+.yes{color:#15803d;font-weight:900}
+.no{color:#cbd5e1;font-weight:800}
+.part{color:#b45309;font-weight:800;font-size:.68rem}
+.adminonly{color:#6d28d9;font-weight:800;font-size:.68rem}
+
+/* ===== 功能词典 ===== */
+.dict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dict-card{
+  padding:17px 18px;border-radius:14px;background:#fff;border:1px solid #e8edf5;box-shadow:0 4px 14px rgba(15,23,42,.04);
+}
+.dict-card h3{margin:0 0 3px;font-size:.84rem;color:#0f172a;display:flex;align-items:center;gap:8px}
+.dict-card h3 span{font-size:.65rem;font-weight:900;color:#4338ca;background:#eef2ff;padding:2px 7px;border-radius:6px}
+.dict-card .line{margin:7px 0 0;font-size:.74rem;line-height:1.82;color:#475569}
+.dict-card .line b{color:#1e293b}
+.dict-card .out{display:inline-block;margin-top:8px;font-size:.66rem;color:#0e7490;background:#ecfeff;border:1px solid #a5f3fc;padding:2px 8px;border-radius:6px;font-weight:800}
+
+/* ===== FAQ ===== */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{
+  background:#fff;border:1px solid #e8edf5;border-radius:12px;padding:0 15px;box-shadow:0 3px 12px rgba(15,23,42,.03);
+}
+details summary{
+  cursor:pointer;list-style:none;padding:13px 0;font-size:.78rem;font-weight:800;color:#1e293b;
+  display:flex;align-items:center;gap:8px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";font-size:.95rem;color:#4f46e5;font-weight:900}
+details[open] summary::before{content:"−"}
+details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;color:#475569}
+
+/* ===== 页脚 ===== */
+.footer{
+  margin-top:34px;padding:22px 24px;border-radius:16px;background:rgba(255,255,255,.72);
+  border:1px solid var(--line);text-align:center;color:#64748b;font-size:.72rem;line-height:1.9;
+}
+.footer b{color:#334155}
+.footer .mark{color:#4338ca;font-weight:900}
+
+@media (max-width:1100px){
+  .role-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scope{grid-template-columns:1fr}
+  .feature-grid,.dict,.faq{grid-template-columns:1fr}
+  .topbar-nav{display:none}
+}
+@media print{
+  .topbar,.hero::after,.hero::before{display:none}
+  body{background:#fff}
+  .role-block,.feature,.dict-card,details{box-shadow:none;break-inside:avoid}
+  details{open:true}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav">
+
+<div class="topbar">
+  <div class="topbar-in">
     <a class="back" href="../index.html">← 返回首页</a>
-    <div class="nav-tip">河北尚学单招 · 成绩分析系统使用帮助</div>
+    <div class="topbar-title">功能总览 <span>· 河北尚学单招成绩分析系统</span></div>
+    <nav class="topbar-nav" aria-label="角色导航">
+      <a href="#guest">登录前</a>
+      <a href="#admin">管理员</a>
+      <a href="#dean">教务</a>
+      <a href="#homeroom">班主任</a>
+      <a href="#teacher">任课教师</a>
+      <a href="#matrix">权限矩阵</a>
+      <a href="#dict">功能词典</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="version-pill">v1.0.261201 · zhang 制作</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">HEBEI SHANGXUE · SYSTEM GUIDE · 2026</div>
+    <h1>一套系统，<em>五种角色</em>，从成绩上传到教学决策</h1>
+    <p class="hero-lead">
+      这里不是简略的“使用说明”，而是<b>完整的功能地图</b>：先按身份看清自己能做什么、不能做什么，再查每一项功能的入口、口径和产出。
+      系统覆盖四个校区、14 项成绩分析、6 个管理子页、学生主档与跨校区往期查询，所有分析都围绕同一份成绩数据展开。
+    </p>
+    <div class="hero-meta">
+      <span class="meta-chip">版本 <b>1.0.261201</b></span>
+      <span class="meta-chip">制作 <b>zhang</b></span>
+      <span class="meta-chip">校区 <b>龙泉 · 星耀 · 睿智 · 廊坊</b></span>
+      <span class="meta-chip">身份 <b>管理员 · 教务 · 班主任 · 任课教师</b></span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>4</b><span>校区独立成绩库</span></div>
+      <div class="stat"><b>14</b><span>项成绩分析功能</span></div>
+      <div class="stat"><b>6</b><span>个管理员子页</span></div>
+      <div class="stat"><b>5</b><span>类访问身份</span></div>
+    </div>
+  </section>
+
+  <div class="section" id="roles">
+    <div class="section-head">
+      <div class="section-title"><i>①</i>先选你的身份</div>
+      <p class="section-sub">点击直接跳到对应说明；未登录也可以先看“登录前”能做什么。</p>
+    </div>
+    <div class="role-cards">
+      <a class="role-card" href="#guest" style="--accent:#0891b2">
+        <span class="role-ico">🌐</span><b>登录前 · 访客</b>
+        <small>浏览四校区概览、核心分析 5 项、大类信息、跨校区查往期。</small>
+        <span class="go">查看访客功能 →</span>
+      </a>
+      <a class="role-card" href="#admin" style="--accent:#6d28d9">
+        <span class="role-ico">🛡️</span><b>管理员</b>
+        <small>四校区数据、账号、审核、默认班级、AI、备份、学生主档。</small>
+        <span class="go">查看管理台功能 →</span>
+      </a>
+      <a class="role-card" href="#dean" style="--accent:#2563eb">
+        <span class="role-ico">🏫</span><b>教务</b>
+        <small>本校区全部 14 项分析、整份成绩上传、校区账号与学生管理。</small>
+        <span class="go">查看教务功能 →</span>
+      </a>
+      <a class="role-card" href="#homeroom" style="--accent:#d97706">
+        <span class="role-ico">👨‍🏫</span><b>班主任</b>
+        <small>本班全部科目、核心 6 项 + 拓展 4 项、本班成绩与目标上传。</small>
+        <span class="go">查看班主任功能 →</span>
+      </a>
+      <a class="role-card" href="#teacher" style="--accent:#15803d">
+        <span class="role-ico">📘</span><b>任课教师</b>
+        <small>本人科目相关班级、全部 14 项分析、组长视角、AI 读卷报告。</small>
+        <span class="go">查看教师功能 →</span>
+      </a>
+    </div>
   </div>
 
-  <div class="hero">
-    <div class="eyebrow">HEBEI SHANGXUE · HELP CENTER</div>
-    <h1>成绩分析系统 <span>使用帮助</span></h1>
-    <p>按角色说明账号、上传、查分与跨校区往期成绩规则。所有成绩在浏览器本地解析，不上传服务器；账号、学生主档与 AI 配置会在登录后同步到 GitHub 配置仓库。</p>
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><i>②</i>数据怎么流动</div>
+      <p class="section-sub">理解这条链路，就知道为什么“上传”和“查看”权限要分开。</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature" style="--accent:#4f46e5">
+        <h3><span class="n">1</span>成绩文件在浏览器里解析</h3>
+        <p>Excel 成绩表由当前页面读取、识别班级与科目、按“考号 + 姓名”核对学生主档；首次上传会自动生成 10 位当前考号。解析过程在本地浏览器完成，页面不会把原始表格内容散落到第三方分析服务。</p>
+        <span class="where">入口：成绩上传页 / 校区页顶部“上传 Excel”</span>
+      </div>
+      <div class="feature" style="--accent:#4f46e5">
+        <h3><span class="n">2</span>统一写入 GitHub 数据仓库</h3>
+        <p>通过校验的成绩表、目标院校表会上传到系统对应的 GitHub 数据目录，四校区各自一份成绩库、一份目标表。上传成功后，首页和校区页读取的就是最新版本。</p>
+        <span class="where">入口：成绩上传页四校区卡片</span>
+      </div>
+      <div class="feature" style="--accent:#4f46e5">
+        <h3><span class="n">3</span>账号与配置单独同步</h3>
+        <p>账号、审核状态、默认班级、AI 配置、学生主档保存在共享配置库；管理台修改后自动同步 GitHub，并显示“正在同步 / 已同步 / 同步失败”。换电脑后可从共享库恢复。</p>
+        <span class="where">入口：账号管理页顶部同步条</span>
+      </div>
+      <div class="feature" style="--accent:#4f46e5">
+        <h3><span class="n">4</span>分析页只读，导出即所得</h3>
+        <p>校区分析页不会改动成绩源文件。筛选、排序、图表、报告都是即时计算；需要留档时用右上角“导出报告”，按当前页面导出 PDF 或 Excel，也可按学科/班级批量导出。</p>
+        <span class="where">入口：校区页右上角“导出报告 ▾”</span>
+      </div>
+    </div>
+    <div class="note blue"><b>一条重要规则：</b>所有分析功能默认<b>不预选班级和科目</b>。进入页面先看顶部“已加载班级 / 已加载科目”，勾选后才能出结果；未勾选时页面会弹出深色引导提示，这不是故障。</div>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <h2><i>🔐</i>账号与默认密码</h2>
-      <p><span class="tag">管理员</span>管理四校区账号、审核注册、维护学生主档。</p>
-      <p><span class="tag">教务</span>管理本校区班级、学生异动和成绩上传。</p>
-      <p><span class="tag">班主任</span>查看本班成绩，可新增本班学生。</p>
-      <p><span class="tag">任课老师</span>查看所教班级与科目的成绩。</p>
-      <div class="warn">除管理员外，教务、班主任、任课老师的初始密码都是 <b>123456</b>。首次登录都会弹出改密提醒，可点“稍后再说”，但建议尽快改成个人密码。</div>
+  <!-- ================= 登录前 ================= -->
+  <article class="role-block" id="guest" style="--accent:#0891b2">
+    <div class="role-head">
+      <div class="role-num">01</div>
+      <div>
+        <h2>登录前 · 访客 <span class="role-tag">无需账号</span></h2>
+        <p>先把数据看明白：首页总览、四校区核心分析、大类信息、跨校区往期查询。访客只看核心 5 项，不开放报表与拓展分析。</p>
+      </div>
     </div>
 
-    <div class="card">
-      <h2><i>📤</i>成绩上传</h2>
-      <ul>
-        <li>点击下方“打开成绩上传”，用管理员或教务账号登录。</li>
-        <li>选择校区，拖入或选择周测 Excel；系统按表头识别班级、考号、姓名和科目。</li>
-        <li>上传后会自动对齐最高满分，满分变动的科目会在页面提示。</li>
-        <li>“姓名”列必须是文字姓名，“考号”列必须是 10 位数字，两列不要混填。</li>
-      </ul>
-      <p><a class="inline" href="upload.html">→ 打开成绩上传（登录后同步）</a></p>
+    <div class="scope">
+      <div class="scope-box ok"><b>✅ 可以看</b><p>四个校区的最新考试、班级数、考试次数；校区核心分析 5 项；河北省单招大类信息；跨校区往期成绩。</p></div>
+      <div class="scope-box"><b>🖱️ 可以操作</b><p>切换校区、勾选班级/科目、调整分数线与达标率、排序、导出当前页 PDF/Excel、下载模板、打开登录/注册。</p></div>
+      <div class="scope-box warn"><b>⛔ 不开放</b><p>预估学习目标、报表处理组 4 项、拓展分析 4 项；成绩上传、账号管理、学生管理都需要登录并具备对应角色。</p></div>
     </div>
 
-    <div class="card">
-      <h2><i>🏫</i>校区成绩分析</h2>
-      <ul>
-        <li>首页四张校区卡显示班级数、考试次数、最近一次成绩，以及最近一个周六周测是否已更新。</li>
-        <li>周日查看时，“周测”会自动定位到昨天（周六），不会退到上周。</li>
-        <li>进入校区页后先选班级与科目，再使用核心分析、报表处理组、拓展分析等功能。</li>
-        <li>班级、科目默认不选，避免误把全部数据当成某个班的结果。</li>
-      </ul>
+    <div class="subhead"><i></i>入口与页面</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">01</span>首页总览</h3>
+        <p>顶部五张卡：<b>大类信息、当前版本、当前时间、帮助、成绩上传</b>；下方四个校区卡片显示班级数、考试次数、最近成绩与更新状态。状态会提示“11.28 周测未更新”“N 项满分变动”，点卡片直接进入对应校区。</p>
+        <span class="where">首页 index.html</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">02</span>大类信息查询</h3>
+        <p>河北省高职单招数据查询：按大类切换，查看录取分数线、招生计划、一分一档、院校详情、专业计划及学费；带统计卡、5 类图表、搜索、筛选、院校详情弹窗和 CSV 导出。用于对照目标院校和控分线。</p>
+        <span class="where">首页“大类信息”卡</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">03</span>校区核心分析 5 项</h3>
+        <p>进入任一校区页，未登录也能使用：周测达标率、总分四线达标率、历次平均分汇总、全班单科成绩汇总、个人成绩变化。先勾选班级和科目，再选择考试/学生。</p>
+        <span class="where">四校区页“核心分析”标签</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">04</span>跨校区查往期</h3>
+        <p>按姓名或 10 位考号检索，系统用永久档案号串起转班、转校区前后的旧考号与旧成绩，避免“换了校区就查不到”。四个校区页右上角都有入口。</p>
+        <span class="where">校区页“跨校区查往期”</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">05</span>登录 / 自助注册</h3>
+        <p>校区页右上“登录”打开登录卡；任课教师可在登录卡切到“注册”，填写姓名、科目、账号、密码，提交后进入待审核，管理员通过后才能登录。教务、班主任账号由管理员或教务创建。</p>
+        <span class="where">校区页“登录”按钮</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">06</span>顶部工具条</h3>
+        <p>校区页顶部可切换班级/科目、设置分数线与达标率、开关“对齐最高满分”、查看数据状态；右上角有跨校区查往期、下载模板、上传 Excel（需登录）、导出报告菜单。</p>
+        <span class="where">校区页顶部</span>
+      </div>
     </div>
 
-    <div class="card">
-      <h2><i>🔁</i>跨校区往期成绩</h2>
-      <p>学生转班或转校区后，考号会变，但永久档案号和异动记录不变。新校区老师按下面步骤查旧成绩：</p>
-      <ol class="steps">
-        <li>在任意校区页点右上角“跨校区查往期”。</li>
-        <li>输入学生姓名或当前 10 位考号；同名多人时再点选具体学生。</li>
-        <li>系统按永久档案号串出“原校区 · 原班级 · 旧考号”，自动到对应校区成绩表回查。</li>
-        <li>结果按考试列出总分与各科分数，可直接对比转校区前后的变化。</li>
-      </ol>
-      <div class="warn">例：龙泉 2 类转到星耀 6 类后，星耀班主任输入该生姓名，能看到龙泉 2 类时期的全部周测；旧考号来自学生主档的异动记录，不要求老师手工记旧号。</div>
+    <div class="note"><b>访客的边界：</b>访客可以“看和导出”，但不能“改”。上传成绩、维护账号、添加学生都必须登录；即使登录，班主任、教师、教务的可操作范围也不同，见下方权限矩阵。</div>
+  </article>
+
+  <!-- ================= 管理员 ================= -->
+  <article class="role-block" id="admin" style="--accent:#6d28d9">
+    <div class="role-head">
+      <div class="role-num">02</div>
+      <div>
+        <h2>管理员 <span class="role-tag">系统管理台</span></h2>
+        <p>管四校区数据、账号、审核、默认班级、AI、备份和学生主档。管理员登录后进入“成绩上传页”的管理台，不在校区页里做成绩分析。</p>
+      </div>
     </div>
 
-    <div class="card full">
-      <h2><i>🧭</i>角色能做什么</h2>
-      <table class="table">
-        <thead><tr><th>角色</th><th>成绩查看</th><th>学生管理</th><th>账号与配置</th></tr></thead>
+    <div class="scope">
+      <div class="scope-box ok"><b>✅ 可以管</b><p>四个校区的成绩/目标上传、全部账号与审核、教师默认班级、AI 接口、数据库备份、管理员密码、跨校区学生主档。</p></div>
+      <div class="scope-box blue"><b>🖱️ 入口</b><p>统一从 <b>pages/upload.html</b> 登录，进入“账号管理 / 待审核 / 默认班级 / AI 配置 / 数据备份 / 安全设置”六个子页；上传与学生在同一页面的另外两个主标签。</p></div>
+      <div class="scope-box warn"><b>⛔ 注意</b><p>管理员登录态不显示校区分析页签，直接打开校区页会被跳回上传页——这是有意隔离。要看分析，用访客视图看核心 5 项，或用教务/教师账号看完整 14 项。</p></div>
+    </div>
+
+    <div class="subhead"><i></i>主标签 1 · 成绩上传</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">01</span>四校区独立上传</h3>
+        <p>龙泉、星耀、睿智、廊坊各一列，每列分“成绩表”和“目标院校表”两张卡。显示文件是否存在、大小、最近更新时间；支持点击选择或拖拽 <b>.xlsx</b>，上传时显示进度和结果。</p>
+        <span class="where">成绩上传页 · 成绩上传</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">02</span>模板与考号工具</h3>
+        <p>可下载各校区成绩模板、目标院校模板、最新考号名单；首次上传带考号的成绩表时，系统自动生成“考号记录单”供归档。班主任只能下载本班名单。</p>
+        <span class="where">上传页卡片 / 校区页顶部</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">03</span>上传校验与覆盖规则</h3>
+        <p>上传前先按学生主档核对“班级 + 考号 + 姓名”，任何一项不一致都会拒绝；首次上传自动赋 10 位当前考号。教务上传整份；班主任上传本班；若班主任已先传，教务整份上传会先询问是否覆盖。</p>
+        <span class="where">上传页预览 / 确认弹窗</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">04</span>自动补建班主任账号</h3>
+        <p>管理员/教务上传整份成绩后，系统按识别到的班级自动创建“校区名 + 中文班级名”的班主任账号，默认密码 123456，并写入共享账号库；缺失的也可在教务账号面板补建。</p>
+        <span class="where">上传成功提示 / 教务账号维护</span>
+      </div>
+    </div>
+
+    <div class="subhead"><i></i>主标签 2 · 账号管理（6 个子页）</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">05</span>账号管理</h3>
+        <p>列表按校区、身份（教务/班主任/任课老师）筛选并显示数量；支持搜索账号/姓名/班级/科目；可新增账号、导入 CSV/TXT/JSON、勾选批量删除、复制账号、重置密码为 123456、停用/启用、设置科目与班级、删除单个账号。</p>
+        <span class="where">账号管理 → 账号管理</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">06</span>待审核</h3>
+        <p>汇总各校区自助注册申请，显示姓名、科目、账号、申请时间；可“通过”或“拒绝”。有待审核时标签上显示数量角标，通过后才能登录。</p>
+        <span class="where">账号管理 → 待审核</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">07</span>默认班级</h3>
+        <p>按“单个老师”分配：左侧选老师，右侧只列该老师任教科目实际有成绩的班级；可全选、全不选、恢复本科目全部班级。保存后老师登录只看到、只导出这些班；未分配则默认本科目全部班级。</p>
+        <span class="where">账号管理 → 默认班级</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">08</span>AI 配置</h3>
+        <p>配置 AI 读卷的统一接口：Base URL、文本模型、视觉模型、API Key；可给每位教师单独配置或共享，也可对某个账号禁用 AI。教师端“AI 读卷”会按此配置调用，用于提炼考点与失分模块。</p>
+        <span class="where">账号管理 → AI 配置</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">09</span>数据备份</h3>
+        <p>显示数据库版本、最后更新、账号总数、已设班级的科目组数；支持导出整库 JSON、粘贴/选择 JSON 导入覆盖、恢复出厂数据；下方保留最近操作日志。导出的 JSON 含账号、密码、审核状态和默认班级，需妥善保管。</p>
+        <span class="where">账号管理 → 数据备份</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">10</span>安全设置</h3>
+        <p>修改管理员自己的登录密码，至少 6 位；修改后立即生效。管理员账号不参与教师默认班级分配，也不出现在教师账号列表里。</p>
+        <span class="where">账号管理 → 安全设置</span>
+      </div>
+    </div>
+
+    <div class="subhead"><i></i>主标签 3 · 学生管理</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">11</span>跨校区学生主档</h3>
+        <p>管理员可跨四个校区新增学生、转班、转校区、调整状态；列表显示当前考号、永久档案号、旧考号与异动记录；支持状态筛选、姓名/考号搜索、分页（每页 120）、下载学生主档。</p>
+        <span class="where">成绩上传页 · 学生管理</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">12</span>状态与考号规则</h3>
+        <p>状态分在读、休学、转出、毕业、作废；转班/转校区会生成新的 10 位当前考号，旧考号保留在历史，跨校区查往期靠永久档案号串联。系统不提供物理删除，所有变更写入异动记录。</p>
+        <span class="where">学生管理 · 操作列</span>
+      </div>
+    </div>
+
+    <div class="note"><b>管理员典型顺序：</b>先在“成绩上传”把四校区成绩与目标表补齐 → 再看“待审核”处理注册 → 给任课老师分配“默认班级” → 按需配置 AI → 最后在“数据备份”导出一份归档。账号修改会自动同步 GitHub，顶部同步条显示状态，可点“立即同步”手动重试。</div>
+  </article>
+
+  <!-- ================= 教务 ================= -->
+  <article class="role-block" id="dean" style="--accent:#2563eb">
+    <div class="role-head">
+      <div class="role-num">03</div>
+      <div>
+        <h2>教务 <span class="role-tag">本校区运营</span></h2>
+        <p>对本校区成绩、账号和学生负责：上传整份成绩与目标表，维护班主任/教师账号，管理本校区学生，并使用全部 14 项分析。</p>
+      </div>
+    </div>
+
+    <div class="scope">
+      <div class="scope-box ok"><b>✅ 可以看</b><p>本校区全部班级、全部科目、全部 14 项分析；跨校区往期查询。</p></div>
+      <div class="scope-box blue"><b>🖱️ 可以管</b><p>本校区整份成绩/目标上传；本校区班主任与任课老师账号维护；本校区学生新增、转班、状态变更；本校区覆盖确认。</p></div>
+      <div class="scope-box warn"><b>⛔ 不开放</b><p>跨校区转学（找管理员）、AI 全局配置、数据库备份/恢复、管理员密码、教师默认班级分配（管理员负责）。</p></div>
+    </div>
+
+    <div class="subhead"><i></i>成绩分析 · 全部 14 项</div>
+    <div class="mini-list">
+      <div><b>周测达标率</b>按考试统计各班各科最低/标准达标率</div>
+      <div><b>总分四线达标率</b>对照控分/民办/公办/预估四线</div>
+      <div><b>历次平均分汇总</b>平均/最高/最低分矩阵</div>
+      <div><b>全班单科成绩汇总</b>单班单科历次成绩表</div>
+      <div><b>个人成绩变化</b>单个学生各科趋势</div>
+      <div><b>预估学习目标</b>目标院校、可达分数与位次</div>
+      <div><b>单科分析报告</b>完整指标 + 评语 + AI 读卷</div>
+      <div><b>多班级批量报告</b>按科目批量生成班级模块</div>
+      <div><b>座位表写成绩</b>把成绩写进 .docx 座位表</div>
+      <div><b>指定范围名单导出</b>按分数/排名/控分线导名单</div>
+      <div><b>班级整体趋势</b>单班各科长期走势</div>
+      <div><b>多班三分对比</b>平均/最高/最低横向对比</div>
+      <div><b>单科进退步榜</b>进步/退步排名</div>
+      <div><b>全班成绩图</b>全班学生成绩卡片墙</div>
+    </div>
+    <div class="note blue">教务登录校区页后，核心分析、报表处理组、拓展分析三组标签全部可见；顶部勾选班级和科目后使用。报表与拓展的具体口径见文末“功能词典”。</div>
+
+    <div class="subhead"><i></i>上传与账号</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">01</span>整份成绩上传</h3>
+        <p>上传本校区整份成绩表（含多个班级工作表）和整份目标院校表；系统识别班级、核对考号姓名、首次赋号。若班主任已上传过本班版本，会先询问是否覆盖，避免误删教师刚录的数据。</p>
+        <span class="where">上传页 · 成绩上传</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">02</span>本校区账号维护</h3>
+        <p>查看本校区班主任/任课老师账号、密码状态与同步状态；支持搜索、刷新、立即同步。班主任账号按“校区名+班级名”自动补建；任课老师按“每行一位，姓名或姓名,科目”批量创建，账号为“校区名+姓名”，默认密码 123456，重名跳过。</p>
+        <span class="where">上传页 · 本校区账号</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">03</span>本校区学生管理</h3>
+        <p>可新增本校区学生、在本校区内转班、调整状态；不能跨校区转学（联系管理员）。所有操作写异动记录，不物理删除。班主任只能新增本班学生，转班/转出需找教务。</p>
+        <span class="where">上传页 · 学生管理</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">04</span>账号命名与密码</h3>
+        <p>班主任：校区名 + 中文班级名（如 龙泉三类一）；任课老师：校区名 + 姓名（如 龙泉张迪楠）。初始密码 123456，首次登录会提示改密；忘记密码由管理员重置。</p>
+        <span class="where">账号规则</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ================= 班主任 ================= -->
+  <article class="role-block" id="homeroom" style="--accent:#d97706">
+    <div class="role-head">
+      <div class="role-num">04</div>
+      <div>
+        <h2>班主任 <span class="role-tag">本班全科</span></h2>
+        <p>只看本班、可看全部科目；能用核心 6 项和拓展 4 项共 10 项分析；可上传本班成绩与本班目标院校，可新增本班学生。</p>
+      </div>
+    </div>
+
+    <div class="scope">
+      <div class="scope-box ok"><b>✅ 可以看</b><p>本班所有学生、所有科目、所有考试；核心分析 6 项 + 拓展分析 4 项；跨校区往期查询。</p></div>
+      <div class="scope-box blue"><b>🖱️ 可以管</b><p>上传本班成绩（只改本班工作表）、上传本班目标院校（只替换本班工作表）、新增本班学生。</p></div>
+      <div class="scope-box warn"><b>⛔ 不开放</b><p>报表处理组 4 项、其他班级、账号管理、学生转班/转校/状态变更、AI 配置、数据备份。</p></div>
+    </div>
+
+    <div class="subhead"><i></i>可用分析 · 10 项</div>
+    <div class="mini-list">
+      <div><b>周测达标率</b>本班各科最低/标准达标率</div>
+      <div><b>总分四线达标率</b>本班对照四线</div>
+      <div><b>历次平均分汇总</b>本班各科历次均分</div>
+      <div><b>全班单科成绩汇总</b>本班单科成绩表</div>
+      <div><b>个人成绩变化</b>本班学生个体趋势</div>
+      <div><b>预估学习目标</b>本班目标院校与可达分</div>
+      <div><b>班级整体趋势</b>本班各科走势</div>
+      <div><b>多班三分对比</b>本班与其他班横向对比</div>
+      <div><b>单科进退步榜</b>本班单科进步/退步</div>
+      <div><b>全班成绩图</b>本班学生成绩卡片墙</div>
+    </div>
+
+    <div class="subhead"><i></i>上传与班级事务</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">01</span>本班成绩上传</h3>
+        <p>只上传本班工作表，系统按“考号 + 姓名”核对后合并进校区成绩表；其他班不会被改动。若教务已上传整份、或此前有版本，系统会提示覆盖关系，确认后才写入。</p>
+        <span class="where">上传页 · 成绩上传</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">02</span>本班目标院校上传</h3>
+        <p>可上传/更新本班目标院校表，只替换本班工作表，其他班保持不动；目标表用于“预估学习目标”中的目标院校、可达院校、分数与位次测算。</p>
+        <span class="where">上传页 · 目标院校</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">03</span>新增本班学生</h3>
+        <p>只能新增本班学生，自动赋 10 位当前考号并写入异动记录；可查看本班全部学生。转班、转校区、休学、转出、毕业、作废请联系本校区教务，班主任不能删除学生。</p>
+        <span class="where">上传页 · 学生管理</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">04</span>本班账号与登录</h3>
+        <p>账号为“校区名 + 中文班级名”，默认密码 123456，首次登录提示改密；登录后校区页只加载本班数据，顶部班级选择被锁定在本班范围。</p>
+        <span class="where">校区页登录</span>
+      </div>
+    </div>
+    <div class="note"><b>班主任和教务的覆盖关系：</b>同一份成绩，教务传整份、班主任传本班，两者可能互相覆盖。系统在检测到对方已有版本时会先弹确认，取消即保留原版本；不确定时先问清“这份表以谁为准”。</div>
+  </article>
+
+  <!-- ================= 任课教师 ================= -->
+  <article class="role-block" id="teacher" style="--accent:#15803d">
+    <div class="role-head">
+      <div class="role-num">05</div>
+      <div>
+        <h2>任课教师 <span class="role-tag">本人科目 · 相关班级</span></h2>
+        <p>看本人任课科目、本人相关班级；14 项分析全部可用，包括报表与拓展；不能上传成绩，也不能维护账号和学生。</p>
+      </div>
+    </div>
+
+    <div class="scope">
+      <div class="scope-box ok"><b>✅ 可以看</b><p>本人科目相关班级、全部 14 项分析；班主任/教务/管理员分配给你的“默认班级”；组长身份可切到全校区本科目视角。</p></div>
+      <div class="scope-box blue"><b>🖱️ 可以操作</b><p>筛选、排序、图表、导出 PDF/Excel、生成单科报告、批量报告、座位表写成绩、指定范围名单；使用管理员配置的 AI 读卷。</p></div>
+      <div class="scope-box warn"><b>⛔ 不开放</b><p>成绩上传（教师账号在成绩上传页会被拒绝并提示去校区页查看）、账号管理、学生管理、AI 配置、数据备份、安全设置。</p></div>
+    </div>
+
+    <div class="subhead"><i></i>全部 14 项分析</div>
+    <div class="mini-list">
+      <div><b>周测达标率</b>本人班级本科目达标率</div>
+      <div><b>总分四线达标率</b>本人班级总分四线</div>
+      <div><b>历次平均分汇总</b>本科目历次均分/最高/最低</div>
+      <div><b>全班单科成绩汇总</b>默认选中本人科目</div>
+      <div><b>个人成绩变化</b>学生本科目趋势</div>
+      <div><b>预估学习目标</b>目标院校与可达分</div>
+      <div><b>单科分析报告</b>单科完整报告 + AI 读卷</div>
+      <div><b>多班级批量报告</b>多班本科目报告模块</div>
+      <div><b>座位表写成绩</b>把本科目成绩写进座位表</div>
+      <div><b>指定范围名单导出</b>按本科目规则导名单</div>
+      <div><b>班级整体趋势</b>相关班级各科走势</div>
+      <div><b>多班三分对比</b>相关班级横向对比</div>
+      <div><b>单科进退步榜</b>本科目进步/退步榜</div>
+      <div><b>全班成绩图</b>相关班级学生成绩卡片</div>
+    </div>
+
+    <div class="subhead"><i></i>教师特有的三件事</div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3><span class="n">01</span>个人视角 / 组长视角</h3>
+        <p>普通教师默认“个人视角”：只统计管理员分配的默认班级；若未分配，则默认本人科目全部有成绩的班级。带“组长”身份的教师可切换为“组长视角”，查看全校区本科目数据，再切回个人视角。</p>
+        <span class="where">登录卡 / 校区页顶部</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">02</span>报表工具箱</h3>
+        <p>单科分析报告可生成名册-参考-缺考三口径、中位数/标准差/极差、得分率、校区位次、临界生、同比、进退步名单、稳定评语与考点/失分模块；批量报告按科目一次生成多个班级；座位表写成绩只改 .docx 副本，不写入官方成绩库。</p>
+        <span class="where">报表处理组</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">03</span>AI 读卷</h3>
+        <p>在单科报告/批量报告的考点、失分模块旁点“AI 读卷”，上传 PDF、DOCX、TXT 或图片，AI 提炼 90–100 字填入；使用管理员配置的全局接口或教师独立 Key。若管理员禁用了你的 AI，按钮会提示不可用。</p>
+        <span class="where">报表处理组 · 考点/失分模块</span>
+      </div>
+      <div class="feature">
+        <h3><span class="n">04</span>教师账号规则</h3>
+        <p>账号为“校区名 + 姓名”（如 龙泉张迪楠），初始密码 123456；也可在登录卡自助注册，提交后待管理员审核。教师账号不能进入成绩上传页，这是系统故意设置的数据保护。</p>
+        <span class="where">校区页登录 / 注册</span>
+      </div>
+    </div>
+    <div class="note green"><b>教师最容易误解的一点：</b>“座位表写成绩”和“指定范围名单导出”是<b>输出工具</b>，不会改动系统里的官方成绩；它们读取当前筛选结果生成新文件，原成绩表仍以教务/管理员上传的版本为准。</div>
+  </article>
+
+  <!-- ================= 权限矩阵 ================= -->
+  <div class="section" id="matrix">
+    <div class="section-head">
+      <div class="section-title"><i>③</i>五种身份权限矩阵</div>
+      <p class="section-sub">“✓”可用，“— 部分”受范围限制，“✗”不可用；以当前系统实际页签与登录拦截为准。</p>
+    </div>
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>功能 / 身份</th>
+            <th>登录前</th>
+            <th>管理员</th>
+            <th>教务</th>
+            <th>班主任</th>
+            <th>任课教师</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td><b>管理员</b></td><td>四校区全部班级与科目</td><td>跨校区新增、转班、转校区、状态调整</td><td>账号审核、AI 配置、数据备份</td></tr>
-          <tr><td><b>教务</b></td><td>本校区全部班级与科目</td><td>本校区新增、转班、状态调整；跨校区联系管理员</td><td>可上传本校区成绩</td></tr>
-          <tr><td><b>班主任</b></td><td>本班全部科目</td><td>新增本班学生；转班联系教务</td><td>无账号管理权限</td></tr>
-          <tr><td><b>任课老师</b></td><td>所教班级与科目</td><td>只读</td><td>无账号管理权限</td></tr>
+          <tr><td>首页四校区概览 / 大类信息</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>核心分析 5 项</td><td class="yes">✓</td><td class="part">访客视图</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>预估学习目标</td><td class="no">✗</td><td class="part">访客视图无</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>报表处理组 4 项</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td></tr>
+          <tr><td>拓展分析 4 项</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>跨校区查往期</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>成绩上传</td><td class="no">需登录</td><td class="yes">✓ 四校区</td><td class="yes">✓ 本校区整份</td><td class="part">✓ 仅本班</td><td class="no">✗</td></tr>
+          <tr><td>目标院校上传</td><td class="no">需登录</td><td class="yes">✓ 四校区</td><td class="yes">✓ 本校区</td><td class="part">✓ 仅本班</td><td class="no">✗</td></tr>
+          <tr><td>账号管理（新增/导入/重置/停用/删除）</td><td class="no">✗</td><td class="yes">✓ 全部</td><td class="part">✓ 本校区维护</td><td class="no">✗</td><td class="no">✗</td></tr>
+          <tr><td>待审核 / 默认班级 / AI 配置 / 备份 / 安全</td><td class="no">✗</td><td class="yes">✓ 全部</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+          <tr><td>学生管理</td><td class="no">✗</td><td class="yes">✓ 跨校区</td><td class="part">✓ 本校区</td><td class="part">✓ 仅新增本班</td><td class="no">✗</td></tr>
+          <tr><td>AI 读卷（使用）</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td></tr>
+          <tr><td>导出 PDF / Excel / 批量 PDF</td><td class="yes">✓ 当前页</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
         </tbody>
       </table>
     </div>
+    <div class="note blue"><b>怎么看这张表：</b>“管理员”登录态的分析列标为“访客视图”，是因为管理员登录后会被引导到管理台，不显示校区分析页签；管理台本身不提供分析功能。需要完整分析时，请使用教务或教师账号，或退出登录以访客身份查看核心 5 项。</div>
+  </div>
 
-    <div class="card full">
-      <h2><i>🛠️</i>常见问题</h2>
-      <p><b>1. 姓名列显示成考号？</b> 上传表的“姓名”列被填成了 10 位考号。系统按表头取值，会把考号当姓名。请把姓名改成真实姓名后重新上传；学生主档里已有姓名的，系统会优先按考号还原。</p>
-      <p><b>2. 首页周测显示未更新？</b> 首页按“最近一个周六”判断。周日应显示昨天的日期；如果仍显示更早日期，刷新页面或清理浏览器缓存。</p>
-      <p><b>3. 学生名单加载慢？</b> 学生主档会先读本地缓存，再后台同步远程；名单默认先显示 120 人，点“再显示 120 人”继续展开，搜索姓名或考号最快。</p>
-      <p><b>4. 转校区后旧成绩去哪了？</b> 旧成绩留在原校区成绩表里，用“跨校区查往期”按永久档案号回查，不复制、不改分。</p>
+  <!-- ================= 功能词典 ================= -->
+  <div class="section" id="dict">
+    <div class="section-head">
+      <div class="section-title"><i>④</i>14 项分析功能词典</div>
+      <p class="section-sub">按“核心分析 → 报表处理组 → 拓展分析”顺序说明每项的口径、操作与产出。</p>
+    </div>
+    <div class="dict">
+
+      <div class="dict-card">
+        <h3><span>核心 01</span>周测达标率</h3>
+        <p class="line"><b>入口：</b>校区页 → 核心分析 → 周测达标率。先勾选班级、科目，再选考试（可不选，默认看全部）。<b>口径：</b>最低线 = 科目满分 × 60%，标准线 = 满分 × 80%；统计各班各科达标人数与达标率。上方汇总给出“单班最低/标准达标率最低项”和“单科最低/标准达标率最低项”，表格可点表头排序。</p>
+        <span class="out">产出：达标率汇总 + 明细表；支持 PDF/Excel</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>核心 02</span>总分四线达标率</h3>
+        <p class="line"><b>入口：</b>核心分析 → 总分四线达标率。<b>口径：</b>每个班级对照其所属大类的控分线、民办线、公办线、预估线，统计总分达标人数与达标率；同时给出“四线 +50 分”的达标率。顶部“分数线”四个输入框可改线，改完实时重算；上方按大类汇总。</p>
+        <span class="out">产出：按班级四线表 + 四线+50 表 + 大类汇总</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>核心 03</span>历次平均分汇总</h3>
+        <p class="line"><b>入口：</b>核心分析 → 历次平均分汇总。<b>操作：</b>选择维度“平均分 / 最高分 / 最低分”，以“科目 + 班级”为行、历次考试为列生成矩阵；使用顶部已勾选的班级和科目，点表头可排序。适合看长期走势、班际差距和某次异常。</p>
+        <span class="out">产出：科目×班级×历次考试矩阵</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>核心 04</span>全班单科成绩汇总</h3>
+        <p class="line"><b>入口：</b>核心分析 → 全班单科成绩汇总。<b>操作：</b>先选一个班级，再选科目；生成该班该科历次考试的成绩表，含每次统计值与名次，点表头排序。教师登录后默认选中自己的任课科目；访客默认不选科目。</p>
+        <span class="out">产出：单班单科历次成绩明细</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>核心 05</span>个人成绩变化</h3>
+        <p class="line"><b>入口：</b>核心分析 → 个人成绩变化。<b>操作：</b>选择班级和学生（学生默认不选）；展示最近一次总分/各科、缺考、班级与校区位次，下方 5 张图追踪各科历次变化。适合个别谈话、家校沟通和临界生跟踪。</p>
+        <span class="out">产出：个人成绩概览 + 各科趋势图</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>核心 06</span>预估学习目标</h3>
+        <p class="line"><b>入口：</b>核心分析 → 预估学习目标。<b>数据：</b>复用校区成绩，目标院校表由上传页维护（管理员/教务传整份，班主任传本班）。<b>展示：</b>总览、目标院校、可达院校/可达分数/预估位次、学习建议；目标表与成绩做匹配测算。</p>
+        <span class="out">产出：目标院校匹配结果；可导出 Excel/PDF</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>报表 01</span>单科分析报告</h3>
+        <p class="line"><b>入口：</b>报表处理组 → 单科分析报告。<b>选择：</b>班级、科目、考试、任课教师。报告含名册-参考-缺考三口径、中位数、标准差、极差、得分率、校区位次、临界生（距及格线 ±满分 5%）、与上次同比、进退步名单、按“班级|科目|考试”稳定抽取的评语，以及考点/失分模块（各 100 字内）。</p>
+        <span class="out">产出：完整单科报告 PDF；支持 AI 读卷填空</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>报表 02</span>多班级批量成绩分析报告</h3>
+        <p class="line"><b>入口：</b>报表处理组 → 多班级批量成绩分析报告。<b>操作：</b>按科目勾选多个班级，逐班生成报告模块；每个模块可填写“相关考点、失分模块、教师姓名”，可点“生成第 N 模块”继续追加；支持 AI 读卷。适合学科组统一分析和年级报告。</p>
+        <span class="out">产出：多班报告 PDF；支持按班级逐个导出</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>报表 03</span>座位表写成绩</h3>
+        <p class="line"><b>入口：</b>报表处理组 → 座位表写成绩。<b>限制：</b>只支持 <b>.docx</b>，不做图片/扫描识别；可单份或批量上传多个班级座位表。系统自动识别班级、按姓名精确匹配，把本科目本次成绩写到姓名下方，保留原表格/图片/字体。同格多人、缺考、未匹配会提示，可手动换班/指认。</p>
+        <span class="out">产出：写好成绩的座位表 .docx，可批量导出</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>报表 04</span>指定范围名单导出</h3>
+        <p class="line"><b>入口：</b>报表处理组 → 指定范围名单导出。<b>规则：</b>以最近一次考试为准，按账号班级或顶部已选班级；三条互斥规则任选一条——满分百分比区间（默认 0%–60%）、科目排名前/后若干名（默认前 10）、预估控分线上下（阈值 = 预估控分线 × 科目满分占总分比例）。连续三次命中标红、连续两次标紫、本次标黑。</p>
+        <span class="out">产出：Excel，每班两列“人名、分数”</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>拓展 01</span>班级整体趋势</h3>
+        <p class="line"><b>入口：</b>拓展分析 → 班级整体趋势。<b>操作：</b>先选一个班级；展示班级人数、科目数、考试次数，最近两次考试各科均分升降、最好/最差科目；下方按科目生成班级统计趋势图。用于看一个班整体学情，而不是单个学生。</p>
+        <span class="out">产出：班级概览 + 各科趋势图</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>拓展 02</span>多班三分对比</h3>
+        <p class="line"><b>入口：</b>拓展分析 → 多班三分对比。<b>操作：</b>选择统计类型“平均分 / 最高分 / 最低分”；使用顶部已加载的多个班级和科目，生成班级×科目的对比图。适合教务看班际差距、学科组看同科不同班。</p>
+        <span class="out">产出：多班多科三分对比图</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>拓展 03</span>单科进退步榜</h3>
+        <p class="line"><b>入口：</b>拓展分析 → 单科进退步榜。<b>操作：</b>先选一个班级和科目；对比方式选“最新 vs 上次”或“最新 vs 首次”；展示数量选前 10/20/50；生成进步榜、退步榜两张图和明细表。适合家长会、学科讲评和个别激励。</p>
+        <span class="out">产出：进步/退步榜单 + 明细</span>
+      </div>
+
+      <div class="dict-card">
+        <h3><span>拓展 04</span>全班成绩图</h3>
+        <p class="line"><b>入口：</b>拓展分析 → 全班成绩图。<b>操作：</b>先选一个班级；每个学生一张卡片，每行 5 个，展示该生全部科目的历次成绩变化；滚动到可视区域才渲染，适合全班学情墙、家长会投屏和班主任快速浏览。</p>
+        <span class="out">产出：全班学生成绩卡片墙</span>
+      </div>
+
+    </div>
+    <div class="note blue"><b>顶部三个“隐形开关”：</b>①“最低/标准”达标率百分比默认 60/80，可改；②“控分/公办/民办/预估”四条线用于四线达标率和指定范围；③“对齐最高满分”默认开启，把历次考试按各科出现过的最高满分折算，避免不同满分试卷直接比较导致达标率虚高。关闭后按原始满分计算。</div>
+  </div>
+
+  <!-- ================= FAQ ================= -->
+  <div class="section" id="faq">
+    <div class="section-head">
+      <div class="section-title"><i>⑤</i>常见问题</div>
+      <p class="section-sub">先看这里，能解决大部分“打不开 / 没数据 / 传不上”的问题。</p>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>进入分析页后为什么一片空白，只提示“请先勾选班级和科目”？</summary>
+        <p>这是系统的默认安全策略：所有分析功能都不预选数据。到页面顶部“已加载班级”和“已加载科目”处勾选（可点全选），再回到功能页即可。未勾选时弹的是引导提示，不是报错。</p>
+      </details>
+      <details>
+        <summary>为什么我看不到“报表处理组”或“拓展分析”标签？</summary>
+        <p>这是角色权限决定的：访客只开放核心 5 项；班主任开放核心 6 项 + 拓展 4 项；任课教师、教务开放全部 14 项；管理员登录态进入管理台，不显示校区分析标签。需要完整分析请用对应角色账号，或让管理员调整账号身份。</p>
+      </details>
+      <details>
+        <summary>账号密码是什么？忘记了怎么办？</summary>
+        <p>教务、班主任、任课老师的初始密码都是 <b>123456</b>，首次登录会提示改密。忘记密码：管理员可在“账号管理”里重置为 123456；教务只能查看本校区账号，不能重置；班主任和教师请联系管理员。管理员自己的密码在“安全设置”修改。</p>
+      </details>
+      <details>
+        <summary>班主任账号、任课老师账号分别怎么命名？</summary>
+        <p>班主任 = 校区名 + 中文班级名（如 龙泉三类一）；任课老师 = 校区名 + 姓名（如 龙泉张迪楠）。教务上传整份成绩后，系统会按识别到的班级自动补建班主任账号；任课老师由教务在“本校区账号”里按“姓名”或“姓名,科目”批量创建。</p>
+      </details>
+      <details>
+        <summary>成绩上传失败，提示“考号+姓名核对未通过”怎么办？</summary>
+        <p>说明表格里的班级、考号或姓名与学生主档不一致。先下载“最新考号名单”核对；新生要先由教务/管理员完成首次赋号，或由班主任新增本班学生；转班/转校学生要用当前考号。不要手动改考号后硬传，先找教务确认主档。</p>
+      </details>
+      <details>
+        <summary>教务和班主任都上传了同一份成绩，会冲突吗？</summary>
+        <p>系统检测到对方已有版本时会先弹确认：确认覆盖才写入，取消则保留原版本。建议约定“谁传整份、谁传本班”；班主任传本班只影响本班工作表，教务传整份会影响全校区。</p>
+      </details>
+      <details>
+        <summary>为什么“座位表写成绩”传图片没反应？</summary>
+        <p>该功能只支持 <b>.docx</b>，不支持图片、扫描件和 PDF。请先把座位表保存为 Word .docx；如果只有图片，需要先用 Word 重新排版或请制表老师提供 docx。</p>
+      </details>
+      <details>
+        <summary>AI 读卷按钮点了没反应 / 提示不可用？</summary>
+        <p>先确认管理员在“AI 配置”里配好了 Base URL、模型和 Key，并且没有禁用你的账号；再看上传文件是否为 PDF/DOCX/TXT/图片且内容清晰。AI 只负责提炼考点与失分模块（90–100 字），不会改动成绩；失败时可手动填写。</p>
+      </details>
+      <details>
+        <summary>跨校区查往期，为什么旧成绩能查到、当前成绩却查不到？</summary>
+        <p>跨校区查询按“姓名或 10 位考号”匹配永久档案号，再串旧考号。当前成绩查不到，通常是姓名重名、考号不是 10 位、或该生尚未进入学生主档。先在校区页确认当前考号，再用考号查最稳。</p>
+      </details>
+      <details>
+        <summary>学生转班/转校区后，考号会变吗？旧成绩会丢吗？</summary>
+        <p>会生成新的 10 位当前考号，旧考号保留在历史，不丢旧成绩。转班/转校区由教务或管理员操作，写入异动记录；系统不提供物理删除学生。跨校区转学只有管理员能操作。</p>
+      </details>
+      <details>
+        <summary>导出的 PDF / Excel 为什么和页面筛选不一致？</summary>
+        <p>导出跟随“当前功能页 + 当前已选班级/科目 + 当前筛选”。如果导出前切换了页面或改了勾选，结果会变。批量导出（按学科/班级逐个 PDF）只在达标率、明细类页面提供；学习目标页走目标模块自己的导出。</p>
+      </details>
+      <details>
+        <summary>首页校区状态显示“周测未更新”，是系统坏了吗？</summary>
+        <p>不是。首页按最近周六推算应更新的周测；如果该校区还没上传对应成绩，就显示“周测未更新 · 点击进入”，提醒去上传。若显示“N 项满分变动”，说明本次考试有科目满分变化，进入校区页会自动按最高满分对齐。</p>
+      </details>
     </div>
   </div>
 
-  <div class="foot">制作者：ZhangD!n@mnmnmnmnm · 成绩仅在浏览器本地解析，不上传服务器</div>
+  <div class="footer">
+    <b>河北尚学单招成绩分析系统</b> · 功能总览<br>
+    版本 <span class="mark">1.0.261201</span> · <span class="mark">zhang 制作</span><br>
+    四个校区：龙泉 · 星耀 · 睿智 · 廊坊　｜　本页为角色功能说明，具体数据以各校区最新上传版本为准
+  </div>
+
 </div>
 </body>
 </html>
