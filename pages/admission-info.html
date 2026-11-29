@@ -65,6 +65,14 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .dual-col .num{font-size:19px}
 .dual-col .label{font-size:10.5px}
 .dual-div{width:1px;height:34px;background:var(--border);margin:0 6px;flex:none}
+/* 看板内关键数据卡（2列×3行） */
+.stats-body{height:220px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:8px;align-items:center}
+.stat-cell{text-align:center;border-radius:10px;background:#f8fafc;padding:10px 6px}
+.stat-cell .num{font-size:24px;font-weight:800;line-height:1.1}
+.stat-cell .label{font-size:11px;color:var(--text2);margin-top:5px;font-weight:500}
+.stat-cell.c1 .num{color:var(--primary)}
+.stat-cell.c2 .num{color:var(--success)}
+.stat-cell.c3 .num{color:var(--warning)}
 /* 看板 / 详细数据 切换 */
 .view-toggle{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
 .vt-btn{padding:7px 22px;border-radius:9px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .2s}
@@ -190,16 +198,14 @@ html,body{min-width:1024px}
   </div>
 
   <div id="singleView" style="display:none">
-    <div class="stats" id="statsBar"></div>
-
-    <!-- 图表区：大类对比图 + 原有5图，统一3列网格 -->
+    <!-- 图表区：大类对比图 + 基础图表 + 关键数据卡，统一3列网格 -->
     <div class="charts-section" id="chartsSection">
       <div class="charts-grid" id="chartsGrid">
         <div class="chart-card base-card"><div class="chart-card-title">学费区间分布</div><div class="chart-card-body" id="ch_tuition"></div></div>
         <div class="chart-card base-card"><div class="chart-card-title">院校地区分布</div><div class="chart-card-body" id="ch_region"></div></div>
         <div class="chart-card base-card"><div class="chart-card-title">公民办占比</div><div class="chart-card-body" id="ch_nature"></div></div>
         <div class="chart-card base-card"><div class="chart-card-title">各分数段人数</div><div class="chart-card-body" id="ch_score"></div></div>
-        <div class="chart-card base-card"><div class="chart-card-title">专业招生计划 TOP10（公办/民办）</div><div class="chart-card-body" id="ch_major"></div></div>
+        <div class="chart-card base-card" id="ch_statsCard"><div class="chart-card-title">关键数据</div><div class="chart-card-body stats-body" id="ch_stats"></div></div>
       </div>
     </div>
 
@@ -578,9 +584,8 @@ function setViewMode(mode){
 function applyViewMode(){
   const isSingle = currentCat !== 'all';
   document.getElementById('viewToggle').style.display = isSingle ? '' : 'none';
-  /* 看板 = 顶部统计卡 + 图表区；详细数据 = 仅数据表 */
+  /* 看板 = 图表区（含关键数据卡）；详细数据 = 仅数据表 */
   const boardVisible = isSingle && viewMode === 'board';
-  document.getElementById('statsBar').style.display = boardVisible ? '' : 'none';
   document.getElementById('chartsSection').style.display = (!isSingle || viewMode === 'board') ? '' : 'none';
   document.getElementById('detailSection').style.display = (isSingle && viewMode === 'detail') ? '' : 'none';
   if(boardVisible) Object.values(charts).forEach(c => c && c.resize());
@@ -614,29 +619,26 @@ function catAggregate(cat){
 }
 
 function renderStats(){
-  const bar = document.getElementById('statsBar');
+  const card = document.getElementById('ch_statsCard');
+  const body = document.getElementById('ch_stats');
   if(currentCat === 'all'){
-    /* 综合页：聚合信息由各大类对比图承载，不显示顶部统计卡 */
-    bar.style.display = 'none';
+    /* 综合页：聚合信息由各大类对比图承载，不显示关键数据卡 */
+    card.style.display = 'none';
     return;
   }
-  bar.style.display = '';
+  card.style.display = '';
   const agg = catAggregate(getData(currentCat));
   const rate = plan => agg.totalStudents > 0 ? (plan / agg.totalStudents * 100).toFixed(1) + '%' : '—';
-  const cards = [
-    {a:{v: agg.pubPlan + agg.priPlan ? (agg.pubPlan + agg.priPlan).toLocaleString() : '—', l:'计划总数'},
-     b:{v: agg.totalStudents ? agg.totalStudents.toLocaleString() : '—', l:'参考人数'}},
-    {a:{v: agg.pubMin != null ? agg.pubMin : '—', l:'最低公办分'},
-     b:{v: agg.priMin != null ? agg.priMin : '—', l:'最低民办分'}},
-    {a:{v: rate(agg.pubPlan), l:'公办录取率'},
-     b:{v: rate(agg.priPlan), l:'民办录取率'}},
+  const cells = [
+    {v: agg.pubPlan + agg.priPlan ? (agg.pubPlan + agg.priPlan).toLocaleString() : '—', l:'计划总数', c:'c1'},
+    {v: agg.totalStudents ? agg.totalStudents.toLocaleString() : '—', l:'参考人数', c:'c1'},
+    {v: agg.pubMin != null ? agg.pubMin : '—', l:'最低公办分', c:'c2'},
+    {v: agg.priMin != null ? agg.priMin : '—', l:'最低民办分', c:'c2'},
+    {v: rate(agg.pubPlan), l:'公办录取率', c:'c3'},
+    {v: rate(agg.priPlan), l:'民办录取率', c:'c3'},
   ];
-  bar.innerHTML = cards.map(c =>
-    '<div class="stat-card dual">' +
-      '<div class="dual-col"><div class="num">'+c.a.v+'</div><div class="label">'+c.a.l+'</div></div>' +
-      '<div class="dual-div"></div>' +
-      '<div class="dual-col"><div class="num">'+c.b.v+'</div><div class="label">'+c.b.l+'</div></div>' +
-    '</div>').join('');
+  body.innerHTML = cells.map(x =>
+    '<div class="stat-cell '+x.c+'"><div class="num">'+x.v+'</div><div class="label">'+x.l+'</div></div>').join('');
 }
 
 /* ============ 筛选面板 ============ */
@@ -1097,35 +1099,6 @@ function renderCharts(){
       }]
     },true);
   } else { charts.score.clear(); }
-
-  /* 专业招生计划：前10个公办 + 前10个民办 */
-  if(!charts.major) charts.major = echarts.init(document.getElementById('ch_major'));
-  const mp = {pub:{}, pri:{}};
-  cd.plans.forEach(p => {
-    const n = parseInt(p['计划数']);
-    if(!isNaN(n)){
-      const key = p['院校名称'] + '·' + p['专业名称'];
-      const box = (schoolMap[p['院校名称']]||'').includes('公办') ? mp.pub : mp.pri;
-      box[key] = (box[key]||0) + n;
-    }
-  });
-  const pubTop = Object.entries(mp.pub).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const priTop = Object.entries(mp.pri).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const pubSet = new Set(pubTop.map(x=>x[0]));
-  const list = [...priTop.reverse(), ...pubTop.reverse()];
-  charts.major.setOption({
-    tooltip:{trigger:'axis',formatter:p=>{const d=p[0];return d.name+'<br/>计划数: '+d.value;}},
-    legend:{bottom:0,textStyle:{fontSize:10},data:['公办专业','民办专业']},
-    grid:{left:130,right:25,top:10,bottom:35},
-    xAxis:{type:'value'},
-    yAxis:{type:'category',data:list.map(s=>s[0].length>14?s[0].slice(0,14)+'…':s[0]),axisLabel:{fontSize:9}},
-    series:[
-      {name:'公办专业',type:'bar',data:list.map(s=>pubSet.has(s[0])?s[1]:null),
-        itemStyle:{color:'#10b981',borderRadius:[0,4,4,0]},label:{show:true,position:'right',fontSize:9}},
-      {name:'民办专业',type:'bar',data:list.map(s=>!pubSet.has(s[0])?s[1]:null),
-        itemStyle:{color:'#f59e0b',borderRadius:[0,4,4,0]},label:{show:true,position:'right',fontSize:9}}
-    ]
-  },true);
 }
 
 function updateAll(){
