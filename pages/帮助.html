@@ -47,6 +47,9 @@ a:hover{text-decoration:underline}
   padding:5px 9px;border-radius:8px;font-size:.72rem;font-weight:700;color:#475569;white-space:nowrap;
 }
 .topbar-nav a:hover{background:#eef2ff;color:#4338ca;text-decoration:none}
+.topbar-nav a.active{background:#4338ca;color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.24)}
+.topbar-nav a.active:hover{background:#3730a3;color:#fff;text-decoration:none}
+[data-page][hidden]{display:none!important}
 .version-pill{
   display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
   background:#ecfeff;border:1px solid #a5f3fc;color:#0e7490;font-size:.7rem;font-weight:800;white-space:nowrap;
@@ -232,6 +235,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
 @media print{
   .topbar,.hero::after,.hero::before{display:none}
   body{background:#fff}
+  [data-page][hidden]{display:block!important}
   .role-block,.feature,.dict-card,details{box-shadow:none;break-inside:avoid}
   details{open:true}
 }
@@ -243,15 +247,16 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   <div class="topbar-in">
     <a class="back" href="../index.html">← 返回首页</a>
     <div class="topbar-title">功能总览 <span>· 河北尚学单招成绩分析系统</span></div>
-    <nav class="topbar-nav" aria-label="角色导航">
-      <a href="#guest">登录前</a>
-      <a href="#admin">管理员</a>
-      <a href="#dean">教务</a>
-      <a href="#homeroom">班主任</a>
-      <a href="#teacher">任课教师</a>
-      <a href="#matrix">权限矩阵</a>
-      <a href="#dict">功能词典</a>
-      <a href="#faq">常见问题</a>
+    <nav class="topbar-nav" aria-label="功能导航">
+      <a href="#tab-home" data-tab="home" class="active">首页</a>
+      <a href="#tab-guest" data-tab="guest">登录前</a>
+      <a href="#tab-admin" data-tab="admin">管理员</a>
+      <a href="#tab-dean" data-tab="dean">教务</a>
+      <a href="#tab-homeroom" data-tab="homeroom">班主任</a>
+      <a href="#tab-teacher" data-tab="teacher">任课教师</a>
+      <a href="#tab-matrix" data-tab="matrix">权限矩阵</a>
+      <a href="#tab-dict" data-tab="dict">功能词典</a>
+      <a href="#tab-faq" data-tab="faq">常见问题</a>
     </nav>
     <div class="version-pill">v1.0.261201 · zhang 制作</div>
   </div>
@@ -259,7 +264,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
 
 <div class="wrap">
 
-  <section class="hero">
+  <section class="hero" data-page="home">
     <div class="eyebrow">HEBEI SHANGXUE · SYSTEM GUIDE · 2026</div>
     <h1>一套系统，<em>五种角色</em>，从成绩上传到教学决策</h1>
     <p class="hero-lead">
@@ -280,7 +285,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
     </div>
   </section>
 
-  <div class="section" id="roles">
+  <div class="section" id="roles" data-page="home">
     <div class="section-head">
       <div class="section-title"><i>①</i>先选你的身份</div>
       <p class="section-sub">点击直接跳到对应说明；未登录也可以先看“登录前”能做什么。</p>
@@ -308,13 +313,13 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
       </a>
       <a class="role-card" href="#teacher" style="--accent:#15803d">
         <span class="role-ico">📘</span><b>任课教师</b>
-        <small>本人科目相关班级、全部 14 项分析、组长视角、AI 读卷报告。</small>
+        <small>本人科目相关班级、核心 6 项 + 拓展 4 项、组长视角、AI 读卷。</small>
         <span class="go">查看教师功能 →</span>
       </a>
     </div>
   </div>
 
-  <div class="section">
+  <div class="section" data-page="home">
     <div class="section-head">
       <div class="section-title"><i>②</i>数据怎么流动</div>
       <p class="section-sub">理解这条链路，就知道为什么“上传”和“查看”权限要分开。</p>
@@ -345,7 +350,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </div>
 
   <!-- ================= 登录前 ================= -->
-  <article class="role-block" id="guest" style="--accent:#0891b2">
+  <article class="role-block" id="guest" data-page="guest" style="--accent:#0891b2">
     <div class="role-head">
       <div class="role-num">01</div>
       <div>
@@ -398,7 +403,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </article>
 
   <!-- ================= 管理员 ================= -->
-  <article class="role-block" id="admin" style="--accent:#6d28d9">
+  <article class="role-block" id="admin" data-page="admin" style="--accent:#6d28d9">
     <div class="role-head">
       <div class="role-num">02</div>
       <div>
@@ -489,7 +494,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </article>
 
   <!-- ================= 教务 ================= -->
-  <article class="role-block" id="dean" style="--accent:#2563eb">
+  <article class="role-block" id="dean" data-page="dean" style="--accent:#2563eb">
     <div class="role-head">
       <div class="role-num">03</div>
       <div>
@@ -549,7 +554,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </article>
 
   <!-- ================= 班主任 ================= -->
-  <article class="role-block" id="homeroom" style="--accent:#d97706">
+  <article class="role-block" id="homeroom" data-page="homeroom" style="--accent:#d97706">
     <div class="role-head">
       <div class="role-num">04</div>
       <div>
@@ -605,22 +610,22 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </article>
 
   <!-- ================= 任课教师 ================= -->
-  <article class="role-block" id="teacher" style="--accent:#15803d">
+  <article class="role-block" id="teacher" data-page="teacher" style="--accent:#15803d">
     <div class="role-head">
       <div class="role-num">05</div>
       <div>
         <h2>任课教师 <span class="role-tag">本人科目 · 相关班级</span></h2>
-        <p>看本人任课科目、本人相关班级；14 项分析全部可用，包括报表与拓展；不能上传成绩，也不能维护账号和学生。</p>
+        <p>看本人任课科目、本人相关班级；核心分析 6 项 + 拓展分析 4 项共 10 项可用；不能上传成绩，也不能维护账号和学生。</p>
       </div>
     </div>
 
     <div class="scope">
-      <div class="scope-box ok"><b>✅ 可以看</b><p>本人科目相关班级、全部 14 项分析；班主任/教务/管理员分配给你的“默认班级”；组长身份可切到全校区本科目视角。</p></div>
-      <div class="scope-box blue"><b>🖱️ 可以操作</b><p>筛选、排序、图表、导出 PDF/Excel、生成单科报告、批量报告、座位表写成绩、指定范围名单；使用管理员配置的 AI 读卷。</p></div>
+      <div class="scope-box ok"><b>✅ 可以看</b><p>本人科目相关班级、核心分析 6 项 + 拓展分析 4 项；班主任/教务/管理员分配给你的“默认班级”；组长身份可切到全校区本科目视角。</p></div>
+      <div class="scope-box blue"><b>🖱️ 可以操作</b><p>切换班级/科目、筛选、排序、图表、调整分数线与达标率、导出当前页 PDF/Excel、使用管理员配置的 AI 读卷。</p></div>
       <div class="scope-box warn"><b>⛔ 不开放</b><p>成绩上传（教师账号在成绩上传页会被拒绝并提示去校区页查看）、账号管理、学生管理、AI 配置、数据备份、安全设置。</p></div>
     </div>
 
-    <div class="subhead"><i></i>全部 14 项分析</div>
+    <div class="subhead"><i></i>可用分析 · 10 项</div>
     <div class="mini-list">
       <div><b>周测达标率</b>本人班级本科目达标率</div>
       <div><b>总分四线达标率</b>本人班级总分四线</div>
@@ -628,10 +633,6 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
       <div><b>全班单科成绩汇总</b>默认选中本人科目</div>
       <div><b>个人成绩变化</b>学生本科目趋势</div>
       <div><b>预估学习目标</b>目标院校与可达分</div>
-      <div><b>单科分析报告</b>单科完整报告 + AI 读卷</div>
-      <div><b>多班级批量报告</b>多班本科目报告模块</div>
-      <div><b>座位表写成绩</b>把本科目成绩写进座位表</div>
-      <div><b>指定范围名单导出</b>按本科目规则导名单</div>
       <div><b>班级整体趋势</b>相关班级各科走势</div>
       <div><b>多班三分对比</b>相关班级横向对比</div>
       <div><b>单科进退步榜</b>本科目进步/退步榜</div>
@@ -646,26 +647,21 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
         <span class="where">登录卡 / 校区页顶部</span>
       </div>
       <div class="feature">
-        <h3><span class="n">02</span>报表工具箱</h3>
-        <p>单科分析报告可生成名册-参考-缺考三口径、中位数/标准差/极差、得分率、校区位次、临界生、同比、进退步名单、稳定评语与考点/失分模块；批量报告按科目一次生成多个班级；座位表写成绩只改 .docx 副本，不写入官方成绩库。</p>
-        <span class="where">报表处理组</span>
+        <h3><span class="n">02</span>AI 读卷</h3>
+        <p>在报告页的考点、失分模块旁点“AI 读卷”，上传 PDF、DOCX、TXT 或图片，AI 提炼 90–100 字填入；使用管理员配置的全局接口或教师独立 Key。若管理员禁用了你的 AI，按钮会提示不可用。</p>
+        <span class="where">考点 / 失分模块</span>
       </div>
       <div class="feature">
-        <h3><span class="n">03</span>AI 读卷</h3>
-        <p>在单科报告/批量报告的考点、失分模块旁点“AI 读卷”，上传 PDF、DOCX、TXT 或图片，AI 提炼 90–100 字填入；使用管理员配置的全局接口或教师独立 Key。若管理员禁用了你的 AI，按钮会提示不可用。</p>
-        <span class="where">报表处理组 · 考点/失分模块</span>
-      </div>
-      <div class="feature">
-        <h3><span class="n">04</span>教师账号规则</h3>
+        <h3><span class="n">03</span>教师账号规则</h3>
         <p>账号为“校区名 + 姓名”（如 龙泉张迪楠），初始密码 123456；也可在登录卡自助注册，提交后待管理员审核。教师账号不能进入成绩上传页，这是系统故意设置的数据保护。</p>
         <span class="where">校区页登录 / 注册</span>
       </div>
     </div>
-    <div class="note green"><b>教师最容易误解的一点：</b>“座位表写成绩”和“指定范围名单导出”是<b>输出工具</b>，不会改动系统里的官方成绩；它们读取当前筛选结果生成新文件，原成绩表仍以教务/管理员上传的版本为准。</div>
+    <div class="note green"><b>教师最容易误解的一点：</b>教师能看到的范围始终是“本人科目 + 默认班级”。默认班级由管理员分配，未分配时默认为本人科目下所有有成绩的班级；导出的 PDF/Excel 只跟随当前页面的筛选，不会改动官方成绩表。</div>
   </article>
 
   <!-- ================= 权限矩阵 ================= -->
-  <div class="section" id="matrix">
+  <div class="section" id="matrix" data-page="matrix">
     <div class="section-head">
       <div class="section-title"><i>③</i>五种身份权限矩阵</div>
       <p class="section-sub">“✓”可用，“— 部分”受范围限制，“✗”不可用；以当前系统实际页签与登录拦截为准。</p>
@@ -703,7 +699,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </div>
 
   <!-- ================= 功能词典 ================= -->
-  <div class="section" id="dict">
+  <div class="section" id="dict" data-page="dict">
     <div class="section-head">
       <div class="section-title"><i>④</i>14 项分析功能词典</div>
       <p class="section-sub">按“核心分析 → 报表处理组 → 拓展分析”顺序说明每项的口径、操作与产出。</p>
@@ -799,7 +795,7 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </div>
 
   <!-- ================= FAQ ================= -->
-  <div class="section" id="faq">
+  <div class="section" id="faq" data-page="faq">
     <div class="section-head">
       <div class="section-title"><i>⑤</i>常见问题</div>
       <p class="section-sub">先看这里，能解决大部分“打不开 / 没数据 / 传不上”的问题。</p>
@@ -863,5 +859,43 @@ details p{margin:0 0 13px;padding-top:2px;font-size:.74rem;line-height:1.82;colo
   </div>
 
 </div>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('[data-page]');
+  var tabs = document.querySelectorAll('.topbar-nav a[data-tab]');
+  var pages = [];
+  items.forEach(function(el){ if(pages.indexOf(el.dataset.page) < 0) pages.push(el.dataset.page); });
+
+  function normalize(hash){
+    var id = (hash || '').replace(/^#/, '');
+    if(id.indexOf('tab-') === 0){ id = id.slice(4); }
+    return (pages.indexOf(id) >= 0) ? id : 'home';
+  }
+
+  function show(id){
+    if(pages.indexOf(id) < 0) id = 'home';
+    items.forEach(function(el){ el.hidden = (el.dataset.page !== id); });
+    tabs.forEach(function(t){
+      var on = (t.dataset.tab === id);
+      t.classList.toggle('active', on);
+      if(on){ t.setAttribute('aria-current','page'); } else { t.removeAttribute('aria-current'); }
+    });
+    try{ if(history.replaceState){ history.replaceState(null, '', '#tab-' + id); } }catch(err){}
+    window.scrollTo({top:0,left:0,behavior:'auto'});
+    requestAnimationFrame(function(){ window.scrollTo({top:0,left:0,behavior:'auto'}); });
+  }
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a) return;
+    var id = a.getAttribute('href').replace(/^#/, '');
+    if(id.indexOf('tab-') === 0){ id = id.slice(4); }
+    if(pages.indexOf(id) >= 0){ e.preventDefault(); show(id); }
+  });
+
+  show(normalize(location.hash));
+})();
+</script>
 </body>
 </html>
