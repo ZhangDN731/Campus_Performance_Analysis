@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>页面未找到 · 河北尚学单招校区成绩分析</title>
-<meta name="description" content="页面未找到或数据加载失败，返回首页选择其他校区。">
+<title>页面未找到 · 河北尚学单招成绩分析系统</title>
+<meta name="description" content="页面未找到。可返回首页，或进入龙泉、星耀、睿智、廊坊任一校区查看成绩分析。">
 <style>
 :root{
   --primary:#4f46e5;--primary-dark:#4338ca;--primary-darker:#3730a3;
@@ -13,8 +13,8 @@
   --text-main:#0f172a;--text-sub:#334155;--text-muted:#64748b;
   --warn:#d97706;--danger:#dc2626;
   --glass:rgba(255,255,255,.72);
-  --glass-strong:rgba(255,255,255,.86);
-  --stroke:rgba(255,255,255,.72);
+  --glass-strong:rgba(255,255,255,.88);
+  --stroke:rgba(255,255,255,.76);
   --stroke-soft:rgba(15,23,42,.07);
   --shadow-s:0 2px 10px rgba(15,23,42,.05);
   --shadow-m:0 8px 30px rgba(15,23,42,.08);
@@ -45,15 +45,16 @@ body::before{
 .stage{
   position:relative;z-index:1;min-height:100vh;min-height:100dvh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(10px,2vh,18px);
-  padding:clamp(20px,4vh,40px) clamp(16px,4vw,32px);
+  gap:clamp(8px,1.8vh,16px);
+  padding:clamp(18px,3.6vh,34px) clamp(16px,4vw,32px);
 }
 .content{
-  width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;
+  width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center;
   text-align:center;gap:clamp(10px,1.8vh,16px);
 }
 
-/* 品牌 */
+/* 品牌与版本 */
+.brand-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .brand{
   display:inline-flex;align-items:center;gap:9px;
   padding:6px 16px 6px 12px;border-radius:99px;
@@ -67,39 +68,50 @@ body::before{
   box-shadow:0 0 8px var(--accent);flex:0 0 auto;animation:pulse 1.9s ease-in-out infinite;
 }
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.72)}}
+.version{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;
+  background:#ecfeff;border:1px solid #a5f3fc;color:#0e7490;font-size:.68rem;font-weight:800;white-space:nowrap;
+}
+.version b{color:#155e75}
 
 /* 404 */
 .code{
-  position:relative;font-size:clamp(4rem,13vw,7.5rem);font-weight:800;line-height:.9;
+  position:relative;font-size:clamp(4rem,12vw,7.2rem);font-weight:800;line-height:.9;
   letter-spacing:-.05em;user-select:none;white-space:nowrap;
   background:linear-gradient(160deg,var(--primary) 0%,var(--accent) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 6px 26px rgba(79,70,229,.20));
 }
-
-h1{font-size:clamp(1rem,2.6vw,1.3rem);font-weight:800;letter-spacing:-.3px;color:var(--text-main);line-height:1.35}
-.desc{font-size:clamp(.8rem,1.5vw,.88rem);line-height:1.85;color:var(--text-sub);max-width:440px}
+h1{font-size:clamp(1.05rem,2.6vw,1.35rem);font-weight:800;letter-spacing:-.3px;color:var(--text-main);line-height:1.35}
+.desc{font-size:clamp(.8rem,1.5vw,.88rem);line-height:1.85;color:var(--text-sub);max-width:500px}
 .desc b{color:var(--primary-darker);font-weight:800}
 
 /* 原因卡片 */
-.reasons{
-  width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
-}
+.reasons{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .reason{
   padding:10px 8px;border-radius:10px;background:var(--glass-strong);
   border:1px solid var(--stroke-soft);box-shadow:var(--shadow-s);
 }
 .reason .icon{font-size:18px;margin-bottom:4px}
-.reason .label{font-size:.68rem;font-weight:700;color:var(--text-sub);line-height:1.3}
+.reason .label{font-size:.68rem;font-weight:700;color:var(--text-sub);line-height:1.35}
 
-/* 可用校区 */
+/* 提示条 */
+.notice{
+  width:100%;display:flex;align-items:flex-start;gap:9px;text-align:left;
+  padding:10px 14px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;
+  font-size:.72rem;line-height:1.75;color:#92400e;
+}
+.notice b{font-weight:900;white-space:nowrap}
+.notice span{min-width:0}
+
+/* 校区入口 */
 .alts-title{
-  font-size:.72rem;font-weight:800;letter-spacing:1.2px;color:var(--text-muted);
-  text-transform:uppercase;margin-top:4px;
+  font-size:.7rem;font-weight:800;letter-spacing:1.2px;color:var(--text-muted);
+  text-transform:uppercase;margin-top:2px;
 }
 .alts{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .alt{
-  display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--radius-s);
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-s);
   text-decoration:none;color:inherit;text-align:left;
   background:var(--glass-strong);border:1px solid var(--stroke-soft);box-shadow:var(--shadow-s);
   transition:transform .22s,box-shadow .22s,border-color .22s;min-width:0;
@@ -111,12 +123,13 @@ h1{font-size:clamp(1rem,2.6vw,1.3rem);font-weight:800;letter-spacing:-.3px;color
   background:linear-gradient(135deg,rgba(79,70,229,.14),rgba(6,182,212,.14));
   border:1px solid var(--stroke);
 }
-.alt-t{min-width:0}
+.alt-t{min-width:0;flex:1}
 .alt-n{font-size:.84rem;font-weight:800;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alt-s{font-size:.64rem;font-weight:700;letter-spacing:.6px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt-arrow{font-size:.8rem;color:var(--primary);font-weight:900;flex:none}
 
 /* 按钮 */
-.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:2px}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   padding:10px 22px;border-radius:12px;
@@ -137,15 +150,15 @@ h1{font-size:clamp(1rem,2.6vw,1.3rem);font-weight:800;letter-spacing:-.3px;color
 
 /* 页脚 */
 .foot{
-  font-size:clamp(.6rem,1.1vw,.68rem);letter-spacing:1px;color:var(--text-muted);
-  text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;max-width:100%;font-weight:600;margin-top:8px;
+  font-size:clamp(.62rem,1.1vw,.7rem);letter-spacing:.8px;color:var(--text-muted);
+  text-align:center;pointer-events:none;max-width:720px;font-weight:600;margin-top:6px;line-height:1.9;
 }
 .foot b{color:var(--text-sub);font-weight:800}
+.foot .mark{color:var(--primary-dark);font-weight:900}
 
-
-
-
+@media (max-width:1100px){
+  .content{max-width:580px}
+}
 </style>
 <style>/* 只保留平板/大屏布局：手机端不再单独适配 */
 html,body{min-width:1024px}
@@ -157,57 +170,72 @@ html,body{min-width:1024px}
 <div class="stage">
   <div class="content">
 
-    <div class="brand">
-      <span class="dot"></span>
-      河北尚学单招 · 成绩分析
+    <div class="brand-row">
+      <div class="brand"><span class="dot"></span>河北尚学单招 · 成绩分析系统</div>
+      <div class="version">当前版本 <b>1.0.261201</b></div>
     </div>
 
     <div class="code">404</div>
 
-    <h1>页面未找到或数据加载失败</h1>
+    <h1>页面未找到</h1>
 
     <p class="desc">
-      可能是<b>校区尚未启用</b>、<b>成绩文件未上传</b>，或<b>网络超时</b>导致数据无法加载。
-      请选择下方已启用的校区，或返回首页。
+      这个地址可能已经失效、页面被移动，或链接输入有误。
+      你可以返回首页，也可以直接进入下面任一校区查看最新成绩分析。
     </p>
 
     <div class="reasons">
       <div class="reason">
-        <div class="icon">🏫</div>
-        <div class="label">校区未启用</div>
+        <div class="icon">🔗</div>
+        <div class="label">链接已失效</div>
       </div>
       <div class="reason">
-        <div class="icon">📁</div>
-        <div class="label">文件未上传</div>
+        <div class="icon">📄</div>
+        <div class="label">页面已移动</div>
       </div>
       <div class="reason">
-        <div class="icon">📶</div>
-        <div class="label">网络超时</div>
+        <div class="icon">⌨️</div>
+        <div class="label">地址输入有误</div>
       </div>
     </div>
 
-    <div class="alts-title">选择已启用校区</div>
+    <div class="notice">
+      <b>说明：</b><span>帮助中心正在更新中，暂时未开放；其余成绩分析、成绩上传和账号管理功能不受影响。</span>
+    </div>
+
+    <div class="alts-title">进入校区</div>
     <div class="alts">
-      <a href="龙泉校区.html" class="alt">
+      <a href="龙泉校区.html" class="alt" aria-label="进入龙泉校区">
         <i>🏫</i>
         <span class="alt-t">
           <span class="alt-n">龙泉校区</span>
-          <span class="alt-s">LONGQUAN · 数据已就绪</span>
+          <span class="alt-s">LONGQUAN · 成绩分析</span>
         </span>
+        <span class="alt-arrow">→</span>
       </a>
-      <a href="星耀校区.html" class="alt">
+      <a href="星耀校区.html" class="alt" aria-label="进入星耀校区">
         <i>🏫</i>
         <span class="alt-t">
           <span class="alt-n">星耀校区</span>
-          <span class="alt-s">XINGYAO · 数据已就绪</span>
+          <span class="alt-s">XINGYAO · 成绩分析</span>
         </span>
+        <span class="alt-arrow">→</span>
       </a>
-      <a href="睿智校区.html" class="alt">
+      <a href="睿智校区.html" class="alt" aria-label="进入睿智校区">
         <i>🏫</i>
         <span class="alt-t">
           <span class="alt-n">睿智校区</span>
-          <span class="alt-s">RUIZHI · 等待成绩上传</span>
+          <span class="alt-s">RUIZHI · 成绩分析</span>
         </span>
+        <span class="alt-arrow">→</span>
+      </a>
+      <a href="廊坊校区.html" class="alt" aria-label="进入廊坊校区">
+        <i>🏫</i>
+        <span class="alt-t">
+          <span class="alt-n">廊坊校区</span>
+          <span class="alt-s">LANGFANG · 成绩分析</span>
+        </span>
+        <span class="alt-arrow">→</span>
       </a>
     </div>
 
@@ -218,7 +246,10 @@ html,body{min-width:1024px}
 
   </div>
 
-  <div class="foot">制作者：<b>ZhangD!n@mnmnmnmnm</b> · 成绩数据仅在浏览器本地解析，不上传服务器</div>
+  <div class="foot">
+    <span class="mark">v1.0.261201</span> · <b>zhang 制作</b><br>
+    成绩文件在浏览器中解析，上传后同步至 GitHub 数据仓库
+  </div>
 </div>
 
 <script>
