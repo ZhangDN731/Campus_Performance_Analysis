@@ -74,10 +74,33 @@
       }
       var headRow = mat[headerRow] || [];
 
-      /* 计算每一列的科目归属 */
+      /* 表头定位：兼容「考号在前、姓名在后」与「姓名在前」两类成绩表 */
+      var headerText = function (v) { return trim(v).replace(/\s+/g, ''); };
+      var findHeaderCol = function (row, keys) {
+        var hs = (row || []).map(headerText);
+        for (var i = 0; i < hs.length; i++) {
+          for (var k = 0; k < keys.length; k++) {
+            if (hs[i] && hs[i].indexOf(keys[k]) >= 0) return i;
+          }
+        }
+        return -1;
+      };
+      var nameCol = findHeaderCol(headRow, ['姓名', '学生姓名', '名字']);
+      if (nameCol < 0) nameCol = findHeaderCol(row0, ['姓名', '学生姓名', '名字']);
+      var noCol = findHeaderCol(headRow, ['考号', '学号']);
+      if (noCol < 0) noCol = findHeaderCol(row0, ['考号', '学号']);
+      if (nameCol < 0) {
+        /* 旧表无表头时，若第 1 列是长数字、第 2 列是文字，则第 2 列才是姓名 */
+        var sample = mat[headerRow + 1] || [];
+        nameCol = (/^\d{8,}$/.test(trim(sample[0])) && trim(sample[1]) && !/^\d+$/.test(trim(sample[1]))) ? 1 : 0;
+      }
+      if (noCol === nameCol) noCol = -1;
+
+      /* 计算每一列的科目归属（排除姓名/考号列） */
       var colSubj = {};
       var lastHeaderCol = 0;
       for (var c2 = 1; c2 < headRow.length; c2++) {
+        if (c2 === nameCol || c2 === noCol) continue;
         var p = parseSubjectHeader(headRow[c2]);
         if (p) { colSubj[c2] = p; lastHeaderCol = c2; }
       }
@@ -99,7 +122,7 @@
       var rowByName = {};
       for (var r = headerRow + 1; r < mat.length; r++) {
         var row = mat[r] || [];
-        var name = trim(row[0]);
+        var name = trim(row[nameCol]);
         if (!name) continue;
         if (/均分|平均|人数|统计|合计|最高|最低|备注/.test(name)) continue;
         if (!(name in rowByName)) { roster.push(name); rowByName[name] = row; }
@@ -109,14 +132,16 @@
       /* 逐次考试生成成绩与排名 */
       var exams = groups.map(function (g) {
         var students = roster.map(function (name) {
+          var rawRow = rowByName[name] || [];
+          var no = noCol >= 0 ? trim(rawRow[noCol]) : '';
           var scores = {};
           for (var cc = g.c; cc <= g.end; cc++) {
             var sp = colSubj[cc];
             if (!sp) continue;
-            var v = num(rowByName[name][cc]);
+            var v = num(rawRow[cc]);
             if (!(sp.key in scores)) scores[sp.key] = { v: v, max: sp.max };
           }
-          return { name: name, scores: scores };
+          return { name: name, no: no, scores: scores };
         });
 
         var rankKey = students.some(function (s) { return s.scores['总分'] && s.scores['总分'].v != null; })
