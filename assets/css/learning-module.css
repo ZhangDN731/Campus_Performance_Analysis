@@ -66,10 +66,18 @@
 /* ---------- 筛选卡 ---------- */
 .lm-filter-card{ padding:16px 18px; }
 .lm-filter-head{ display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px; }
-.lm-data-status{ font-size:13px;color:var(--lm-ink-soft);min-width:0;flex:1; }
+.lm-data-status{ font-size:13px;color:var(--lm-ink-soft);min-width:0;flex:0 1 auto; }
 .lm-data-status b{ color:var(--primary-dark); }
 .lm-data-status .ds-ok{ color:var(--up);font-weight:600; }
 .lm-data-status .ds-warn{ color:#d97706;font-weight:600; }
+/* 预估逻辑说明：放在数据状态与搜索框之间，说明“预估位次/可达院校”的口径 */
+.lm-calc-note{
+  flex:1 1 420px;min-width:320px;display:flex;align-items:flex-start;gap:6px;
+  padding:6px 10px;border:1px solid #dfe4fa;border-radius:10px;background:#f8f9ff;
+  color:#596079;font-size:12.5px;line-height:1.55;cursor:help;
+}
+.lm-calc-note b{ color:var(--primary-dark);white-space:nowrap;font-size:12.5px; }
+.lm-calc-note span{ min-width:0; }
 .lm-filter-actions{ display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto; }
 .lm-filter-actions .lm-btn{ white-space:nowrap; }
 /* 导出快照中：去掉玻璃模糊与阴影，保证 PDF 底色干净 */

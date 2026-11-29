@@ -990,6 +990,10 @@
           '<div class="lm-card lm-filter-card">' +
             '<div class="lm-filter-head">' +
               '<div class="lm-data-status" id="lmDataStatus">正在加载数据…</div>' +
+              '<div class="lm-calc-note" title="① 预估位次 = 本班排名 ÷ 本班参考人数 × 该类别总人数（向上取整）；② 用一分一档表反查该位次对应的分数；③ 筛出 2026 年最低投档分不高于预估分的院校；④ 取其中最低投档分最高的一所作为“可达院校”，其最低投档分与累计位次分别显示为“可达分”“可达位次”。">' +
+                '<b>预估逻辑</b>' +
+                '<span>本班排名 ÷ 本班参考人数 × 该类别总人数 → 预估位次（等比例折合）；按一分一档反查预估分，筛出投档最低分 ≤ 预估分的院校，取其中最低投档分最高的一所。</span>' +
+              '</div>' +
               '<div class="lm-search-box" style="flex:1;max-width:320px">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
                 '<input type="search" id="lmSearch" placeholder="输入姓名快速定位…" style="width:100%">' +
