@@ -90,6 +90,7 @@ h1 .accent{
 .ov-tool-text{font-size:.9rem;font-weight:800;color:#0e7490}
 .ov-tool-sub{font-size:.68rem;color:var(--text-muted)}
 .ov-clock .ov-time{font-size:clamp(1.25rem,2.5vw,1.75rem);font-weight:800;line-height:1.15;color:var(--primary-darker);font-variant-numeric:tabular-nums}
+.ov-clock .ov-sub{font-size:1rem;font-weight:800;color:#475569;letter-spacing:.4px;margin-top:6px}
 .ov-version .ov-ver{font-size:clamp(1.02rem,1.65vw,1.28rem);font-weight:800;line-height:1.15;letter-spacing:.2px;color:var(--primary-darker);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ov-version .ov-sub{letter-spacing:.8px}
 .ov-label{
@@ -288,7 +289,7 @@ h1 .accent{
       <div class="ov-time" id="ovNow">—</div>
       <div class="ov-sub" id="ovNowSub">正在校准…</div>
     </div>
-    <a href="pages/帮助.html" class="ov-card ov-tool">
+    <a href="pages/404.html" class="ov-card ov-tool">
       <div class="ov-tool-icon">❓</div>
       <div class="ov-tool-text">帮助</div>
       <div class="ov-tool-sub">使用说明与账号规则</div>
@@ -700,7 +701,7 @@ async function loadCampus(c) {
   function tick() {
     const d = new Date();
     if (now) now.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-    if (nowSub) nowSub.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd[d.getDay()] + ' · 每秒自动刷新';
+    if (nowSub) nowSub.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd[d.getDay()];
   }
   tick();
   setInterval(tick, 1000);
