@@ -9,7 +9,6 @@
 <script>if(!window.echarts){document.write('<script src="https://fastly.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"><\/script>');}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
-<script src="../assets/js/github-upload.js"></script>
 <!-- 兜底：Excel 加载失败时使用内嵌数据 -->
 <script src="../assets/data/data_2026.js"></script>
 <style>
@@ -51,21 +50,35 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .data-loading{padding:60px 20px;text-align:center;color:var(--text2);font-size:15px}
 .data-loading .spinner{width:38px;height:38px;border:3px solid #dfe3f5;border-top-color:var(--primary);border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .stat-card{background:var(--card);border-radius:12px;padding:14px 10px;text-align:center;box-shadow:var(--shadow);border-top:3px solid var(--accent);transition:transform .2s,box-shadow .2s}
 .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .stat-card:nth-child(2){border-top-color:var(--success)}
 .stat-card:nth-child(3){border-top-color:var(--warning)}
-.stat-card:nth-child(4){border-top-color:var(--purple)}
-.stat-card:nth-child(5){border-top-color:var(--danger)}
-.stat-card:nth-child(6){border-top-color:var(--primary)}
 .stat-card .num{font-size:22px;font-weight:800;color:var(--primary)}
 .stat-card:nth-child(2) .num{color:var(--success)}
 .stat-card:nth-child(3) .num{color:var(--warning)}
-.stat-card:nth-child(4) .num{color:var(--purple)}
-.stat-card:nth-child(5) .num{color:var(--danger)}
-.stat-card:nth-child(6) .num{color:var(--primary)}
 .stat-card .label{font-size:11px;color:var(--text2);margin-top:3px;font-weight:500}
+/* 双格统计卡 */
+.stat-card.dual{display:flex;align-items:center;justify-content:center;padding:12px 8px}
+.dual-col{flex:1;min-width:0}
+.dual-col .num{font-size:19px}
+.dual-col .label{font-size:10.5px}
+.dual-div{width:1px;height:34px;background:var(--border);margin:0 6px;flex:none}
+/* 看板 / 详细数据 切换 */
+.view-toggle{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+.vt-btn{padding:7px 22px;border-radius:9px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .2s}
+.vt-btn:hover{border-color:var(--primary-light);color:var(--primary)}
+.vt-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(79,70,229,.22)}
+/* 更多下拉菜单 */
+.more-wrap{position:relative}
+.more-panel{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+.more-panel.show{display:flex}
+.more-item{padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;background:#f8fafc;border:1px solid var(--border);transition:all .15s}
+.more-item:hover{background:#f1f5f9;color:var(--primary);border-color:var(--primary-light)}
+.more-item.active{background:rgba(99,102,241,.1);color:var(--primary);border-color:var(--primary-light)}
+/* 筛选分割线 */
+.filter-divider{width:1px;height:22px;background:var(--border);opacity:.6;flex:none}
 
 .charts-section{margin-bottom:14px}
 .charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -74,7 +87,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .chart-card-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px;text-align:center;letter-spacing:0.5px}
 .chart-card-body{width:100%;height:220px}
 
-.controls{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.controls{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;z-index:20}
 .type-tabs{display:flex;flex-wrap:wrap;gap:4px;background:#f1f5f9;padding:4px;border-radius:10px;margin-bottom:12px}
 .type-tab{flex:1;min-width:80px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;text-align:center;transition:all .2s;color:var(--text2)}
 .type-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(0,0,0,0.06)}
@@ -136,14 +149,6 @@ tr:nth-child(even):hover{background:#f0f4ff}
 .modal-table td{padding:7px;border-bottom:1px solid #f1f5f9}
 .empty-state{text-align:center;padding:50px 20px;color:var(--text2)}
 .empty-state .icon{font-size:40px;margin-bottom:12px;opacity:0.4}
-/* 管理员登录弹窗 */
-#adminModal .modal{max-width:420px}
-.admin-field{margin-bottom:12px}
-.admin-field label{display:block;font-size:12.5px;font-weight:700;color:var(--text2);margin-bottom:6px}
-.admin-field input{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:inherit;background:#fafbfc}
-.admin-field input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12);background:#fff}
-.admin-err{color:var(--danger);font-size:12.5px;min-height:16px;margin-bottom:10px}
-.admin-note{font-size:11.5px;color:var(--text3);margin-top:12px;line-height:1.7}
 .footer{text-align:center;padding:18px;color:var(--text2);font-size:11.5px}
 /* ===== 响应式：平板横屏/小桌面 900-1200px ===== */
 
@@ -188,20 +193,26 @@ html,body{min-width:1024px}
     <div class="stats" id="statsBar"></div>
 
     <!-- 图表区：大类对比图 + 原有5图，统一3列网格 -->
-    <div class="charts-section">
+    <div class="charts-section" id="chartsSection">
       <div class="charts-grid" id="chartsGrid">
-        <div class="chart-card"><div class="chart-card-title">学费区间分布</div><div class="chart-card-body" id="ch_tuition"></div></div>
-        <div class="chart-card"><div class="chart-card-title">院校地区分布</div><div class="chart-card-body" id="ch_region"></div></div>
-        <div class="chart-card"><div class="chart-card-title">公民办占比</div><div class="chart-card-body" id="ch_nature"></div></div>
-        <div class="chart-card"><div class="chart-card-title">各分数段人数</div><div class="chart-card-body" id="ch_score"></div></div>
-        <div class="chart-card"><div class="chart-card-title">专业招生计划 TOP20</div><div class="chart-card-body" id="ch_major"></div></div>
+        <div class="chart-card base-card"><div class="chart-card-title">学费区间分布</div><div class="chart-card-body" id="ch_tuition"></div></div>
+        <div class="chart-card base-card"><div class="chart-card-title">院校地区分布</div><div class="chart-card-body" id="ch_region"></div></div>
+        <div class="chart-card base-card"><div class="chart-card-title">公民办占比</div><div class="chart-card-body" id="ch_nature"></div></div>
+        <div class="chart-card base-card"><div class="chart-card-title">各分数段人数</div><div class="chart-card-body" id="ch_score"></div></div>
+        <div class="chart-card base-card"><div class="chart-card-title">专业招生计划 TOP10（公办/民办）</div><div class="chart-card-body" id="ch_major"></div></div>
       </div>
+    </div>
+
+    <!-- 看板 / 详细数据 切换：仅具体类别显示 -->
+    <div class="view-toggle" id="viewToggle" style="display:none">
+      <button class="vt-btn active" data-view="board">看板</button>
+      <button class="vt-btn" data-view="detail">详细数据</button>
     </div>
 
     <!-- 控制面板+数据表：仅具体类别显示 -->
     <div id="detailSection">
       <div class="controls">
-        <div class="type-tabs" id="typeTabs">
+        <div class="type-tabs" id="typeTabs" style="display:none">
           <div class="type-tab active" data-type="comprehensive">综合信息</div>
           <div class="type-tab" data-type="scoreLines">录取分数线</div>
           <div class="type-tab" data-type="plans">招生计划</div>
@@ -211,11 +222,14 @@ html,body{min-width:1024px}
         </div>
         <div class="toolbar">
           <div class="search-box"><input type="text" id="searchInput" placeholder="搜索院校、专业、地区..."></div>
+          <div class="more-wrap">
+            <button class="tool-btn" id="moreBtn">更多 ▾</button>
+          </div>
           <button class="tool-btn" id="filterToggle">筛选</button>
           <button class="tool-btn primary" id="exportBtn">导出CSV</button>
-          <button class="tool-btn admin" id="uploadBtn">上传数据(管理员)</button>
           <span class="result-count" id="resultCount"></span>
         </div>
+        <div class="more-panel" id="morePanel"></div>
         <div class="filter-panel" id="filterPanel">
           <div class="filter-row" id="filterRow"></div>
         </div>
@@ -243,25 +257,6 @@ html,body{min-width:1024px}
   </div>
 </div>
 
-<!-- 管理员登录弹窗 -->
-<div class="modal-overlay" id="adminModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>管理员验证</h3>
-      <button class="modal-close" onclick="closeAdminModal()">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="admin-field">
-        <label>GitHub Personal Access Token</label>
-        <input type="password" id="adminToken" placeholder="请输入管理员令牌（ghp_ 开头）" autocomplete="off">
-      </div>
-      <div class="admin-err" id="adminErr"></div>
-      <button class="tool-btn primary" id="adminSubmit" style="width:100%;padding:11px">验证并登录</button>
-      <div class="admin-note">仅管理员持有可写入的令牌；登录状态仅保存在当前标签页，关闭后自动失效。上传的年度数据将替换对应年份的 Excel。</div>
-    </div>
-  </div>
-</div>
-
 <div class="footer">数据来源：河北省教育考试院 | 提取自河北单招网(hbdzxx.com) | 仅供参考，以官方公布为准</div>
 
 <script>
@@ -269,12 +264,12 @@ html,body{min-width:1024px}
  *  大类信息（单一当前年度，Excel 驱动）
  *  · 数据来自 data/admission/ 下的年度 Excel（manifest 指定）
  *  · 加载失败时兜底内嵌 data_2026.js
- *  · 管理员可上传任意年度 Excel（如 2027），系统自动切换
  * ============================================================ */
 
 let DATA = null;
 let DATA_YEAR = null;
 let currentCat = 'all', currentType = 'comprehensive';
+let viewMode = 'board';
 let sortKey = null, sortAsc = true;
 let searchText = '', filters = {};
 const charts = {};
@@ -434,7 +429,11 @@ function renderCatButtons(){
     btn.className = 'cat-btn' + (cat.id === currentCat ? ' active' : '');
     btn.textContent = cat.name;
     btn.dataset.id = cat.id;
-    btn.onclick = () => { currentCat = cat.id; currentType = 'comprehensive'; updateTypeTabs(); updateAll(); };
+    btn.onclick = () => {
+      currentCat = cat.id; currentType = 'comprehensive'; viewMode = 'board';
+      document.querySelectorAll('#viewToggle .vt-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'board'));
+      updateTypeTabs(); updateAll();
+    };
     c.appendChild(btn);
   });
 }
@@ -451,6 +450,11 @@ function switchType(type){
   currentType = type; sortKey = null; filters = {};
   document.getElementById('filterPanel').classList.remove('show');
   updateAll();
+}
+
+function refreshMoreMenuActive(){
+  document.querySelectorAll('#morePanel .more-item').forEach(it =>
+    it.classList.toggle('active', it.dataset.type === currentType));
 }
 
 /* ============ 综合数据 ============ */
@@ -535,73 +539,140 @@ function bindEvents(){
     if(p.classList.contains('show')) renderFilterPanel();
   };
   document.getElementById('exportBtn').onclick = exportCSV;
-  document.getElementById('uploadBtn').onclick = startUpload;
+
+  /* 更多：展开/收起原标签页面板 */
+  renderMoreMenu();
+  const moreBtn = document.getElementById('moreBtn');
+  const morePanel = document.getElementById('morePanel');
+  moreBtn.onclick = e => {
+    e.stopPropagation();
+    morePanel.classList.toggle('show');
+  };
+  document.addEventListener('click', e => {
+    if(!morePanel.contains(e.target) && e.target !== moreBtn) morePanel.classList.remove('show');
+  });
+
+  /* 看板 / 详细数据 切换 */
+  document.querySelectorAll('#viewToggle .vt-btn').forEach(btn => {
+    btn.onclick = () => setViewMode(btn.dataset.view);
+  });
+}
+
+function renderMoreMenu(){
+  const panel = document.getElementById('morePanel');
+  const tabs = [...document.querySelectorAll('#typeTabs .type-tab')];
+  panel.innerHTML = tabs.map(t =>
+    '<div class="more-item" data-type="'+t.dataset.type+'">'+t.textContent+'</div>').join('');
+  panel.querySelectorAll('.more-item').forEach(item => {
+    item.onclick = () => { switchType(item.dataset.type); panel.classList.remove('show'); };
+  });
+}
+
+function setViewMode(mode){
+  viewMode = mode;
+  document.querySelectorAll('#viewToggle .vt-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.view === mode));
+  applyViewMode();
+}
+
+function applyViewMode(){
+  const isSingle = currentCat !== 'all';
+  document.getElementById('viewToggle').style.display = isSingle ? '' : 'none';
+  /* 看板 = 顶部统计卡 + 图表区；详细数据 = 仅数据表 */
+  const boardVisible = isSingle && viewMode === 'board';
+  document.getElementById('statsBar').style.display = boardVisible ? '' : 'none';
+  document.getElementById('chartsSection').style.display = (!isSingle || viewMode === 'board') ? '' : 'none';
+  document.getElementById('detailSection').style.display = (isSingle && viewMode === 'detail') ? '' : 'none';
+  if(boardVisible) Object.values(charts).forEach(c => c && c.resize());
 }
 
 /* ============ 统计 ============ */
+/* 计算单个大类的公办/民办聚合数据 */
+function catAggregate(cat){
+  const schoolMap = {};
+  cat.schools.forEach(s => { schoolMap[s['院校名称']] = s['办学性质'] || ''; });
+  let pubPlan = 0, priPlan = 0;
+  const pubScores = [], priScores = [];
+  cat.plans.forEach(p => {
+    const n = parseInt(p['计划数']);
+    if(isNaN(n)) return;
+    if((schoolMap[p['院校名称']]||'').includes('公办')) pubPlan += n; else priPlan += n;
+  });
+  cat.scoreLines.forEach(s => {
+    const n = parseFloat(s['录取投档分']);
+    if(isNaN(n)) return;
+    if((schoolMap[s['院校名称']]||'').includes('公办')) pubScores.push(n); else priScores.push(n);
+  });
+  const totalStudents = cat.yifenyidang && cat.yifenyidang.length
+    ? (parseInt(cat.yifenyidang[cat.yifenyidang.length-1]['累计人数']) || 0) : 0;
+  return {
+    schoolMap, pubPlan, priPlan,
+    pubMin: pubScores.length ? Math.min(...pubScores) : null,
+    priMin: priScores.length ? Math.min(...priScores) : null,
+    totalStudents,
+  };
+}
+
 function renderStats(){
-  let totalSchools, totalMajors, totalPlan = 0, scores = [], avgScore, maxScore, totalStudents;
+  const bar = document.getElementById('statsBar');
   if(currentCat === 'all'){
-    totalSchools = new Set(Object.values(DATA).flatMap(c => c.schools.map(s=>s['院校名称']))).size;
-    totalMajors = Object.values(DATA).reduce((sum,c) => sum + c.plans.length, 0);
-    Object.values(DATA).forEach(c => c.plans.forEach(p => { const n=parseInt(p['计划数']); if(!isNaN(n)) totalPlan+=n; }));
-    scores = Object.values(DATA).flatMap(c => c.scoreLines.map(s=>parseInt(s['录取投档分']))).filter(n=>!isNaN(n));
-    const yfyd = DATA['1'].yifenyidang;
-    totalStudents = yfyd.length ? yfyd[yfyd.length-1]['累计人数'] : '—';
-  } else {
-    const cat = getData(currentCat);
-    totalSchools = cat.schools.length;
-    totalMajors = cat.plans.length;
-    cat.plans.forEach(p => { const n = parseInt(p['计划数']); if(!isNaN(n)) totalPlan += n; });
-    scores = cat.scoreLines.map(s => parseInt(s['录取投档分'])).filter(n => !isNaN(n));
-    totalStudents = cat.yifenyidang.length ? cat.yifenyidang[cat.yifenyidang.length-1]['累计人数'] : '—';
+    /* 综合页：聚合信息由各大类对比图承载，不显示顶部统计卡 */
+    bar.style.display = 'none';
+    return;
   }
-  avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : '—';
-  maxScore = scores.length ? Math.max(...scores) : '—';
-  const stats = [
-    {num: totalSchools, label:'招生院校'},
-    {num: totalMajors, label:'招生专业'},
-    {num: totalPlan.toLocaleString(), label:'计划总数'},
-    {num: avgScore, label:'平均投档分'},
-    {num: maxScore, label:'最高投档分'},
-    {num: totalStudents, label:'参考人数'},
+  bar.style.display = '';
+  const agg = catAggregate(getData(currentCat));
+  const rate = plan => agg.totalStudents > 0 ? (plan / agg.totalStudents * 100).toFixed(1) + '%' : '—';
+  const cards = [
+    {a:{v: agg.pubPlan + agg.priPlan ? (agg.pubPlan + agg.priPlan).toLocaleString() : '—', l:'计划总数'},
+     b:{v: agg.totalStudents ? agg.totalStudents.toLocaleString() : '—', l:'参考人数'}},
+    {a:{v: agg.pubMin != null ? agg.pubMin : '—', l:'最低公办分'},
+     b:{v: agg.priMin != null ? agg.priMin : '—', l:'最低民办分'}},
+    {a:{v: rate(agg.pubPlan), l:'公办录取率'},
+     b:{v: rate(agg.priPlan), l:'民办录取率'}},
   ];
-  document.getElementById('statsBar').innerHTML = stats.map(s =>
-    '<div class="stat-card"><div class="num">'+s.num+'</div><div class="label">'+s.label+'</div></div>').join('');
+  bar.innerHTML = cards.map(c =>
+    '<div class="stat-card dual">' +
+      '<div class="dual-col"><div class="num">'+c.a.v+'</div><div class="label">'+c.a.l+'</div></div>' +
+      '<div class="dual-div"></div>' +
+      '<div class="dual-col"><div class="num">'+c.b.v+'</div><div class="label">'+c.b.l+'</div></div>' +
+    '</div>').join('');
 }
 
 /* ============ 筛选面板 ============ */
 function renderFilterPanel(){
   const row = document.getElementById('filterRow');
   let html = '';
+  const leftGroups = [], rightGroups = [];
   if(currentType === 'scoreLines' || currentType === 'majors' || currentType === 'comprehensive'){
-    html += '<div class="filter-group"><label>分数范围</label>' +
+    leftGroups.push('<div class="filter-group"><label>分数范围</label>' +
       '<input type="number" placeholder="最低" id="f_minScore" value="'+(filters.minScore||'')+'" style="width:70px">' +
       '<span>-</span>' +
-      '<input type="number" placeholder="最高" id="f_maxScore" value="'+(filters.maxScore||'')+'" style="width:70px"></div>';
+      '<input type="number" placeholder="最高" id="f_maxScore" value="'+(filters.maxScore||'')+'" style="width:70px"></div>');
   }
   if(currentType === 'plans' || currentType === 'majors' || currentType === 'comprehensive'){
-    html += '<div class="filter-group"><label>学费范围</label>' +
+    leftGroups.push('<div class="filter-group"><label>学费范围</label>' +
       '<input type="number" placeholder="最低" id="f_minFee" value="'+(filters.minFee||'')+'" style="width:70px">' +
       '<span>-</span>' +
-      '<input type="number" placeholder="最高" id="f_maxFee" value="'+(filters.maxFee||'')+'" style="width:70px"></div>';
-    html += '<div class="filter-group"><label>计划数≥</label>' +
-      '<input type="number" id="f_minPlan" value="'+(filters.minPlan||'')+'" style="width:70px"></div>';
+      '<input type="number" placeholder="最高" id="f_maxFee" value="'+(filters.maxFee||'')+'" style="width:70px"></div>');
   }
   if(currentType === 'schools' || currentType === 'comprehensive'){
     const data = getMergedData(currentType);
     const regions = [...new Set(data.map(s => s['所在地区']).filter(r=>r&&r!=='—'))].sort();
-    html += '<div class="filter-group"><label>地区</label>' +
-      '<select id="f_region"><option value="">全部</option>'+regions.map(r => '<option '+(filters.region===r?'selected':'')+'>'+r+'</option>').join('')+'</select></div>';
-    html += '<div class="filter-group"><label>性质</label>' +
-      '<select id="f_nature"><option value="">全部</option><option '+(filters.nature==='公办'?'selected':'')+'>公办</option><option '+(filters.nature==='民办'?'selected':'')+'>民办</option></select></div>';
+    rightGroups.push('<div class="filter-group"><label>地区</label>' +
+      '<select id="f_region"><option value="">全部</option>'+regions.map(r => '<option '+(filters.region===r?'selected':'')+'>'+r+'</option>').join('')+'</select></div>');
+    rightGroups.push('<div class="filter-group"><label>性质</label>' +
+      '<select id="f_nature"><option value="">全部</option><option '+(filters.nature==='公办'?'selected':'')+'>公办</option><option '+(filters.nature==='民办'?'selected':'')+'>民办</option></select></div>');
   }
   if(currentType === 'yifenyidang'){
-    html += '<div class="filter-group"><label>分数范围</label>' +
+    leftGroups.push('<div class="filter-group"><label>分数范围</label>' +
       '<input type="number" placeholder="最低分" id="f_minScoreY" value="'+(filters.minScore||'')+'" style="width:70px">' +
       '<span>-</span>' +
-      '<input type="number" placeholder="最高分" id="f_maxScoreY" value="'+(filters.maxScore||'')+'" style="width:70px"></div>';
+      '<input type="number" placeholder="最高分" id="f_maxScoreY" value="'+(filters.maxScore||'')+'" style="width:70px"></div>');
   }
+  html += leftGroups.join('');
+  if(leftGroups.length && rightGroups.length) html += '<div class="filter-divider"></div>';
+  html += rightGroups.join('');
   html += '<button class="tool-btn primary" onclick="applyFilters()" style="padding:7px 14px">应用筛选</button>' +
     '<button class="tool-btn" onclick="clearFilters()" style="padding:7px 14px">重置</button>';
   row.innerHTML = html;
@@ -614,7 +685,7 @@ function applyFilters(){
     filters.minScore = get('f_minScore'); filters.maxScore = get('f_maxScore');
   }
   if(currentType === 'plans' || currentType === 'majors' || currentType === 'comprehensive'){
-    filters.minFee = get('f_minFee'); filters.maxFee = get('f_maxFee'); filters.minPlan = get('f_minPlan');
+    filters.minFee = get('f_minFee'); filters.maxFee = get('f_maxFee');
   }
   if(currentType === 'schools' || currentType === 'comprehensive'){
     filters.region = get('f_region'); filters.nature = get('f_nature');
@@ -654,10 +725,6 @@ function getFilteredData(data){
       return true;
     });
   }
-  if(filters.minPlan){
-    const pk = currentType === 'comprehensive' ? '招生计划' : '计划数';
-    result = result.filter(row => { const v = parseInt(row[pk]); return !isNaN(v) && v >= parseInt(filters.minPlan); });
-  }
   if(filters.region) result = result.filter(row => row['所在地区'] === filters.region);
   if(filters.nature) result = result.filter(row => String(row['办学性质']).includes(filters.nature));
   if(sortKey){
@@ -672,7 +739,19 @@ function getFilteredData(data){
 }
 
 /* ============ 表格 ============ */
+function scoreKeyForType(type){
+  if(type === 'comprehensive') return '投档分';
+  if(type === 'scoreLines') return '录取投档分';
+  if(type === 'majors') return '2026投档最低分';
+  return null;
+}
+
 function renderTable(){
+  /* 默认按投档分从高到低排序（用户点击表头排序不受影响） */
+  if(!sortKey){
+    const sk = scoreKeyForType(currentType);
+    if(sk){ sortKey = sk; sortAsc = false; }
+  }
   const cols = COLUMNS[currentType];
   const rawData = getMergedData(currentType);
   const data = getFilteredData(rawData);
@@ -835,181 +914,170 @@ function getChartData(){
   return getData(currentCat);
 }
 
-function renderCatCompareChart(){
+/* 河北本省地市；北京/天津/重庆/新疆等外省地区统一归入“外地” */
+const HEBEI_CITIES = ['石家庄','保定','唐山','沧州','邯郸','邢台','廊坊','衡水','张家口','承德','秦皇岛'];
+function normRegion(r){ if(!r) return '未知'; return HEBEI_CITIES.includes(r) ? r : '外地'; }
+
+const TUITION_BANDS = ['<5000','5000-8000','8000-12000','12000-18000','>18000'];
+const TUITION_COLORS = ['#06b6d4','#10b981','#f59e0b','#8b5cf6','#ef4444'];
+function feeBand(f){ if(f<5000)return 0; if(f<8000)return 1; if(f<12000)return 2; if(f<18000)return 3; return 4; }
+
+function renderCompareCards(){
   const grid = document.getElementById('chartsGrid');
   grid.querySelectorAll('.cat-compare-card').forEach(el => el.remove());
-  ['catCompare','catSchools','catPlans','catScores'].forEach(k => { if(charts[k]){ charts[k].dispose(); delete charts[k]; } });
+  Object.keys(charts).forEach(k => { if(k.indexOf('all_')===0 || k==='catCompare'){ charts[k].dispose(); delete charts[k]; } });
 
   let html = '';
   if(currentCat === 'all'){
-    html =
-      '<div class="chart-card cat-compare-card"><div class="chart-card-title">各大类招生院校数</div><div class="chart-card-body" id="ch_catSchools"></div></div>' +
-      '<div class="chart-card cat-compare-card"><div class="chart-card-title">各大类公民办招生计划</div><div class="chart-card-body" id="ch_catPlans"></div></div>' +
-      '<div class="chart-card cat-compare-card"><div class="chart-card-title">各大类公民办最低投档分</div><div class="chart-card-body" id="ch_catScores"></div></div>';
+    const cards = [
+      ['ch_all_pubMin','各大类公办最低分'],
+      ['ch_all_priMin','各大类民办最低分'],
+      ['ch_all_pubPlan','各大类公办招生计划'],
+      ['ch_all_priPlan','各大类民办招生计划'],
+      ['ch_all_exam','各大类参加考试人数'],
+      ['ch_all_tuition','各大类学费区间分布'],
+    ];
+    html = cards.map(([id,title]) =>
+      '<div class="chart-card cat-compare-card"><div class="chart-card-title">'+title+'</div><div class="chart-card-body" id="'+id+'"></div></div>').join('');
   } else {
-    html = '<div class="chart-card cat-compare-card"><div class="chart-card-title">各大类最低/最高投档分</div><div class="chart-card-body" id="ch_catCompare"></div></div>';
+    html = '<div class="chart-card cat-compare-card"><div class="chart-card-title">各大类公办/民办最低分</div><div class="chart-card-body" id="ch_catCompare"></div></div>';
   }
   grid.insertAdjacentHTML('afterbegin', html);
   setTimeout(() => {
-    if(currentCat === 'all'){
-      renderCatSchoolsChart(); renderCatPlansChart(); renderCatScoresChart();
-    } else {
-      renderCatScoreRangeChart();
-    }
+    if(currentCat === 'all') renderAllOverviewCharts();
+    else renderCatPublicPrivateMin();
   }, 20);
 }
 
-function renderCatScoreRangeChart(){
+function initSimpleBar(key, labels, data, color, name){
+  const el = document.getElementById('ch_' + key);
+  if(!el) return;
+  if(!charts[key]) charts[key] = echarts.init(el);
+  charts[key].setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>p[0].name+'<br/>'+name+': '+p[0].value},
+    grid:{left:45,right:15,top:18,bottom:40},
+    xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
+    yAxis:{type:'value',name:name,nameTextStyle:{fontSize:9}},
+    series:[{type:'bar',data:data,itemStyle:{color:color,borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:8}}]
+  },true);
+}
+
+function renderAllOverviewCharts(){
+  const cats = Object.values(DATA);
+  const labels = cats.map(c => c.name);
+  const aggs = cats.map(c => catAggregate(c));
+  initSimpleBar('all_pubMin', labels, aggs.map(a => a.pubMin != null ? a.pubMin : 0), '#10b981', '公办最低分');
+  initSimpleBar('all_priMin', labels, aggs.map(a => a.priMin != null ? a.priMin : 0), '#f59e0b', '民办最低分');
+  initSimpleBar('all_pubPlan', labels, aggs.map(a => a.pubPlan), '#10b981', '公办计划');
+  initSimpleBar('all_priPlan', labels, aggs.map(a => a.priPlan), '#f59e0b', '民办计划');
+  initSimpleBar('all_exam', labels, aggs.map(a => a.totalStudents), '#4f46e5', '参考人数');
+
+  const feeMatrix = cats.map(cat => {
+    const bins = [0,0,0,0,0];
+    cat.plans.forEach(p => { const f = parseInt(p['学费(元/年)']); if(!isNaN(f) && f>0) bins[feeBand(f)]++; });
+    return bins;
+  });
+  if(!charts.all_tuition) charts.all_tuition = echarts.init(document.getElementById('ch_all_tuition'));
+  charts.all_tuition.setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:TUITION_BANDS,bottom:0,textStyle:{fontSize:9},type:'scroll'},
+    grid:{left:45,right:15,top:15,bottom:45},
+    xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
+    yAxis:{type:'value',name:'专业数',nameTextStyle:{fontSize:9}},
+    series:TUITION_BANDS.map((b,i) => ({
+      name:b, type:'bar', stack:'fee', data:feeMatrix.map(row => row[i]),
+      itemStyle:{color:TUITION_COLORS[i]}
+    }))
+  },true);
+}
+
+function renderCatPublicPrivateMin(){
   if(!charts.catCompare) charts.catCompare = echarts.init(document.getElementById('ch_catCompare'));
   const cats = Object.values(DATA);
   const labels = cats.map(c => c.name);
-  const mins = [], maxs = [];
-  cats.forEach(cat => {
-    const scores = cat.scoreLines.map(s => parseFloat(s['录取投档分'])).filter(n=>!isNaN(n));
-    mins.push(scores.length ? Math.min(...scores) : 0);
-    maxs.push(scores.length ? Math.max(...scores) : 0);
-  });
+  const aggs = cats.map(c => catAggregate(c));
   charts.catCompare.setOption({
     tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
-    legend:{data:['最低投档分','最高投档分'],bottom:0,textStyle:{fontSize:11}},
+    legend:{data:['公办最低分','民办最低分'],bottom:0,textStyle:{fontSize:11}},
     grid:{left:50,right:25,top:20,bottom:40},
-    xAxis:{type:'category',data:labels,axisLabel:{fontSize:10,interval:0,rotate:0}},
+    xAxis:{type:'category',data:labels,axisLabel:{fontSize:10,interval:0}},
     yAxis:{type:'value',name:'分数',nameTextStyle:{fontSize:10}},
     series:[
-      {name:'最低投档分',type:'bar',data:mins.map((v,i)=>({value:v,itemStyle:{color:cats[i].id===currentCat?'#06b6d4':'#a5f3fc',borderRadius:[4,4,0,0]}})),label:{show:true,position:'top',fontSize:9}},
-      {name:'最高投档分',type:'bar',data:maxs.map((v,i)=>({value:v,itemStyle:{color:cats[i].id===currentCat?'#4f46e5':'#c7d2fe',borderRadius:[4,4,0,0]}})),label:{show:true,position:'top',fontSize:9}},
-    ]
-  },true);
-}
-
-function renderCatSchoolsChart(){
-  if(!charts.catSchools) charts.catSchools = echarts.init(document.getElementById('ch_catSchools'));
-  const cats = Object.values(DATA);
-  const labels = cats.map(c => c.name);
-  const counts = cats.map(c => c.schools.length);
-  charts.catSchools.setOption({
-    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
-    grid:{left:45,right:15,top:15,bottom:35},
-    xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
-    yAxis:{type:'value',name:'院校数',nameTextStyle:{fontSize:9}},
-    series:[{type:'bar',data:counts,
-      itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#06b6d4'},{offset:1,color:'#22d3ee'}]),borderRadius:[4,4,0,0]},
-      label:{show:true,position:'top',fontSize:9}
-    }]
-  },true);
-}
-
-function renderCatPlansChart(){
-  if(!charts.catPlans) charts.catPlans = echarts.init(document.getElementById('ch_catPlans'));
-  const cats = Object.values(DATA);
-  const labels = cats.map(c => c.name);
-  const publicPlans = [], privatePlans = [];
-  cats.forEach(cat => {
-    const schoolMap = {};
-    cat.schools.forEach(s => { schoolMap[s['院校名称']] = s['办学性质'] || ''; });
-    let pub = 0, pri = 0;
-    cat.plans.forEach(p => {
-      const n = parseInt(p['计划数']);
-      if(isNaN(n)) return;
-      const nature = schoolMap[p['院校名称']] || '';
-      if(nature.includes('公办')) pub += n; else pri += n;
-    });
-    publicPlans.push(pub);
-    privatePlans.push(pri);
-  });
-  charts.catPlans.setOption({
-    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
-    legend:{data:['公办计划','民办计划'],bottom:0,textStyle:{fontSize:10}},
-    grid:{left:50,right:15,top:15,bottom:40},
-    xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
-    yAxis:{type:'value',name:'计划数',nameTextStyle:{fontSize:9}},
-    series:[
-      {name:'公办计划',type:'bar',stack:'total',data:publicPlans,itemStyle:{color:'#10b981'}},
-      {name:'民办计划',type:'bar',stack:'total',data:privatePlans,itemStyle:{color:'#f59e0b',borderRadius:[4,4,0,0]}},
-    ]
-  },true);
-}
-
-function renderCatScoresChart(){
-  if(!charts.catScores) charts.catScores = echarts.init(document.getElementById('ch_catScores'));
-  const cats = Object.values(DATA);
-  const labels = cats.map(c => c.name);
-  const pubMin = [], priMin = [];
-  cats.forEach(cat => {
-    const schoolMap = {};
-    cat.schools.forEach(s => { schoolMap[s['院校名称']] = s['办学性质'] || ''; });
-    let pubScores = [], priScores = [];
-    cat.scoreLines.forEach(s => {
-      const n = parseFloat(s['录取投档分']);
-      if(isNaN(n)) return;
-      const nature = schoolMap[s['院校名称']] || '';
-      if(nature.includes('公办')) pubScores.push(n); else priScores.push(n);
-    });
-    pubMin.push(pubScores.length ? Math.min(...pubScores) : 0);
-    priMin.push(priScores.length ? Math.min(...priScores) : 0);
-  });
-  charts.catScores.setOption({
-    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
-    legend:{data:['公办最低分','民办最低分'],bottom:0,textStyle:{fontSize:10}},
-    grid:{left:50,right:15,top:15,bottom:40},
-    xAxis:{type:'category',data:labels,axisLabel:{fontSize:9,interval:0,rotate:30}},
-    yAxis:{type:'value',name:'分数',nameTextStyle:{fontSize:9}},
-    series:[
-      {name:'公办最低分',type:'bar',data:pubMin,itemStyle:{color:'#10b981',borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:8}},
-      {name:'民办最低分',type:'bar',data:priMin,itemStyle:{color:'#f59e0b',borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:8}},
+      {name:'公办最低分',type:'bar',data:aggs.map((a,i)=>({value:a.pubMin!=null?a.pubMin:0,itemStyle:{color:cats[i].id===currentCat?'#059669':'#a7f3d0',borderRadius:[4,4,0,0]}})),label:{show:true,position:'top',fontSize:9}},
+      {name:'民办最低分',type:'bar',data:aggs.map((a,i)=>({value:a.priMin!=null?a.priMin:0,itemStyle:{color:cats[i].id===currentCat?'#d97706':'#fde68a',borderRadius:[4,4,0,0]}})),label:{show:true,position:'top',fontSize:9}},
     ]
   },true);
 }
 
 function renderCharts(){
   const cd = getChartData();
+  const schoolMap = {};
+  cd.schools.forEach(s => { schoolMap[s['院校名称']] = s['办学性质'] || ''; });
 
+  /* 学费区间分布 */
   if(!charts.tuition) charts.tuition = echarts.init(document.getElementById('ch_tuition'));
   const fees = cd.plans.map(p => parseInt(p['学费(元/年)'])).filter(n=>!isNaN(n)&&n>0);
-  const fr = {'<5000':0,'5000-8000':0,'8000-12000':0,'12000-18000':0,'>18000':0};
-  fees.forEach(f => { if(f<5000)fr['<5000']++; else if(f<8000)fr['5000-8000']++; else if(f<12000)fr['8000-12000']++; else if(f<18000)fr['12000-18000']++; else fr['>18000']++; });
+  const fr = [0,0,0,0,0];
+  fees.forEach(f => fr[feeBand(f)]++);
   charts.tuition.setOption({
     tooltip:{trigger:'item',formatter:'{b}: {c}个 ({d}%)'},
     legend:{bottom:0,textStyle:{fontSize:10},type:'scroll'},
     series:[{type:'pie',radius:['40%','68%'],center:['50%','45%'],
-      data:Object.entries(fr).map(([n,v])=>({name:n,value:v})),
+      data:TUITION_BANDS.map((n,i)=>({name:n,value:fr[i]})),
       itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
       label:{fontSize:10,formatter:'{b}\n{d}%'},
-      color:['#06b6d4','#10b981','#f59e0b','#8b5cf6','#ef4444']
+      color:TUITION_COLORS
     }]
   },true);
 
+  /* 院校地区分布：河北地市保留，外省统一归入“外地” */
   if(!charts.region) charts.region = echarts.init(document.getElementById('ch_region'));
   const rc = {};
-  cd.schools.forEach(s => { const r = s['所在地区']||'未知'; rc[r]=(rc[r]||0)+1; });
-  let regions = Object.entries(rc).sort((a,b)=>b[1]-a[1]);
-  let displayRegions = regions.slice(0, 10);
-  const otherCount = regions.slice(10).reduce((sum, [,v]) => sum + v, 0);
-  if(otherCount > 0) displayRegions.push(['其他', otherCount]);
+  cd.schools.forEach(s => { const r = normRegion(s['所在地区']); rc[r]=(rc[r]||0)+1; });
+  const regions = Object.entries(rc).sort((a,b)=>b[1]-a[1]);
   charts.region.setOption({
     tooltip:{trigger:'item',formatter:'{b}: {c}所 ({d}%)'},
     legend:{bottom:0,textStyle:{fontSize:9},type:'scroll'},
     series:[{type:'pie',radius:['38%','65%'],center:['50%','42%'],
-      data:displayRegions.map(([n,v])=>({name:n,value:v})),
+      data:regions.map(([n,v])=>({name:n,value:v})),
       itemStyle:{borderRadius:5,borderColor:'#fff',borderWidth:2},
       label:{fontSize:9,formatter:'{b}\n{c}所',minMargin:5},
       labelLine:{length:8,length2:6}
     }]
   },true);
 
+  /* 公民办双圈：外圈=学校数量，内圈=计划数量 */
   if(!charts.nature) charts.nature = echarts.init(document.getElementById('ch_nature'));
-  const nc = {};
-  cd.schools.forEach(s => { const n = s['办学性质']||'未知'; nc[n]=(nc[n]||0)+1; });
+  let pubSch=0, priSch=0, pubPlan=0, priPlan=0;
+  cd.schools.forEach(s => { if((s['办学性质']||'').includes('公办')) pubSch++; else priSch++; });
+  cd.plans.forEach(p => {
+    const n = parseInt(p['计划数']); if(isNaN(n)) return;
+    if((schoolMap[p['院校名称']]||'').includes('公办')) pubPlan += n; else priPlan += n;
+  });
   charts.nature.setOption({
-    tooltip:{trigger:'item',formatter:'{b}: {c}所 ({d}%)'},
-    legend:{bottom:0,textStyle:{fontSize:11}},
-    series:[{type:'pie',radius:['45%','70%'],center:['50%','45%'],
-      data:Object.entries(nc).map(([n,v])=>({name:n,value:v,itemStyle:{color:n.includes('公办')?'#10b981':(n.includes('民办')?'#f59e0b':'#94a3b8')}})),
-      itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
-      label:{fontSize:11,formatter:'{b}\n{c}所 ({d}%)'}
-    }]
+    tooltip:{trigger:'item',formatter:'{b}: {c}'},
+    legend:{bottom:0,textStyle:{fontSize:10},data:['公办学校','民办学校','公办计划','民办计划']},
+    series:[
+      {name:'学校数量',type:'pie',radius:['52%','72%'],center:['50%','44%'],
+        data:[
+          {name:'公办学校',value:pubSch,itemStyle:{color:'#10b981'}},
+          {name:'民办学校',value:priSch,itemStyle:{color:'#f59e0b'}},
+        ],
+        itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
+        label:{fontSize:10,formatter:'{b}\n{c}所'}
+      },
+      {name:'计划数量',type:'pie',radius:['28%','44%'],center:['50%','44%'],
+        data:[
+          {name:'公办计划',value:pubPlan,itemStyle:{color:'#34d399'}},
+          {name:'民办计划',value:priPlan,itemStyle:{color:'#fbbf24'}},
+        ],
+        itemStyle:{borderRadius:5,borderColor:'#fff',borderWidth:2},
+        label:{fontSize:9,formatter:'{b}\n{c}'}
+      }
+    ]
   },true);
 
+  /* 各分数段人数 */
   if(!charts.score) charts.score = echarts.init(document.getElementById('ch_score'));
   const scores = cd.scoreLines.map(s => parseInt(s['录取投档分'])).filter(n=>!isNaN(n));
   if(scores.length > 0){
@@ -1030,107 +1098,50 @@ function renderCharts(){
     },true);
   } else { charts.score.clear(); }
 
+  /* 专业招生计划：前10个公办 + 前10个民办 */
   if(!charts.major) charts.major = echarts.init(document.getElementById('ch_major'));
-  const mp = {};
+  const mp = {pub:{}, pri:{}};
   cd.plans.forEach(p => {
     const n = parseInt(p['计划数']);
     if(!isNaN(n)){
       const key = p['院校名称'] + '·' + p['专业名称'];
-      mp[key] = (mp[key]||0) + n;
+      const box = (schoolMap[p['院校名称']]||'').includes('公办') ? mp.pub : mp.pri;
+      box[key] = (box[key]||0) + n;
     }
   });
-  const top20 = Object.entries(mp).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  const pubTop = Object.entries(mp.pub).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const priTop = Object.entries(mp.pri).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const pubSet = new Set(pubTop.map(x=>x[0]));
+  const list = [...priTop.reverse(), ...pubTop.reverse()];
   charts.major.setOption({
-    tooltip:{trigger:'axis',formatter:p=>p[0].name+'<br/>计划数: '+p[0].value},
-    grid:{left:130,right:25,top:10,bottom:20},
+    tooltip:{trigger:'axis',formatter:p=>{const d=p[0];return d.name+'<br/>计划数: '+d.value;}},
+    legend:{bottom:0,textStyle:{fontSize:10},data:['公办专业','民办专业']},
+    grid:{left:130,right:25,top:10,bottom:35},
     xAxis:{type:'value'},
-    yAxis:{type:'category',data:top20.map(s=>s[0].length>14?s[0].slice(0,14)+'…':s[0]).reverse(),axisLabel:{fontSize:9}},
-    series:[{type:'bar',data:top20.map(s=>s[1]).reverse(),
-      itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#8b5cf6'},{offset:1,color:'#a78bfa'}]),borderRadius:[0,4,4,0]},
-      label:{show:true,position:'right',fontSize:9}
-    }]
+    yAxis:{type:'category',data:list.map(s=>s[0].length>14?s[0].slice(0,14)+'…':s[0]),axisLabel:{fontSize:9}},
+    series:[
+      {name:'公办专业',type:'bar',data:list.map(s=>pubSet.has(s[0])?s[1]:null),
+        itemStyle:{color:'#10b981',borderRadius:[0,4,4,0]},label:{show:true,position:'right',fontSize:9}},
+      {name:'民办专业',type:'bar',data:list.map(s=>!pubSet.has(s[0])?s[1]:null),
+        itemStyle:{color:'#f59e0b',borderRadius:[0,4,4,0]},label:{show:true,position:'right',fontSize:9}}
+    ]
   },true);
 }
 
 function updateAll(){
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.id === currentCat));
   updateTypeTabs();
-  document.getElementById('detailSection').style.display = currentCat === 'all' ? 'none' : '';
+  refreshMoreMenuActive();
+  const isAll = currentCat === 'all';
   renderStats();
-  renderCatCompareChart();
-  renderCharts();
-  if(currentCat !== 'all') renderTable();
+  renderCompareCards();
+  document.querySelectorAll('#chartsGrid .base-card').forEach(el => el.style.display = isAll ? 'none' : '');
+  if(!isAll) renderCharts();
+  applyViewMode();
+  if(!isAll) renderTable();
 }
 
 window.addEventListener('resize', () => { Object.values(charts).forEach(c => c && c.resize()); });
-
-/* ============ 管理员数据上传 ============ */
-function openAdminModal(){
-  document.getElementById('adminErr').textContent = '';
-  document.getElementById('adminToken').value = '';
-  document.getElementById('adminModal').classList.add('show');
-  setTimeout(() => document.getElementById('adminToken').focus(), 50);
-}
-function closeAdminModal(){ document.getElementById('adminModal').classList.remove('show'); }
-document.getElementById('adminModal').addEventListener('click', e => { if(e.target.id === 'adminModal') closeAdminModal(); });
-document.getElementById('adminSubmit').addEventListener('click', () => {
-  const token = document.getElementById('adminToken').value;
-  const errBox = document.getElementById('adminErr');
-  errBox.textContent = '';
-  GitHubUpload.login(token).then(() => {
-    closeAdminModal();
-    pickUploadFile();
-  }).catch(e => { errBox.textContent = e.message || '登录失败'; });
-});
-document.getElementById('adminToken').addEventListener('keydown', e => {
-  if(e.key === 'Enter') document.getElementById('adminSubmit').click();
-});
-
-function startUpload(){
-  if(!GitHubUpload.isLoggedIn()){ openAdminModal(); return; }
-  pickUploadFile();
-}
-
-function pickUploadFile(){
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.xlsx,.xls';
-  input.addEventListener('change', () => {
-    const file = input.files[0];
-    if(!file) return;
-    if(!/\.(xlsx|xls)$/i.test(file.name)){ alert('请选择 .xlsx 格式文件'); return; }
-    /* 先本地解析，确认年度 */
-    const reader = new FileReader();
-    reader.onload = e => {
-      let wb, parsed;
-      try {
-        wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
-        parsed = parseAdmissionWorkbook(wb);
-      } catch(err){ alert('文件解析失败：'+err.message); return; }
-      const year = parsed.year;
-      if(!year){ alert('未能从“00-类别说明”表识别年度，请检查文件'); return; }
-      const fileName = '河北单招数据_'+year+'.xlsx';
-      if(!confirm('即将上传 '+year+' 年度数据：'+fileName+'，并切换为当前年度。是否继续？')) return;
-      doUpload(file, fileName, year);
-    };
-    reader.readAsArrayBuffer(file);
-  });
-  input.click();
-}
-
-function doUpload(file, fileName, year){
-  const excelPath = 'data/admission/'+fileName;
-  const manifest = JSON.stringify({year:year, file:fileName}, null, 2);
-  const manifestBlob = new Blob([manifest], {type:'application/json'});
-  const manifestFile = new File([manifestBlob], 'manifest.json', {type:'application/json'});
-  GitHubUpload.uploadFile(excelPath, file, 'upload: 单招数据 '+fileName)
-    .then(() => GitHubUpload.uploadFile('data/admission/manifest.json', manifestFile, 'update: manifest -> '+year))
-    .then(() => {
-      alert('上传成功，页面将刷新为 '+year+' 年度数据。');
-      location.reload();
-    })
-    .catch(e => alert('上传失败：'+(e.message||e)));
-}
 
 /* ============ 启动 ============ */
 loadData();
