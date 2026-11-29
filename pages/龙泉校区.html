@@ -431,7 +431,7 @@ body.exporting .analysis-panel,body.exporting .stu-row-card{
 /* ===== 数据表格 ===== */
 .grid-table-scroll{
   overflow-x:auto;overflow-y:visible;margin-top:4px;border-radius:var(--radius-s);
-  border:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.86);
+  border:1px solid rgba(15,23,42,.08);background:#fff;
   -webkit-overflow-scrolling:touch;position:relative;box-shadow:var(--shadow-s);
 }
 table.data-table{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
@@ -439,7 +439,7 @@ table.data-table th,table.data-table td{
   box-sizing:border-box;height:44px;padding:2px 10px;text-align:center;vertical-align:middle;
   font-size:.84rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   border-right:1px solid rgba(15,23,42,.06);border-bottom:1px solid rgba(15,23,42,.06);
-  background:rgba(255,255,255,.9);
+  background:#fff;
 }
 table.data-table th:last-child,table.data-table td:last-child{border-right:none}
 table.data-table thead th{
@@ -454,14 +454,17 @@ table.data-table thead th.sortable:hover{background:linear-gradient(135deg,#4338
 table.data-table thead th.sort-asc::after{content:'▲';opacity:1}
 table.data-table thead th.sort-desc::after{content:'▼';opacity:1}
 table.data-table th.sticky-col,table.data-table td.sticky-col{position:sticky;z-index:2;box-shadow:6px 0 8px -6px rgba(15,23,42,.18)}
+table.data-table td.sticky-col{background:#fff}
 table.data-table thead th.sticky-col{z-index:4}
-table.data-table tbody tr:nth-child(even) td{background:rgba(244,247,253,.92)}
-table.data-table tbody tr:hover td{background:rgba(224,231,255,.85)}
-table.data-table td.cell-subject{font-weight:800;background:rgba(238,242,255,.95)!important}
-table.data-table td.cell-class{font-weight:800;background:rgba(241,245,249,.95)!important}
-table.data-table td.cell-streak-up{background:rgba(220,252,231,.9)!important}
-table.data-table td.cell-streak-down{background:rgba(254,226,226,.9)!important}
-table.data-table td.grid-empty{height:110px;color:var(--text-muted);font-size:.9rem;background:rgba(255,255,255,.9)!important;border-right:none}
+table.data-table tbody tr:nth-child(even) td{background:#f4f7fd}
+table.data-table tbody tr:hover td{background:#e0e7ff}
+table.data-table tbody tr:nth-child(even) td.sticky-col{background:#f4f7fd}
+table.data-table tbody tr:hover td.sticky-col{background:#e0e7ff}
+table.data-table td.cell-subject{font-weight:800;background:#eef2ff!important}
+table.data-table td.cell-class{font-weight:800;background:#f1f5f9!important}
+table.data-table td.cell-streak-up{background:#dcfce7!important}
+table.data-table td.cell-streak-down{background:#fee2e2!important}
+table.data-table td.grid-empty{height:110px;color:var(--text-muted);font-size:.9rem;background:#fff!important;border-right:none}
 
 .score-main{display:block;font-size:.94rem;font-weight:800;line-height:1.25;color:var(--text-main);font-variant-numeric:tabular-nums}
 .score-diff{display:inline-block;font-size:.7rem;font-weight:700;line-height:1.2;margin:0 2px;vertical-align:middle}
