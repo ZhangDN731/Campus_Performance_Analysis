@@ -68,7 +68,7 @@ h1 .accent{
 
 /* ===== 总览数据条：突出数据，整条居中 ===== */
 .overview{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);
   max-width:1180px;margin-left:auto;margin-right:auto;
   margin-bottom:clamp(18px,2.6vw,28px);align-items:stretch;
 }
@@ -118,6 +118,7 @@ h1 .accent{
 /* ===== 功能入口卡片：四个校区一排，工具卡单独一排 ===== */
 .grid{display:grid;gap:clamp(12px,1.6vw,18px);grid-template-columns:repeat(4,minmax(0,1fr))}
 .grid-campus{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.grid-campus{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card.campus{grid-row:auto}
 /* 校区卡顶部色条：四个校区各自一条，快速区分 */
 .card.campus::after{
@@ -181,9 +182,6 @@ h1 .accent{
 .metric-v.muted{color:var(--text-muted);font-size:.9rem}
 .metric.wide{grid-column:1/-1}
 
-.metric-status{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.metric-note{font-size:.68rem;color:var(--text-muted);font-weight:700;white-space:normal;line-height:1.5}
-.metric-note b{color:var(--accent-dark);font-weight:800}
 .badge{
   display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
   padding:4px 12px;border-radius:99px;font-size:.71rem;font-weight:800;letter-spacing:.3px;
@@ -227,18 +225,6 @@ h1 .accent{
 .feat-d{font-size:.74rem;color:var(--text-sub);line-height:1.7}
 .feat.hl{background:linear-gradient(135deg,rgba(236,254,255,.85),rgba(238,242,255,.72));border-color:rgba(6,182,212,.26)}
 .feat.hl .feat-t{color:#0e7490}
-
-/* ===== 页脚 ===== */
-.footer{
-  margin-top:clamp(22px,3vw,34px);padding-top:clamp(15px,2vw,20px);
-  border-top:1px solid var(--stroke-soft);text-align:center;
-  font-size:.74rem;color:var(--text-muted);line-height:1.95;
-}
-.footer #currentTime{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text-sub);letter-spacing:.5px}
-.footer-author{margin-top:4px;font-size:.72rem;color:var(--text-muted)}
-.footer-author b{color:var(--text-sub);font-weight:800}
-.footer a{color:var(--primary-dark);text-decoration:none;font-weight:700}
-.footer a:hover{text-decoration:underline}
 
 /* ===== 功能介绍（仅大屏幕显示） ===== */
 .features-section{display:none;margin-top:clamp(16px,2.5vw,28px)}
@@ -305,6 +291,11 @@ h1 .accent{
       <div class="ov-tool-text">帮助</div>
       <div class="ov-tool-sub">使用说明与账号规则</div>
     </a>
+    <a href="pages/upload.html" class="ov-card ov-tool ov-upload">
+      <div class="ov-tool-icon">📤</div>
+      <div class="ov-tool-text">成绩上传</div>
+      <div class="ov-tool-sub">登录后同步</div>
+    </a>
   </div>
 
   <!-- ===== 功能入口：四校区一排，工具入口单独一排 ===== -->
@@ -324,9 +315,13 @@ h1 .accent{
         <div class="metrics" id="m-lq">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric metric-status">
-            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
-            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          <div class="metric">
+            <div class="metric-k" data-kl="updateLabel">本周六周测</div>
+            <div class="metric-v" data-k="update">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">最近成绩</div>
+            <div class="metric-v cyan" data-k="latest">—</div>
           </div>
         </div>
       </a>
@@ -343,9 +338,13 @@ h1 .accent{
         <div class="metrics" id="m-xy">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric metric-status">
-            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
-            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          <div class="metric">
+            <div class="metric-k" data-kl="updateLabel">本周六周测</div>
+            <div class="metric-v" data-k="update">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">最近成绩</div>
+            <div class="metric-v cyan" data-k="latest">—</div>
           </div>
         </div>
       </a>
@@ -362,9 +361,13 @@ h1 .accent{
         <div class="metrics" id="m-rz">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric metric-status">
-            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
-            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          <div class="metric">
+            <div class="metric-k" data-kl="updateLabel">本周六周测</div>
+            <div class="metric-v" data-k="update">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">最近成绩</div>
+            <div class="metric-v cyan" data-k="latest">—</div>
           </div>
         </div>
       </a>
@@ -381,20 +384,19 @@ h1 .accent{
         <div class="metrics" id="m-lf">
           <div class="metric"><div class="metric-k">班级</div><div class="metric-v" data-k="classes">—</div></div>
           <div class="metric"><div class="metric-k">考试次数</div><div class="metric-v cyan" data-k="exams">—</div></div>
-          <div class="metric metric-status">
-            <div><div class="metric-k" data-kl="updateLabel">本周六周测</div><div class="metric-v" data-k="update">—</div></div>
-            <div class="metric-note">最近成绩 <b data-k="latest">—</b></div>
+          <div class="metric">
+            <div class="metric-k" data-kl="updateLabel">本周六周测</div>
+            <div class="metric-v" data-k="update">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">最近成绩</div>
+            <div class="metric-v cyan" data-k="latest">—</div>
           </div>
         </div>
       </a>
 
     </div>
   </section>
-
-  <footer class="footer">
-    <div id="currentTime"></div>
-    <div class="footer-author">制作者：<b>ZhangD!n@mnmnmnmnm</b> · 成绩仅在浏览器本地解析，不上传服务器</div>
-  </footer>
 
 </div>
 
@@ -471,11 +473,6 @@ function expectedSaturday(d) {
   const dow = (t.getDay() + 6) % 7;                 // 周一=0 … 周日=6
   t.setDate(t.getDate() - (dow + 2) % 7);          // 最近一个周六：周六=0，周日只退 1 天
   return t;
-}
-function satAgo(d) {
-  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const dow = (t.getDay() + 6) % 7;
-  return (dow + 2) % 7;
 }
 function parseExamDate(name) {
   const m = String(name || '').match(/(\d{1,2})[.\-/月](\d{1,2})/);
@@ -637,15 +634,11 @@ async function fetchFirst(candidates) {
 
 /* 把「上一周周六周测是否已更新」写进卡片第 4 项指标 */
 const satLabel = sat => (sat.getMonth() + 1) + '.' + sat.getDate();
-const satLabelHint = sat => {
-  const ago = satAgo(new Date());
-  return satLabel(sat) + (ago === 0 ? '（今天）' : ago === 1 ? '（昨天）' : '');
-};
 function renderUpdateMetric(key, exams) {
   const sat = expectedSaturday(new Date());
   const wrap = $('m-' + key);
   const kl = wrap ? wrap.querySelector('[data-kl="updateLabel"]') : null;
-  if (kl) kl.textContent = satLabelHint(sat) + '周测';
+  if (kl) kl.textContent = satLabel(sat) + ' 周测';
   if (!exams || !exams.length) { setMetric(key, 'update', '暂无成绩', 'muted'); return null; }
   const found = latestSaturdayExam(exams, sat);
   if (found) {
@@ -711,17 +704,14 @@ function renderOverview(list) {
     : '未读取到成绩文件';
 }
 
-/* ===== 实时时间（页脚 + 首页当前时间卡） ===== */
+/* ===== 实时时间（首页当前时间卡） ===== */
 (function () {
-  const el = $('currentTime');
   const now = $('ovNow');
   const nowSub = $('ovNowSub');
   const p = n => String(n).padStart(2, '0');
   const wd = ['周日','周一','周二','周三','周四','周五','周六'];
   function tick() {
     const d = new Date();
-    el.textContent = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
-      ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
     if (now) now.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
     if (nowSub) nowSub.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd[d.getDay()] + ' · 每秒自动刷新';
   }
