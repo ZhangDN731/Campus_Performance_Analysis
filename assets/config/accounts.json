@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30 18:16",
+  "updatedAt": "2026-11-30 18:20",
   "users": [
     {
       "u": "admin",
@@ -430,13 +430,12 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
-        "3类1",
-        "3类2"
+        "3类1"
       ],
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
-      "ut": 1796033791723
+      "ut": 1796034018574
     },
     {
       "u": "龙泉一类",
