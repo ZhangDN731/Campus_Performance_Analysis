@@ -937,7 +937,6 @@
     "龙泉同步测试甲"
   ],
   "deletedTs": {
-    "龙泉同步测试甲": 1796033254550,
     "zhoujinghui": 0,
     "yanliying": 0,
     "wuenle": 0,
@@ -956,7 +955,8 @@
     "zhaoxiaoya": 0,
     "dingran": 0,
     "zhouhong": 0,
-    "caoguanghan": 0
+    "caoguanghan": 0,
+    "龙泉同步测试甲": 1796033254550
   },
   "ai": {
     "global": {
@@ -966,101 +966,6 @@
       "defaultKey": "sk-vurvtuogykryurxlqtjrudlprrxfzgiygnxzqkdotooaltba"
     },
     "teachers": {
-      "zhoujinghui": {
-        "mode": "self",
-        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
-        "share": ""
-      },
-      "yanliying": {
-        "mode": "self",
-        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
-        "share": ""
-      },
-      "wuenle": {
-        "mode": "self",
-        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
-        "share": ""
-      },
-      "chenyingzhe": {
-        "mode": "self",
-        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
-        "share": ""
-      },
-      "ducuihua": {
-        "mode": "self",
-        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
-        "share": ""
-      },
-      "zhangdinan": {
-        "mode": "self",
-        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
-        "share": ""
-      },
-      "wangxuanye": {
-        "mode": "self",
-        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
-        "share": ""
-      },
-      "dudejing": {
-        "mode": "self",
-        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
-        "share": ""
-      },
-      "xujingna": {
-        "mode": "self",
-        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
-        "share": ""
-      },
-      "yinyalei": {
-        "mode": "self",
-        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
-        "share": ""
-      },
-      "jiaxiaomai": {
-        "mode": "self",
-        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
-        "share": ""
-      },
-      "wangminjie": {
-        "mode": "self",
-        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
-        "share": ""
-      },
-      "lixinru": {
-        "mode": "self",
-        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
-        "share": ""
-      },
-      "zhangjie": {
-        "mode": "self",
-        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
-        "share": ""
-      },
-      "dujiawen": {
-        "mode": "self",
-        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
-        "share": ""
-      },
-      "zhaoxiaoya": {
-        "mode": "self",
-        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
-        "share": ""
-      },
-      "dingran": {
-        "mode": "self",
-        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
-        "share": ""
-      },
-      "zhouhong": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
-      "caoguanghan": {
-        "mode": "self",
-        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
-        "share": "zhoujinghui"
-      },
       "龙泉周景辉": {
         "mode": "self",
         "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
@@ -1146,14 +1051,14 @@
         "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
         "share": ""
       },
-      "龙泉周红": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
       "龙泉曹广汉": {
         "mode": "self",
         "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": ""
+      },
+      "龙泉周红": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
         "share": ""
       },
       "睿智胡龙雪": {
@@ -1174,6 +1079,101 @@
       "星耀郄丽娟": {
         "mode": "disabled",
         "key": "",
+        "share": ""
+      },
+      "zhoujinghui": {
+        "mode": "self",
+        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
+        "share": ""
+      },
+      "yanliying": {
+        "mode": "self",
+        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
+        "share": ""
+      },
+      "wuenle": {
+        "mode": "self",
+        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
+        "share": ""
+      },
+      "chenyingzhe": {
+        "mode": "self",
+        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
+        "share": ""
+      },
+      "ducuihua": {
+        "mode": "self",
+        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
+        "share": ""
+      },
+      "zhangdinan": {
+        "mode": "self",
+        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
+        "share": ""
+      },
+      "wangxuanye": {
+        "mode": "self",
+        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
+        "share": ""
+      },
+      "dudejing": {
+        "mode": "self",
+        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
+        "share": ""
+      },
+      "xujingna": {
+        "mode": "self",
+        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
+        "share": ""
+      },
+      "yinyalei": {
+        "mode": "self",
+        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
+        "share": ""
+      },
+      "jiaxiaomai": {
+        "mode": "self",
+        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
+        "share": ""
+      },
+      "wangminjie": {
+        "mode": "self",
+        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
+        "share": ""
+      },
+      "lixinru": {
+        "mode": "self",
+        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
+        "share": ""
+      },
+      "zhangjie": {
+        "mode": "self",
+        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
+        "share": ""
+      },
+      "dujiawen": {
+        "mode": "self",
+        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
+        "share": ""
+      },
+      "zhaoxiaoya": {
+        "mode": "self",
+        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
+        "share": ""
+      },
+      "dingran": {
+        "mode": "self",
+        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
+        "share": ""
+      },
+      "caoguanghan": {
+        "mode": "self",
+        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": "zhoujinghui"
+      },
+      "zhouhong": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
         "share": ""
       }
     },
