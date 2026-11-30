@@ -933,11 +933,10 @@ function renderCompareCards(){
   let html = '';
   if(currentCat === 'all'){
     const cards = [
-      ['ch_all_pubMin','各大类公办最低分'],
-      ['ch_all_priMin','各大类民办最低分'],
-      ['ch_all_pubPlan','各大类公办招生计划'],
-      ['ch_all_priPlan','各大类民办招生计划'],
-      ['ch_all_exam','各大类参加考试人数'],
+      ['ch_all_min','各大类公办/民办最低分'],
+      ['ch_all_plan','各大类公办/民办招生计划'],
+      ['ch_all_examPlan','各大类参考人数 / 总招生计划'],
+      ['ch_all_rate','各大类公办/民办录取率'],
       ['ch_all_tuition','各大类学费区间分布'],
     ];
     html = cards.map(([id,title]) =>
@@ -958,16 +957,22 @@ function catAxisLabel(){
   return {fontSize:narrow?8:9, interval:narrow?1:0, rotate:narrow?35:30, hideOverlap:true, formatter:shortAxisCategory};
 }
 
-function initSimpleBar(key, labels, data, color, name){
+function initGroupBar(key, labels, series, opts){
+  opts = opts || {};
   const el = document.getElementById('ch_' + key);
   if(!el) return;
   if(!charts[key]) charts[key] = echarts.init(el);
   charts[key].setOption({
-    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>p[0].name+'<br/>'+name+': '+p[0].value},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},
+      formatter:p=>{let s=p[0].name;p.forEach(d=>{const v=opts.percent?d.value.toFixed(1)+'%':d.value;s+='<br/>'+d.marker+d.seriesName+': '+v;});return s;}},
+    legend:{bottom:0,textStyle:{fontSize:9},type:'scroll'},
     grid:{left:45,right:15,top:18,bottom:40},
     xAxis:{type:'category',data:labels,axisLabel:catAxisLabel()},
-    yAxis:{type:'value'},
-    series:[{type:'bar',data:data,itemStyle:{color:color,borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:8}}]
+    yAxis:{type:'value',axisLabel:opts.percent?{formatter:'{value}%',fontSize:9}:{fontSize:9}},
+    series:series.map(s=>({name:s.name,type:'bar',data:s.data,
+      itemStyle:{color:s.color,borderRadius:[4,4,0,0]},
+      label:{show:true,position:'top',fontSize:8,
+        formatter:opts.percent?function(p){return p.value.toFixed(1)+'%';}:undefined}}))
   },true);
 }
 
@@ -975,11 +980,28 @@ function renderAllOverviewCharts(){
   const cats = Object.values(DATA);
   const labels = cats.map(c => c.name);
   const aggs = cats.map(c => catAggregate(c));
-  initSimpleBar('all_pubMin', labels, aggs.map(a => a.pubMin != null ? a.pubMin : 0), '#10b981', '公办最低分');
-  initSimpleBar('all_priMin', labels, aggs.map(a => a.priMin != null ? a.priMin : 0), '#f59e0b', '民办最低分');
-  initSimpleBar('all_pubPlan', labels, aggs.map(a => a.pubPlan), '#10b981', '公办计划');
-  initSimpleBar('all_priPlan', labels, aggs.map(a => a.priPlan), '#f59e0b', '民办计划');
-  initSimpleBar('all_exam', labels, aggs.map(a => a.totalStudents), '#4f46e5', '参考人数');
+  const rateOf = (plan, stu) => stu > 0 ? +(plan / stu * 100).toFixed(1) : 0;
+
+  /* 公办/民办最低分 */
+  initGroupBar('all_min', labels, [
+    {name:'公办最低分',color:'#10b981',data:aggs.map(a=>a.pubMin!=null?a.pubMin:0)},
+    {name:'民办最低分',color:'#f59e0b',data:aggs.map(a=>a.priMin!=null?a.priMin:0)}
+  ]);
+  /* 公办/民办招生计划 */
+  initGroupBar('all_plan', labels, [
+    {name:'公办计划',color:'#10b981',data:aggs.map(a=>a.pubPlan)},
+    {name:'民办计划',color:'#f59e0b',data:aggs.map(a=>a.priPlan)}
+  ]);
+  /* 参考人数 / 总招生计划 */
+  initGroupBar('all_examPlan', labels, [
+    {name:'参考人数',color:'#4f46e5',data:aggs.map(a=>a.totalStudents)},
+    {name:'总招生计划',color:'#06b6d4',data:aggs.map(a=>a.pubPlan+a.priPlan)}
+  ]);
+  /* 公办/民办录取率 */
+  initGroupBar('all_rate', labels, [
+    {name:'公办录取率',color:'#10b981',data:aggs.map(a=>rateOf(a.pubPlan,a.totalStudents))},
+    {name:'民办录取率',color:'#f59e0b',data:aggs.map(a=>rateOf(a.priPlan,a.totalStudents))}
+  ], {percent:true});
 
   const feeMatrix = cats.map(cat => {
     const bins = [0,0,0,0,0];
@@ -1123,7 +1145,7 @@ function updateAll(){
 
 window.addEventListener('resize', () => {
   Object.values(charts).forEach(c => c && c.resize());
-  ['all_pubMin','all_priMin','all_pubPlan','all_priPlan','all_exam','all_tuition','score','catCompare'].forEach(k => {
+  ['all_min','all_plan','all_examPlan','all_rate','all_tuition','score','catCompare'].forEach(k => {
     if (charts[k]) charts[k].setOption({ xAxis: { axisLabel: catAxisLabel() } });
   });
 });
