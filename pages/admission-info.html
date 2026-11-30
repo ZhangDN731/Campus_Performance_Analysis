@@ -90,11 +90,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 
 #singleView{flex:1;display:flex;flex-direction:column;min-height:0}
 .charts-section{flex:1;display:flex;flex-direction:column;margin-bottom:14px;min-height:0}
-.charts-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;min-height:0}
+.charts-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;gap:12px;min-height:0}
 .chart-card{background:var(--card);border-radius:14px;padding:12px 10px 8px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;min-width:0}
 .chart-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .chart-card-title{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px;text-align:center;letter-spacing:0.5px}
-.chart-card-body{width:100%;flex:1;min-height:170px;min-width:0;height:auto;overflow:hidden}
+.chart-card-body{width:100%;flex:1;min-height:230px;min-width:0;height:auto;overflow:hidden}
 
 .controls{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;z-index:20}
 .type-tabs{display:flex;flex-wrap:wrap;gap:4px;background:#f1f5f9;padding:4px;border-radius:10px;margin-bottom:12px}
@@ -166,7 +166,7 @@ tr:nth-child(even):hover{background:#f0f4ff}
 /* ===== 响应式：窄屏 <1100px，图表单列 ===== */
 @media (max-width:1099px){
   .charts-grid{grid-template-columns:1fr}
-  .chart-card-body{min-height:160px}
+  .chart-card-body{min-height:210px}
 }
 
 /* ===== 响应式：平板竖屏/大屏手机 600-900px ===== */
