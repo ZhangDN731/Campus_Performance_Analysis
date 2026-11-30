@@ -969,10 +969,8 @@ function initGroupBar(key, labels, series, opts){
     grid:{left:45,right:15,top:18,bottom:40},
     xAxis:{type:'category',data:labels,axisLabel:catAxisLabel()},
     yAxis:{type:'value',axisLabel:opts.percent?{formatter:'{value}%',fontSize:9}:{fontSize:9}},
-    series:series.map(s=>({name:s.name,type:'bar',data:s.data,
-      itemStyle:{color:s.color,borderRadius:[4,4,0,0]},
-      label:{show:true,position:'top',fontSize:8,
-        formatter:opts.percent?function(p){return p.value.toFixed(1)+'%';}:undefined}}))
+    series:series.map(s=>({name:s.name,type:'bar',stack:opts.stack||'ov',data:s.data,
+      itemStyle:{color:s.color},label:{show:false}}))
   },true);
 }
 
