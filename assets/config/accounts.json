@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30 18:28",
+  "updatedAt": "2026-11-30 18:34",
   "users": [
     {
       "u": "admin",
@@ -184,18 +184,15 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
-        "1类",
-        "3类1",
-        "3类2",
-        "3类3",
-        "6类",
         "9类1",
         "9类2",
         "10类"
       ],
+      "clsSet": true,
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "ut": 1796034859498
     },
     {
       "u": "龙泉王玄烨",
@@ -418,7 +415,7 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "2026-11-18 17:50"
     },
     {
       "u": "龙泉曹广汉",
@@ -968,121 +965,6 @@
       "defaultKey": "sk-vurvtuogykryurxlqtjrudlprrxfzgiygnxzqkdotooaltba"
     },
     "teachers": {
-      "龙泉周景辉": {
-        "mode": "self",
-        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
-        "share": ""
-      },
-      "龙泉颜立营": {
-        "mode": "self",
-        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
-        "share": ""
-      },
-      "龙泉吴恩乐": {
-        "mode": "self",
-        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
-        "share": ""
-      },
-      "龙泉陈莹哲": {
-        "mode": "self",
-        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
-        "share": ""
-      },
-      "龙泉杜翠花": {
-        "mode": "self",
-        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
-        "share": ""
-      },
-      "龙泉张迪楠": {
-        "mode": "self",
-        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
-        "share": ""
-      },
-      "龙泉王玄烨": {
-        "mode": "self",
-        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
-        "share": ""
-      },
-      "龙泉杜得京": {
-        "mode": "self",
-        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
-        "share": ""
-      },
-      "龙泉徐静娜": {
-        "mode": "self",
-        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
-        "share": ""
-      },
-      "龙泉尹雅蕾": {
-        "mode": "self",
-        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
-        "share": ""
-      },
-      "龙泉贾晓迈": {
-        "mode": "self",
-        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
-        "share": ""
-      },
-      "龙泉王敏婕": {
-        "mode": "self",
-        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
-        "share": ""
-      },
-      "龙泉李欣茹": {
-        "mode": "self",
-        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
-        "share": ""
-      },
-      "龙泉张洁": {
-        "mode": "self",
-        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
-        "share": ""
-      },
-      "龙泉杜佳雯": {
-        "mode": "self",
-        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
-        "share": ""
-      },
-      "龙泉赵晓亚": {
-        "mode": "self",
-        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
-        "share": ""
-      },
-      "龙泉丁然": {
-        "mode": "self",
-        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
-        "share": ""
-      },
-      "龙泉曹广汉": {
-        "mode": "self",
-        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
-        "share": ""
-      },
-      "龙泉周红": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
-      "睿智胡龙雪": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
-      "睿智杨世霖": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
-      "星耀崔秀芬": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
-      "星耀郄丽娟": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
       "zhoujinghui": {
         "mode": "self",
         "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
@@ -1168,14 +1050,129 @@
         "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
         "share": ""
       },
+      "zhouhong": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
+        "share": ""
+      },
       "caoguanghan": {
         "mode": "self",
         "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
         "share": "zhoujinghui"
       },
-      "zhouhong": {
+      "龙泉周景辉": {
+        "mode": "self",
+        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
+        "share": ""
+      },
+      "龙泉颜立营": {
+        "mode": "self",
+        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
+        "share": ""
+      },
+      "龙泉吴恩乐": {
+        "mode": "self",
+        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
+        "share": ""
+      },
+      "龙泉陈莹哲": {
+        "mode": "self",
+        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
+        "share": ""
+      },
+      "龙泉杜翠花": {
+        "mode": "self",
+        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
+        "share": ""
+      },
+      "龙泉张迪楠": {
+        "mode": "self",
+        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
+        "share": ""
+      },
+      "龙泉王玄烨": {
+        "mode": "self",
+        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
+        "share": ""
+      },
+      "龙泉杜得京": {
+        "mode": "self",
+        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
+        "share": ""
+      },
+      "龙泉徐静娜": {
+        "mode": "self",
+        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
+        "share": ""
+      },
+      "龙泉尹雅蕾": {
+        "mode": "self",
+        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
+        "share": ""
+      },
+      "龙泉贾晓迈": {
+        "mode": "self",
+        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
+        "share": ""
+      },
+      "龙泉王敏婕": {
+        "mode": "self",
+        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
+        "share": ""
+      },
+      "龙泉李欣茹": {
+        "mode": "self",
+        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
+        "share": ""
+      },
+      "龙泉张洁": {
+        "mode": "self",
+        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
+        "share": ""
+      },
+      "龙泉杜佳雯": {
+        "mode": "self",
+        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
+        "share": ""
+      },
+      "龙泉赵晓亚": {
+        "mode": "self",
+        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
+        "share": ""
+      },
+      "龙泉丁然": {
+        "mode": "self",
+        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
+        "share": ""
+      },
+      "龙泉周红": {
         "mode": "self",
         "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
+        "share": ""
+      },
+      "龙泉曹广汉": {
+        "mode": "self",
+        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": ""
+      },
+      "睿智胡龙雪": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "睿智杨世霖": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "星耀崔秀芬": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "星耀郄丽娟": {
+        "mode": "disabled",
+        "key": "",
         "share": ""
       }
     },
