@@ -13,66 +13,6 @@
       "createdAt": "系统内置"
     },
     {
-      "u": "longquan",
-      "name": "龙泉教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "龙泉校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "龙泉校区教务",
-      "file": "27届龙泉周测成绩.xlsx",
-      "targetFile": "data/targets/龙泉校区目标.xlsx"
-    },
-    {
-      "u": "xingyao",
-      "name": "星耀教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "星耀校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "星耀校区教务",
-      "file": "27届星耀周测成绩.xlsx",
-      "targetFile": "data/targets/星耀校区目标.xlsx"
-    },
-    {
-      "u": "ruizhi",
-      "name": "睿智教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "睿智校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "睿智校区教务",
-      "file": "27届睿智周测成绩.xlsx",
-      "targetFile": "data/targets/睿智校区目标.xlsx"
-    },
-    {
-      "u": "langfang",
-      "name": "廊坊教务",
-      "role": "dean",
-      "subject": "",
-      "campus": "廊坊校区",
-      "pwd": "123456",
-      "defaultPwd": true,
-      "status": "active",
-      "classes": [],
-      "createdAt": "预置账号",
-      "label": "廊坊校区教务",
-      "file": "27届廊坊周测成绩.xlsx",
-      "targetFile": "data/targets/廊坊校区目标.xlsx"
-    },
-    {
       "u": "龙泉周景辉",
       "name": "周景辉",
       "role": "teacher",
@@ -183,6 +123,11 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
+        "1类",
+        "3类1",
+        "3类2",
+        "3类3",
+        "6类",
         "9类1",
         "9类2",
         "10类"
@@ -397,6 +342,23 @@
       "createdAt": "预置账号"
     },
     {
+      "u": "龙泉曹广汉",
+      "name": "曹广汉",
+      "role": "teacher",
+      "subject": "物理",
+      "campus": "龙泉校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "3类1",
+        "3类2"
+      ],
+      "isLeader": false,
+      "mode": "self",
+      "createdAt": "预置账号"
+    },
+    {
       "u": "龙泉周红",
       "name": "周红",
       "role": "teacher",
@@ -415,21 +377,64 @@
       "createdAt": "预置账号"
     },
     {
-      "u": "龙泉曹广汉",
-      "name": "曹广汉",
-      "role": "teacher",
-      "subject": "物理",
+      "u": "longquan",
+      "name": "龙泉教务",
+      "role": "dean",
+      "subject": "",
       "campus": "龙泉校区",
       "pwd": "123456",
       "defaultPwd": true,
       "status": "active",
-      "classes": [
-        "3类1",
-        "3类2"
-      ],
-      "isLeader": false,
-      "mode": "self",
-      "createdAt": "预置账号"
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "龙泉校区教务",
+      "file": "27届龙泉周测成绩.xlsx",
+      "targetFile": "data/targets/龙泉校区目标.xlsx"
+    },
+    {
+      "u": "xingyao",
+      "name": "星耀教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "星耀校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "星耀校区教务",
+      "file": "27届星耀周测成绩.xlsx",
+      "targetFile": "data/targets/星耀校区目标.xlsx"
+    },
+    {
+      "u": "ruizhi",
+      "name": "睿智教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "睿智校区教务",
+      "file": "27届睿智周测成绩.xlsx",
+      "targetFile": "data/targets/睿智校区目标.xlsx"
+    },
+    {
+      "u": "langfang",
+      "name": "廊坊教务",
+      "role": "dean",
+      "subject": "",
+      "campus": "廊坊校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "createdAt": "预置账号",
+      "label": "廊坊校区教务",
+      "file": "27届廊坊周测成绩.xlsx",
+      "targetFile": "data/targets/廊坊校区目标.xlsx"
     },
     {
       "u": "龙泉一类",
@@ -919,7 +924,7 @@
       "classes": [],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "2026-11-30 18:03"
+      "createdAt": "2026-11-30 18:06"
     }
   ],
   "deletedUsers": [
@@ -951,101 +956,6 @@
       "defaultKey": "sk-vurvtuogykryurxlqtjrudlprrxfzgiygnxzqkdotooaltba"
     },
     "teachers": {
-      "zhoujinghui": {
-        "mode": "self",
-        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
-        "share": ""
-      },
-      "yanliying": {
-        "mode": "self",
-        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
-        "share": ""
-      },
-      "wuenle": {
-        "mode": "self",
-        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
-        "share": ""
-      },
-      "chenyingzhe": {
-        "mode": "self",
-        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
-        "share": ""
-      },
-      "ducuihua": {
-        "mode": "self",
-        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
-        "share": ""
-      },
-      "zhangdinan": {
-        "mode": "self",
-        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
-        "share": ""
-      },
-      "wangxuanye": {
-        "mode": "self",
-        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
-        "share": ""
-      },
-      "dudejing": {
-        "mode": "self",
-        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
-        "share": ""
-      },
-      "xujingna": {
-        "mode": "self",
-        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
-        "share": ""
-      },
-      "yinyalei": {
-        "mode": "self",
-        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
-        "share": ""
-      },
-      "jiaxiaomai": {
-        "mode": "self",
-        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
-        "share": ""
-      },
-      "wangminjie": {
-        "mode": "self",
-        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
-        "share": ""
-      },
-      "lixinru": {
-        "mode": "self",
-        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
-        "share": ""
-      },
-      "zhangjie": {
-        "mode": "self",
-        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
-        "share": ""
-      },
-      "dujiawen": {
-        "mode": "self",
-        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
-        "share": ""
-      },
-      "zhaoxiaoya": {
-        "mode": "self",
-        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
-        "share": ""
-      },
-      "dingran": {
-        "mode": "self",
-        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
-        "share": ""
-      },
-      "zhouhong": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
-      "caoguanghan": {
-        "mode": "self",
-        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
-        "share": "zhoujinghui"
-      },
       "龙泉周景辉": {
         "mode": "self",
         "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
@@ -1131,14 +1041,14 @@
         "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
         "share": ""
       },
-      "龙泉周红": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
       "龙泉曹广汉": {
         "mode": "self",
         "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": ""
+      },
+      "龙泉周红": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
         "share": ""
       },
       "睿智胡龙雪": {
@@ -1159,6 +1069,101 @@
       "星耀郄丽娟": {
         "mode": "disabled",
         "key": "",
+        "share": ""
+      },
+      "zhoujinghui": {
+        "mode": "self",
+        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
+        "share": ""
+      },
+      "yanliying": {
+        "mode": "self",
+        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
+        "share": ""
+      },
+      "wuenle": {
+        "mode": "self",
+        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
+        "share": ""
+      },
+      "chenyingzhe": {
+        "mode": "self",
+        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
+        "share": ""
+      },
+      "ducuihua": {
+        "mode": "self",
+        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
+        "share": ""
+      },
+      "zhangdinan": {
+        "mode": "self",
+        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
+        "share": ""
+      },
+      "wangxuanye": {
+        "mode": "self",
+        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
+        "share": ""
+      },
+      "dudejing": {
+        "mode": "self",
+        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
+        "share": ""
+      },
+      "xujingna": {
+        "mode": "self",
+        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
+        "share": ""
+      },
+      "yinyalei": {
+        "mode": "self",
+        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
+        "share": ""
+      },
+      "jiaxiaomai": {
+        "mode": "self",
+        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
+        "share": ""
+      },
+      "wangminjie": {
+        "mode": "self",
+        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
+        "share": ""
+      },
+      "lixinru": {
+        "mode": "self",
+        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
+        "share": ""
+      },
+      "zhangjie": {
+        "mode": "self",
+        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
+        "share": ""
+      },
+      "dujiawen": {
+        "mode": "self",
+        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
+        "share": ""
+      },
+      "zhaoxiaoya": {
+        "mode": "self",
+        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
+        "share": ""
+      },
+      "dingran": {
+        "mode": "self",
+        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
+        "share": ""
+      },
+      "caoguanghan": {
+        "mode": "self",
+        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": "zhoujinghui"
+      },
+      "zhouhong": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
         "share": ""
       }
     }
