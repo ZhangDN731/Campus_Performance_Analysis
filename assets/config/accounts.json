@@ -1060,10 +1060,15 @@
       "subjectClasses": {}
     },
     "廊坊校区": {
-      "subjectClasses": {}
+      "subjectClasses": {
+        "同步验证科目": [
+          "验证班A",
+          "验证班B"
+        ]
+      }
     }
   },
-  "campusesUt": 0,
+  "campusesUt": 1796034982687,
   "ai": {
     "global": {
       "baseUrl": "https://api.siliconflow.cn/v1/chat/completions",
