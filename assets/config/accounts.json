@@ -430,13 +430,14 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
-        "3类1"
+        "3类1",
+        "3类2"
       ],
       "clsSet": true,
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
-      "ut": 1796034182298
+      "ut": 1796034203096
     },
     {
       "u": "龙泉一类",
