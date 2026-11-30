@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30 18:54",
+  "updatedAt": "2026-11-30 19:01",
   "users": [
     {
       "u": "admin",
@@ -432,7 +432,7 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号",
+      "createdAt": "2026-11-18 17:50",
       "seed": true
     },
     {
@@ -958,9 +958,6 @@
     "龙泉临时验证3309"
   ],
   "deletedTs": {
-    "龙泉同步审计乙": 1796034944316,
-    "龙泉同步审计丙": 1796035470798,
-    "龙泉临时验证3309": 1796036037090,
     "zhoujinghui": 0,
     "yanliying": 0,
     "wuenle": 0,
@@ -980,7 +977,10 @@
     "dingran": 0,
     "zhouhong": 0,
     "caoguanghan": 0,
-    "龙泉同步测试甲": 0
+    "龙泉同步测试甲": 0,
+    "龙泉同步审计乙": 1796034944316,
+    "龙泉同步审计丙": 1796035470798,
+    "龙泉临时验证3309": 1796036037090
   },
   "campuses": {
     "龙泉校区": {
@@ -1076,10 +1076,6 @@
       "defaultKey": "sk-vurvtuogykryurxlqtjrudlprrxfzgiygnxzqkdotooaltba"
     },
     "teachers": {
-      "龙泉同步审计乙": {
-        "mode": "self",
-        "key": "sk-test-审计"
-      },
       "zhoujinghui": {
         "mode": "self",
         "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
@@ -1289,6 +1285,14 @@
         "mode": "disabled",
         "key": "",
         "share": ""
+      },
+      "龙泉同步审计乙": {
+        "mode": "self",
+        "key": "sk-test-审计"
+      },
+      "龙泉同步审计丙": {
+        "mode": "self",
+        "key": "sk-audit-key"
       }
     },
     "ut": 1796035458189
