@@ -429,7 +429,8 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
-        "3类1"
+        "3类1",
+        "3类2"
       ],
       "isLeader": false,
       "mode": "self",
