@@ -445,14 +445,15 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
-        "3类1"
+        "3类1",
+        "3类2"
       ],
       "clsSet": true,
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
       "seed": true,
-      "ut": 1796035584875
+      "ut": 1796035744752
     },
     {
       "u": "龙泉一类",
