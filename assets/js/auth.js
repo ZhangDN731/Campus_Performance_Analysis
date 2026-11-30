@@ -303,7 +303,7 @@
   }
 
   /* ---------------- 仓库共享同步（账号 + AI 配置） ---------------- */
-  const SYNC_USER_FIELDS = ['u', 'name', 'role', 'subject', 'campus', 'pwd', 'defaultPwd', 'status', 'classes', 'clsSet', 'isLeader', 'mode', 'createdAt', 'cls', 'label', 'file', 'targetFile', 'ut'];
+  const SYNC_USER_FIELDS = ['u', 'name', 'role', 'subject', 'campus', 'pwd', 'defaultPwd', 'status', 'classes', 'clsSet', 'isLeader', 'mode', 'createdAt', 'cls', 'label', 'file', 'targetFile', 'approvedAt', 'seed', 'ut'];
   let syncReady = false;        /* 初始拉取完成前不回推，避免启动时把空库推上去 */
   let syncTimer = null;
   let syncFailCount = 0;
@@ -321,16 +321,31 @@
   /* 上次成功同步时的内容指纹：用它判断「本机到底改了什么」，不必在每个编辑入口挨个埋点 */
   function userSig(u) { return JSON.stringify(cleanUser(u)); }
   function aiSig() { const a = aiConfig(); return JSON.stringify({ g: a.global, t: a.teachers }); }
+  /* 各校区「科目 → 班级」配置的指纹 */
+  function campSig() {
+    const o = {};
+    CAMPUSES.forEach(c => {
+      o[c] = JSON.stringify((db.campuses && db.campuses[c] && db.campuses[c].subjectClasses) || {});
+    });
+    return JSON.stringify(o);
+  }
+  function campusPayload() {
+    const o = {};
+    CAMPUSES.forEach(c => {
+      o[c] = { subjectClasses: Object.assign({}, (db.campuses && db.campuses[c] && db.campuses[c].subjectClasses) || {}) };
+    });
+    return o;
+  }
   function loadSnap() {
     try {
       const s = JSON.parse(localStorage.getItem(LS_SYNC_SNAP) || 'null');
       if (s && s.users && typeof s.users === 'object') return s;
     } catch (e) {}
-    return { users: {}, ai: '' };
+    return { users: {}, ai: '', campuses: '' };
   }
   function saveSnap(s) { try { localStorage.setItem(LS_SYNC_SNAP, JSON.stringify(s)); } catch (e) {} }
   function commitSnap() {
-    const s = { users: {}, ai: aiSig() };
+    const s = { users: {}, ai: aiSig(), campuses: campSig() };
     (db.users || []).forEach(u => { s.users[u.u] = userSig(u); });
     saveSnap(s);
   }
@@ -357,6 +372,7 @@
     });
     db.deletedUsers = db.deletedUsers.slice(-200);
     if (snap.ai !== aiSig()) { db.ai.ut = now; snap.ai = aiSig(); }
+    if (snap.campuses !== campSig()) { db.campusesUt = now; snap.campuses = campSig(); }
     saveSnap(snap);
   }
   /* 序列化当前库为远程共享文件内容（不含日志等本机临时数据） */
@@ -382,6 +398,8 @@
       users: (db.users || []).filter(u => !u || !u.u || !(dels.indexOf(u.u) >= 0 && (delTs[u.u] || 0) >= (u.ut || 0))).map(cleanUser),
       deletedUsers: dels.slice(-200),
       deletedTs: Object.assign({}, delTs),
+      campuses: campusPayload(),
+      campusesUt: Number(db.campusesUt || 0),
       ai: { global: global, teachers: teachers, ut: Number((db.ai && db.ai.ut) || 0) }
     };
   }
@@ -444,6 +462,22 @@
         if (rts > lts) db.ai.ut = rts;
       } else if (data.ai.teachers && typeof data.ai.teachers === 'object') {
         Object.keys(data.ai.teachers).forEach(k => { if (!a.teachers[k]) a.teachers[k] = data.ai.teachers[k]; });
+      }
+    }
+    /* 各校区「科目 → 班级」配置：同样按时间戳最新优先 */
+    if (data.campuses && typeof data.campuses === 'object') {
+      const rcs = Number(data.campusesUt) || 0, lcs = Number(db.campusesUt || 0);
+      if (rcs >= lcs) {
+        CAMPUSES.forEach(c => {
+          const rc = data.campuses[c];
+          if (!rc || typeof rc.subjectClasses !== 'object') return;
+          if (!db.campuses[c]) db.campuses[c] = { subjectClasses: {} };
+          Object.keys(rc.subjectClasses).forEach(k => {
+            const v = rc.subjectClasses[k];
+            if (Array.isArray(v)) db.campuses[c].subjectClasses[k] = v.slice();
+          });
+        });
+        if (rcs > lcs) db.campusesUt = rcs;
       }
     }
     migrate(db);
@@ -525,9 +559,9 @@
     try {
       const data = await globalThis.RemoteSync.pull();
       if (!data) return;
-      const before = JSON.stringify(serializeRemote().users);
+      const before = campSig() + aiSig() + (db.users || []).map(userSig).join('|');
       mergeRemote(data);
-      if (JSON.stringify(serializeRemote().users) === before) return;   /* 没变化就不打扰界面 */
+      if (campSig() + aiSig() + (db.users || []).map(userSig).join('|') === before) return;   /* 没变化就不打扰界面 */
       persistDB();
       commitSnap();
       applyAll(true);
