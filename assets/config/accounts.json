@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30 18:34",
+  "updatedAt": "2026-11-30 18:35",
   "users": [
     {
       "u": "admin",
@@ -90,7 +90,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉颜立营",
@@ -110,7 +111,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉吴恩乐",
@@ -134,7 +136,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉陈莹哲",
@@ -156,7 +159,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉杜翠花",
@@ -172,7 +176,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉张迪楠",
@@ -192,6 +197,7 @@
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
+      "seed": true,
       "ut": 1796034859498
     },
     {
@@ -211,7 +217,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉杜得京",
@@ -231,7 +238,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉徐静娜",
@@ -251,7 +259,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉尹雅蕾",
@@ -270,7 +279,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉贾晓迈",
@@ -290,7 +300,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉王敏婕",
@@ -309,7 +320,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉李欣茹",
@@ -325,7 +337,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉张洁",
@@ -343,7 +356,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉杜佳雯",
@@ -361,7 +375,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉赵晓亚",
@@ -379,7 +394,8 @@
       ],
       "isLeader": true,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉丁然",
@@ -397,7 +413,8 @@
       ],
       "isLeader": true,
       "mode": "self",
-      "createdAt": "预置账号"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉周红",
@@ -415,7 +432,8 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "2026-11-18 17:50"
+      "createdAt": "预置账号",
+      "seed": true
     },
     {
       "u": "龙泉曹广汉",
@@ -434,6 +452,7 @@
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
+      "seed": true,
       "ut": 1796034203096
     },
     {
@@ -911,6 +930,21 @@
       "mode": "leader",
       "createdAt": "2026-11-28",
       "label": "数学组长"
+    },
+    {
+      "u": "龙泉同步审计乙",
+      "name": "同步审计乙",
+      "role": "teacher",
+      "subject": "物理",
+      "campus": "龙泉校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [],
+      "isLeader": false,
+      "mode": "self",
+      "createdAt": "2026-11-30 18:35",
+      "ut": 1796034909468
     }
   ],
   "deletedUsers": [
@@ -957,6 +991,92 @@
     "caoguanghan": 0,
     "龙泉同步测试甲": 0
   },
+  "campuses": {
+    "龙泉校区": {
+      "subjectClasses": {
+        "物理": [
+          "1类",
+          "2类1",
+          "3类3",
+          "10类"
+        ],
+        "历史": [
+          "5类",
+          "6类",
+          "8类",
+          "9类1",
+          "9类2"
+        ],
+        "政治": [
+          "3类1",
+          "3类2",
+          "3类3",
+          "4类1",
+          "4类2",
+          "5类",
+          "6类",
+          "9类1",
+          "9类2"
+        ],
+        "英语": [
+          "2类1",
+          "2类2",
+          "4类1",
+          "4类2",
+          "6类",
+          "7类",
+          "10类"
+        ],
+        "信息技术": [
+          "3类2"
+        ],
+        "数学": [
+          "2类1",
+          "2类2",
+          "4类1",
+          "4类2"
+        ],
+        "语文": [
+          "6类",
+          "8类",
+          "9类1",
+          "9类2",
+          "10类"
+        ],
+        "化学": [
+          "2类1",
+          "2类2",
+          "4类1",
+          "4类2",
+          "7类"
+        ],
+        "地理": [
+          "1类",
+          "2类1",
+          "2类2",
+          "5类"
+        ],
+        "美术": [
+          "8类"
+        ],
+        "生物": [
+          "4类1",
+          "4类2",
+          "7类"
+        ]
+      }
+    },
+    "星耀校区": {
+      "subjectClasses": {}
+    },
+    "睿智校区": {
+      "subjectClasses": {}
+    },
+    "廊坊校区": {
+      "subjectClasses": {}
+    }
+  },
+  "campusesUt": 0,
   "ai": {
     "global": {
       "baseUrl": "https://api.siliconflow.cn/v1/chat/completions",
