@@ -303,7 +303,7 @@
   }
 
   /* ---------------- 仓库共享同步（账号 + AI 配置） ---------------- */
-  const SYNC_USER_FIELDS = ['u', 'name', 'role', 'subject', 'campus', 'pwd', 'defaultPwd', 'status', 'classes', 'isLeader', 'mode', 'createdAt', 'cls', 'label', 'file', 'targetFile', 'ut'];
+  const SYNC_USER_FIELDS = ['u', 'name', 'role', 'subject', 'campus', 'pwd', 'defaultPwd', 'status', 'classes', 'clsSet', 'isLeader', 'mode', 'createdAt', 'cls', 'label', 'file', 'targetFile', 'ut'];
   let syncReady = false;        /* 初始拉取完成前不回推，避免启动时把空库推上去 */
   let syncTimer = null;
   let syncFailCount = 0;
@@ -840,6 +840,19 @@
     } catch (e) {}
     return [];
   }
+  /* 这个老师是否被管理员「按本人」指定过班级。
+     老数据没有 clsSet 标记，靠「班级清单是否明显少于本科目全部班级」来推断，避免换电脑后失效 */
+  function classesManuallySet(u) {
+    if (!u) return false;
+    if (u.clsSet === true) return true;
+    if (u.clsSet === false) return false;
+    if (!Array.isArray(u.classes) || !u.classes.length) return false;
+    const sub = mapSubject(u.subject);
+    const full = subjectDataClasses(sub);
+    if (!full.length) return true;
+    const same = u.classes.length === full.length && u.classes.every(c => full.indexOf(c) >= 0);
+    return !same;
+  }
   function effectiveClasses(u) {
     if (!u || u.role === 'admin' || u.role === 'dean') return [];
     /* 班主任：只认本班 */
@@ -848,7 +861,7 @@
       return Array.isArray(u.classes) ? u.classes.slice() : [];
     }
     /* 管理员按「单个老师」指定过的，严格按该老师自己的清单（可以是空） */
-    if (u.clsSet === true && Array.isArray(u.classes)) return u.classes.slice();
+    if (classesManuallySet(u) && Array.isArray(u.classes)) return u.classes.slice();
     const sub = mapSubject(u.subject);
     const map = campusSubjectClasses(u.campus || '龙泉校区');
     const conf = Array.isArray(map[sub]) ? map[sub] : [];   /* 旧版按科目组设过，沿用 */
@@ -1368,7 +1381,7 @@
       const arr = effectiveClasses(u);
       if (!arr.length) return '<span class="auth-muted">全部（自动，暂无数据）</span>';
       return esc(arr.join('、')) + ' <span class="auth-muted">（' + esc(subjectKey(u)) + ' · ' +
-        (u.clsSet === true ? '本人设定' : '自动全部') + '）</span>';
+        (classesManuallySet(u) ? '本人设定' : '自动全部') + '）</span>';
     }
     return '<div class="auth-toolbar">' +
       '<button class="btn btn-primary" type="button" data-act="new-user">+ 新增账号</button>' +
@@ -1471,7 +1484,7 @@
       '<div class="auth-subj-info">' +
         '<span class="label">' + esc(cur.name) + ' · ' + esc(cur.subject || '未设科目') + '</span>' +
         '<span class="names">账号 ' + esc(cur.u) + ' ｜ 可分配班级 ' + pool.length + ' 个</span>' +
-        '<span class="count">' + (cur.clsSet === true ? '已按本人设 ' + on.length + ' 个班' : '默认全部 · 当前 ' + on.length + ' 个班') + '</span>' +
+        '<span class="count">' + (classesManuallySet(cur) ? '已按本人设 ' + on.length + ' 个班' : '默认全部 · 当前 ' + on.length + ' 个班') + '</span>' +
       '</div>' +
       '<div class="auth-class-grid" id="clsBox" data-user="' + esc(cur.u) + '" data-subject="' + esc(sub) + '">' +
       pool.map(c => {
