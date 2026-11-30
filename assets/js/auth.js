@@ -291,7 +291,7 @@
       db.deletedUsers = db.deletedUsers.filter(x => {
         const lu = db.users.find(y => y && y.u === x);
         if (!lu) return true;                                     /* 本机确实没有 → 保留标记 */
-        return (lu.ut || 0) > (db.deletedTs[x] || 0);              /* 删除动作之后才建的 → 视为重建，解除标记 */
+        return !((lu.ut || 0) > (db.deletedTs[x] || 0));           /* 删除之后又重建的 → 解除标记 */
       });
     }
     try { localStorage.setItem(LS_DB, JSON.stringify(db)); } catch (e) { console.warn('数据库保存失败', e); }
