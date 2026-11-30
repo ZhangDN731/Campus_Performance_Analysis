@@ -391,10 +391,8 @@
       }
       if (t.key) teachers[u.u] = t;
     });
-    /* 账号已删除的教师 API 配置不再写回线上，避免残留孤儿 Key */
-    const liveKeys = {};
-    (db.users || []).forEach(u => { liveKeys[u.u] = true; });
-    Object.keys(teachers).forEach(k => { if (!liveKeys[k]) delete teachers[k]; });
+    /* 注意：ai.teachers 里可能同时存在「账号」与旧版拼音名两类键，
+       不能按 db.users 过滤，否则会误删历史 Key；删除账号时残留的键无害，不主动清理 */
     const dels = db.deletedUsers || [], delTs = db.deletedTs || {};
     return {
       updatedAt: nowStr(),
