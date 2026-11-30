@@ -46,14 +46,42 @@
     return btoa(bin);
   }
 
-  /* 拉取远程共享文件；404 / 解析失败返回 null，不打断本地使用 */
+  function b64ToUtf8(b64) {
+    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  /* 拉取远程共享文件。
+     首选 GitHub Contents API（读到的就是最新提交，不用等 Pages 构建；本地 file:// 打开也能用）；
+     API 不可用时回退到站点静态文件。404 / 解析失败返回 null，不打断本地使用。 */
   async function pull() {
+    var tk = token();
+    if (tk) {
+      try {
+        var resp = await fetch(contentsUrl() + '?ref=' + BRANCH + '&_t=' + Date.now(), {
+          cache: 'no-store',
+          headers: { 'Authorization': 'token ' + tk, 'Accept': 'application/vnd.github.v3+json' }
+        });
+        if (resp.status === 404) return null;
+        if (resp.ok) {
+          var j = await resp.json();
+          var txt = b64ToUtf8(j && j.content);
+          if (!txt || !txt.trim()) return null;
+          return JSON.parse(txt);
+        }
+        console.warn('[remote-sync] Contents API 读取失败 HTTP ' + resp.status + '，回退站点文件');
+      } catch (e) {
+        console.warn('[remote-sync] Contents API 读取异常，回退站点文件', e);
+      }
+    }
     try {
       var url = rawUrl() + (rawUrl().indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
-      var resp = await fetch(url, { cache: 'no-store' });
-      if (resp.status === 404) return null;
-      if (!resp.ok) throw new Error('拉取失败 HTTP ' + resp.status);
-      var text = await resp.text();
+      var r2 = await fetch(url, { cache: 'no-store' });
+      if (r2.status === 404) return null;
+      if (!r2.ok) throw new Error('拉取失败 HTTP ' + r2.status);
+      var text = await r2.text();
       if (!text || !text.trim()) return null;
       return JSON.parse(text);
     } catch (e) {

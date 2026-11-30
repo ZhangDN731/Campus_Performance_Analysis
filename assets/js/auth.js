@@ -285,10 +285,14 @@
   }
   function persistDB() {
     db.updatedAt = nowStr();
-    /* 有活的同账号记录时，自动解除「已删除」标记（相当于重新建了同名账号） */
+    /* 删除标记带时间：只有「删除之后又新建」的同名账号才解除标记（单纯本机还留着旧记录不算重建） */
     if (Array.isArray(db.deletedUsers) && db.deletedUsers.length && Array.isArray(db.users)) {
-      const live = db.users.map(x => x && x.u);
-      db.deletedUsers = db.deletedUsers.filter(x => live.indexOf(x) < 0);
+      if (!db.deletedTs || typeof db.deletedTs !== 'object') db.deletedTs = {};
+      db.deletedUsers = db.deletedUsers.filter(x => {
+        const lu = db.users.find(y => y && y.u === x);
+        if (!lu) return true;                                     /* 本机确实没有 → 保留标记 */
+        return (lu.ut || 0) > (db.deletedTs[x] || 0);              /* 删除动作之后才建的 → 视为重建，解除标记 */
+      });
     }
     try { localStorage.setItem(LS_DB, JSON.stringify(db)); } catch (e) { console.warn('数据库保存失败', e); }
   }
@@ -299,9 +303,12 @@
   }
 
   /* ---------------- 仓库共享同步（账号 + AI 配置） ---------------- */
-  const SYNC_USER_FIELDS = ['u', 'name', 'role', 'subject', 'campus', 'pwd', 'defaultPwd', 'status', 'classes', 'isLeader', 'mode', 'createdAt', 'cls', 'label', 'file', 'targetFile'];
+  const SYNC_USER_FIELDS = ['u', 'name', 'role', 'subject', 'campus', 'pwd', 'defaultPwd', 'status', 'classes', 'isLeader', 'mode', 'createdAt', 'cls', 'label', 'file', 'targetFile', 'ut'];
   let syncReady = false;        /* 初始拉取完成前不回推，避免启动时把空库推上去 */
   let syncTimer = null;
+  let syncFailCount = 0;
+  const LS_SYNC_SNAP = LS_DB + '_synced';   /* 上次成功同步时的内容指纹，用于识别「本机改了哪些账号」 */
+  const SYNC_PULL_MS = 60000;               /* 每 60 秒自动拉一次线上最新配置（多台电脑免刷新可见） */
 
   function cleanUser(u) {
     const c = {};
@@ -310,6 +317,47 @@
       else if (k in u) c[k] = u[k];
     });
     return c;
+  }
+  /* 上次成功同步时的内容指纹：用它判断「本机到底改了什么」，不必在每个编辑入口挨个埋点 */
+  function userSig(u) { return JSON.stringify(cleanUser(u)); }
+  function aiSig() { const a = aiConfig(); return JSON.stringify({ g: a.global, t: a.teachers }); }
+  function loadSnap() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_SYNC_SNAP) || 'null');
+      if (s && s.users && typeof s.users === 'object') return s;
+    } catch (e) {}
+    return { users: {}, ai: '' };
+  }
+  function saveSnap(s) { try { localStorage.setItem(LS_SYNC_SNAP, JSON.stringify(s)); } catch (e) {} }
+  function commitSnap() {
+    const s = { users: {}, ai: aiSig() };
+    (db.users || []).forEach(u => { s.users[u.u] = userSig(u); });
+    saveSnap(s);
+  }
+  /* 推送前：与上次同步的指纹比对，把本机真正改动过的账号 / AI 配置打上时间戳，
+     这样多台电脑合并时按「谁改得晚谁生效」，不会再被旧副本整库覆盖 */
+  function stampLocalChanges() {
+    const snap = loadSnap(), now = Date.now();
+    if (!db.ai || typeof db.ai !== 'object') db.ai = aiDefaults();
+    if (!Array.isArray(db.deletedUsers)) db.deletedUsers = [];
+    if (!db.deletedTs || typeof db.deletedTs !== 'object') db.deletedTs = {};
+    const live = {};
+    (db.users || []).forEach(u => {
+      live[u.u] = true;
+      if (snap.users[u.u] === userSig(u)) return;
+      u.ut = now;
+      snap.users[u.u] = userSig(u);
+    });
+    /* 上次同步时还在、现在本机已经没有了（删除 / 班主任改班级后改了账号名）→ 记为删除 */
+    Object.keys(snap.users).forEach(k => {
+      if (live[k]) return;
+      delete snap.users[k];
+      if (db.deletedUsers.indexOf(k) < 0) db.deletedUsers.push(k);
+      db.deletedTs[k] = now;
+    });
+    db.deletedUsers = db.deletedUsers.slice(-200);
+    if (snap.ai !== aiSig()) { db.ai.ut = now; snap.ai = aiSig(); }
+    saveSnap(snap);
   }
   /* 序列化当前库为远程共享文件内容（不含日志等本机临时数据） */
   function serializeRemote() {
@@ -327,40 +375,75 @@
       }
       if (t.key) teachers[u.u] = t;
     });
+    const dels = db.deletedUsers || [], delTs = db.deletedTs || {};
     return {
-      users: (db.users || []).map(cleanUser),
-      deletedUsers: (db.deletedUsers || []).slice(-200),
-      ai: { global: global, teachers: teachers }
+      updatedAt: nowStr(),
+      /* 本机已删除且删除时间不早于该账号最后修改时间的，不再写回线上 */
+      users: (db.users || []).filter(u => !u || !u.u || !(dels.indexOf(u.u) >= 0 && (delTs[u.u] || 0) >= (u.ut || 0))).map(cleanUser),
+      deletedUsers: dels.slice(-200),
+      deletedTs: Object.assign({}, delTs),
+      ai: { global: global, teachers: teachers, ut: Number((db.ai && db.ai.ut) || 0) }
     };
   }
-  /* 把远程共享数据合并进本地库：按账号 upsert，本地独有账号保留 */
+  /* 把远程共享数据合并进本地库：同一个账号按时间戳「最新优先」，本地独有账号保留 */
   function mergeRemote(data) {
     if (!data || typeof data !== 'object') return;
     if (!Array.isArray(db.deletedUsers)) db.deletedUsers = [];
+    if (!db.deletedTs || typeof db.deletedTs !== 'object') db.deletedTs = {};
+    if (data.deletedTs && typeof data.deletedTs === 'object') {
+      Object.keys(data.deletedTs).forEach(k => {
+        const t = Number(data.deletedTs[k]) || 0;
+        if (t > (db.deletedTs[k] || 0)) db.deletedTs[k] = t;
+      });
+    }
     if (Array.isArray(data.deletedUsers)) {
       data.deletedUsers.forEach(x => {
         const s = String(x || '');
-        if (s && db.deletedUsers.indexOf(s) < 0) db.deletedUsers.push(s);
+        if (!s) return;
+        if (db.deletedUsers.indexOf(s) < 0) db.deletedUsers.push(s);
+        if (!db.deletedTs[s]) db.deletedTs[s] = Number((data.deletedTs || {})[s]) || 0;
       });
       db.deletedUsers = db.deletedUsers.slice(-200);
     }
-    if (Array.isArray(data.users)) {
-      data.users.forEach(ru => {
+    /* 线上已删除的账号，本机也要跟着消失（删除时间晚于该账号最后修改时间才算数，删除后重建的保留） */
+    if (db.deletedUsers.length) {
+      const dels = {};
+      db.deletedUsers.forEach(x => { dels[x] = true; });
+      db.users = (db.users || []).filter(u => {
+        if (!u || !u.u || !dels[u.u]) return true;
+        const dts = db.deletedTs[u.u] || 0;
+        return (u.ut || 0) > dts;
+      });
+    }
+    if (Array.isArray(data.users)) {      data.users.forEach(ru => {
         if (!ru || !ru.u) return;
-        if (db.deletedUsers.indexOf(ru.u) >= 0) return;
         const clean = cleanUser(ru);
+        const delTs = db.deletedTs[clean.u] || 0;
+        if (delTs && delTs >= (clean.ut || 0)) return;                                   /* 本机的删除更新 → 不复活 */
+        if (db.deletedUsers.indexOf(clean.u) >= 0 && !delTs) return;                      /* 兼容旧格式：只有名单无时间 */
         const lu = findUser(clean.u);
-        if (lu) Object.assign(lu, clean);
-        else db.users.push(clean);
+        if (!lu) { db.users.push(clean); return; }
+        if ((clean.ut || 0) > (lu.ut || 0)) { Object.assign(lu, clean); return; }         /* 远端更新过 → 用远端 */
+        Object.keys(clean).forEach(k => {                                                /* 本地更新 / 同版本 → 只补空字段 */
+          if (k === 'ut') return;
+          const empty = lu[k] === undefined || lu[k] === '' || (Array.isArray(lu[k]) && !lu[k].length);
+          if (empty && clean[k] !== undefined && clean[k] !== '') lu[k] = clean[k];
+        });
       });
     }
     if (data.ai && typeof data.ai === 'object') {
       const a = aiConfig();
-      if (data.ai.global && typeof data.ai.global === 'object') Object.assign(a.global, data.ai.global);
-      if (data.ai.teachers && typeof data.ai.teachers === 'object') {
-        Object.keys(data.ai.teachers).forEach(k => {
-          a.teachers[k] = Object.assign({}, a.teachers[k], data.ai.teachers[k]);
-        });
+      const rts = Number(data.ai.ut) || 0, lts = Number((db.ai && db.ai.ut) || 0);
+      if (rts >= lts) {
+        if (data.ai.global && typeof data.ai.global === 'object') Object.assign(a.global, data.ai.global);
+        if (data.ai.teachers && typeof data.ai.teachers === 'object') {
+          Object.keys(data.ai.teachers).forEach(k => {
+            a.teachers[k] = Object.assign({}, a.teachers[k], data.ai.teachers[k]);
+          });
+        }
+        if (rts > lts) db.ai.ut = rts;
+      } else if (data.ai.teachers && typeof data.ai.teachers === 'object') {
+        Object.keys(data.ai.teachers).forEach(k => { if (!a.teachers[k]) a.teachers[k] = data.ai.teachers[k]; });
       }
     }
     migrate(db);
@@ -388,43 +471,29 @@
     pushing = true;
     syncState = { status: 'pushing', time: syncState.time, error: '' };
     try {
-      /* 推送前先拉取远端，把远端有、本地缺的账号 / Key 并入本地并集，
-         避免本机旧数据整库覆盖时把别人新增的账号冲掉；本地已有记录以本机为准 */
+      /* 1) 先取线上最新（GitHub Contents API，读的就是最新提交，不等 Pages 构建），
+            再按时间戳做「最新优先」合并：别的电脑改得更晚就用它的，本机改得更晚就保留本机 */
       let remote = null;
-      try { remote = await globalThis.RemoteSync.pull(); } catch (e) { }
-      if (remote) {
-        if (!Array.isArray(db.deletedUsers)) db.deletedUsers = [];
-        if (Array.isArray(remote.deletedUsers)) {
-          remote.deletedUsers.forEach(x => {
-            const s = String(x || '');
-            if (s && db.deletedUsers.indexOf(s) < 0) db.deletedUsers.push(s);
-          });
-          db.deletedUsers = db.deletedUsers.slice(-200);
-        }
-        if (Array.isArray(remote.users)) {
-          remote.users.forEach(ru => {
-            if (!ru || !ru.u) return;
-            if (db.deletedUsers.indexOf(ru.u) >= 0) return;
-            if (!findUser(ru.u)) db.users.push(cleanUser(ru));
-          });
-        }
-        if (remote.ai && typeof remote.ai === 'object') {
-          const a = aiConfig();
-          if (remote.ai.global && typeof remote.ai.global === 'object') Object.assign(a.global, remote.ai.global);
-          if (remote.ai.teachers && typeof remote.ai.teachers === 'object') {
-            Object.keys(remote.ai.teachers).forEach(k => {
-              if (!a.teachers[k]) a.teachers[k] = remote.ai.teachers[k];
-            });
-          }
-        }
-        migrate(db);
-        persistDB();
-      }
+      try { remote = await globalThis.RemoteSync.pull(); } catch (e) { remote = null; }
+      if (!remote) throw new Error('读不到线上最新配置，已暂停推送以免覆盖别人的修改');
+      mergeRemote(remote);
+      /* 2) 本机相对上次同步真正改过的账号 / AI 配置打时间戳 */
+      stampLocalChanges();
+      persistDB();
+      /* 3) 写回线上，并记下这次同步后的内容指纹 */
       await globalThis.RemoteSync.push(serializeRemote(), 'sync: 账号 / AI 配置更新');
+      commitSnap();
+      syncFailCount = 0;
       syncState = { status: 'ok', time: nowStr().slice(5), error: '' };
     } catch (e) {
+      syncFailCount++;
       console.warn('[remote-sync] 自动推送失败', e);
       syncState = { status: 'err', time: syncState.time, error: String(e && e.message ? e.message : e) };
+      /* 网络抖动：30 秒后自动再试（最多 5 次），改动仍留在本机，不会丢 */
+      if (syncFailCount <= 5) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(doPushRemote, 30000);
+      }
     }
     finally { pushing = false; }
     try { refreshSyncBars(); } catch (e) {}
@@ -449,15 +518,51 @@
     clearTimeout(syncTimer);
     return doPushRemote();
   }
+  /* 静默拉取线上最新配置（不推送）：页面已开着也能收到别的电脑的改动 */
+  async function pullQuietly() {
+    if (pushing || !syncReady) return;
+    if (typeof globalThis.RemoteSync === 'undefined' || !globalThis.RemoteSync) return;
+    try {
+      const data = await globalThis.RemoteSync.pull();
+      if (!data) return;
+      const before = JSON.stringify(serializeRemote().users);
+      mergeRemote(data);
+      if (JSON.stringify(serializeRemote().users) === before) return;   /* 没变化就不打扰界面 */
+      persistDB();
+      commitSnap();
+      applyAll(true);
+      renderCard();
+    } catch (e) { /* 静默失败，下次再试 */ }
+  }
+  let pullLoopTimer = null;
+  function startPullLoop() {
+    if (pullLoopTimer) return;
+    pullLoopTimer = setInterval(pullQuietly, SYNC_PULL_MS);
+    try {
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pullQuietly(); });
+      window.addEventListener('focus', function () { pullQuietly(); });
+      window.addEventListener('storage', function (ev) { if (ev && ev.key === LS_DB) pullQuietly(); });
+    } catch (e) {}
+  }
   /* 启动时拉取远程共享库并合并；完成后再允许本地变更回推 */
   function pullRemote() {
     if (typeof globalThis.RemoteSync === 'undefined' || !globalThis.RemoteSync) { syncReady = true; return; }
     globalThis.RemoteSync.pull().then(data => {
-      if (data) { mergeRemote(data); saveDB(); }
+      if (data) { mergeRemote(data); saveDB(); commitSnap(); }
+      else { commitSnap(); }
       syncReady = true;
       applyAll(true);
       renderCard();
-    }).catch(() => { syncReady = true; });
+      startPullLoop();
+    }).catch(() => {
+      /* 拉取失败先不置同步就绪：后续保存时 doPushRemote 会重试拉取，成功后才回推 */
+      syncReady = true;
+      commitSnap();
+      applyAll(true);
+      renderCard();
+      startPullLoop();
+      setTimeout(pullQuietly, 8000);
+    });
   }
   function logAct(text) {
     if (!db) return;
