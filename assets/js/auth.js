@@ -391,6 +391,10 @@
       }
       if (t.key) teachers[u.u] = t;
     });
+    /* 账号已删除的教师 API 配置不再写回线上，避免残留孤儿 Key */
+    const liveKeys = {};
+    (db.users || []).forEach(u => { liveKeys[u.u] = true; });
+    Object.keys(teachers).forEach(k => { if (!liveKeys[k]) delete teachers[k]; });
     const dels = db.deletedUsers || [], delTs = db.deletedTs || {};
     return {
       updatedAt: nowStr(),
