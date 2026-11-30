@@ -445,14 +445,15 @@
       "defaultPwd": true,
       "status": "active",
       "classes": [
-        "3类1"
+        "3类1",
+        "3类2"
       ],
       "clsSet": true,
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
       "seed": true,
-      "ut": 1796035325282
+      "ut": 1796035470798
     },
     {
       "u": "龙泉一类",
@@ -957,7 +958,6 @@
   ],
   "deletedTs": {
     "龙泉同步审计乙": 1796034944316,
-    "龙泉同步审计丙": 1796035189625,
     "zhoujinghui": 0,
     "yanliying": 0,
     "wuenle": 0,
@@ -977,7 +977,8 @@
     "dingran": 0,
     "zhouhong": 0,
     "caoguanghan": 0,
-    "龙泉同步测试甲": 0
+    "龙泉同步测试甲": 0,
+    "龙泉同步审计丙": 1796035470798
   },
   "campuses": {
     "龙泉校区": {
