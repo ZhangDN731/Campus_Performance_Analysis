@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06 19:43",
+  "updatedAt": "2026-12-06 20:00",
   "users": [
     {
       "u": "admin",
@@ -821,14 +821,15 @@
       "subject": "",
       "campus": "星耀校区",
       "pwd": "123456",
-      "defaultPwd": true,
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "7类"
       ],
       "createdAt": "预置账号",
       "cls": "7类",
-      "label": "星耀七类班主任"
+      "label": "星耀七类班主任",
+      "ut": 1796558415016
     },
     {
       "u": "星耀九类一",
