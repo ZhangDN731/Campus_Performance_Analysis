@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06 20:53",
+  "updatedAt": "2026-12-06 21:23",
   "users": [
     {
       "u": "admin",
@@ -757,14 +757,15 @@
       "subject": "",
       "campus": "星耀校区",
       "pwd": "123456",
-      "defaultPwd": true,
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "3类2"
       ],
       "createdAt": "预置账号",
       "cls": "3类2",
-      "label": "星耀三类二班主任"
+      "label": "星耀三类二班主任",
+      "ut": 1796563413002
     },
     {
       "u": "星耀三类三",
