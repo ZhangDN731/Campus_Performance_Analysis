@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06 19:37",
+  "updatedAt": "2026-12-06 19:43",
   "users": [
     {
       "u": "admin",
@@ -836,15 +836,16 @@
       "role": "homeroom",
       "subject": "",
       "campus": "星耀校区",
-      "pwd": "123456",
-      "defaultPwd": true,
+      "pwd": "yct666888",
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "9类1"
       ],
       "createdAt": "预置账号",
       "cls": "9类1",
-      "label": "星耀九类一班主任"
+      "label": "星耀九类一班主任",
+      "ut": 1796557403549
     },
     {
       "u": "星耀九类二",
