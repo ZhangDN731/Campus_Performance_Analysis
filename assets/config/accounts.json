@@ -740,14 +740,15 @@
       "subject": "",
       "campus": "星耀校区",
       "pwd": "123456",
-      "defaultPwd": true,
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "3类1"
       ],
       "createdAt": "预置账号",
       "cls": "3类1",
-      "label": "星耀三类一班主任"
+      "label": "星耀三类一班主任",
+      "ut": 1796561612295
     },
     {
       "u": "星耀三类二",
