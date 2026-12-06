@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30 20:47",
+  "updatedAt": "2026-12-06 14:08",
   "users": [
     {
       "u": "admin",
@@ -437,7 +437,7 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "2026-11-18 17:50",
+      "createdAt": "预置账号",
       "seed": true
     },
     {
@@ -802,15 +802,16 @@
       "role": "homeroom",
       "subject": "",
       "campus": "星耀校区",
-      "pwd": "123456",
-      "defaultPwd": true,
+      "pwd": "666888",
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "5类"
       ],
       "createdAt": "预置账号",
       "cls": "5类",
-      "label": "星耀五类班主任"
+      "label": "星耀五类班主任",
+      "ut": 1796537335047
     },
     {
       "u": "星耀七类",
