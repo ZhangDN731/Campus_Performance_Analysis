@@ -10084,6 +10084,17 @@
       "enrollDate": "2026-12-07",
       "lastChange": "2026-12-07",
       "remark": ""
+    },
+    {
+      "id": "2701060116",
+      "no": "2701060116",
+      "name": "王梦伊",
+      "campus": "龙泉校区",
+      "cls": "6类",
+      "status": "在读",
+      "enrollDate": "2026-12-07",
+      "lastChange": "2026-12-07",
+      "remark": ""
     }
   ],
   "history": [
@@ -29104,6 +29115,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→转出；转校区",
+      "related": ""
+    },
+    {
+      "id": "2701060116",
+      "date": "2026-12-07",
+      "type": "新增",
+      "oldCampus": "龙泉校区",
+      "oldCls": "6类",
+      "newCampus": "龙泉校区",
+      "newCls": "6类",
+      "oldNo": "",
+      "newNo": "2701060116",
+      "applicant": "管理员",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
       "related": ""
     }
   ]
