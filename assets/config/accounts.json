@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07 13:57",
+  "updatedAt": "2026-12-07 17:39",
   "users": [
     {
       "u": "admin",
@@ -169,7 +169,7 @@
       "subject": "信息技术",
       "campus": "龙泉校区",
       "pwd": "123456",
-      "defaultPwd": false,
+      "defaultPwd": true,
       "status": "active",
       "classes": [
         "3类2"
@@ -437,7 +437,7 @@
       ],
       "isLeader": false,
       "mode": "self",
-      "createdAt": "预置账号",
+      "createdAt": "2026-11-18 17:50",
       "seed": true
     },
     {
@@ -1174,15 +1174,15 @@
         "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
         "share": ""
       },
-      "zhouhong": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
       "caoguanghan": {
         "mode": "self",
         "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
         "share": "zhoujinghui"
+      },
+      "zhouhong": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
+        "share": ""
       },
       "龙泉周景辉": {
         "mode": "self",
