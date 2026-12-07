@@ -169,7 +169,7 @@
       "subject": "信息技术",
       "campus": "龙泉校区",
       "pwd": "123456",
-      "defaultPwd": true,
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "3类2"
