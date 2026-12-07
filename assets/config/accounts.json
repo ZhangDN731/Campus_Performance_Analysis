@@ -723,7 +723,7 @@
       "subject": "",
       "campus": "星耀校区",
       "pwd": "123456",
-      "defaultPwd": true,
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "2类2"
@@ -731,7 +731,7 @@
       "createdAt": "预置账号",
       "cls": "2类2",
       "label": "星耀二类二班主任",
-      "ut": 1796602517731
+      "ut": 1796602525996
     },
     {
       "u": "星耀三类一",
