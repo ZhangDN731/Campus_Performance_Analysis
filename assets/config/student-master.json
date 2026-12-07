@@ -10062,6 +10062,17 @@
       "enrollDate": "2026-12-07",
       "lastChange": "2026-12-07",
       "remark": ""
+    },
+    {
+      "id": "2702030148",
+      "no": "2702030148",
+      "name": "路日荣",
+      "campus": "星耀校区",
+      "cls": "3类1",
+      "status": "在读",
+      "enrollDate": "2026-12-07",
+      "lastChange": "2026-12-07",
+      "remark": ""
     }
   ],
   "history": [
@@ -28974,6 +28985,21 @@
       "newCls": "3类1",
       "oldNo": "",
       "newNo": "2702030147",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
+      "related": ""
+    },
+    {
+      "id": "2702030148",
+      "date": "2026-12-07",
+      "type": "新增",
+      "oldCampus": "星耀校区",
+      "oldCls": "3类1",
+      "newCampus": "星耀校区",
+      "newCls": "3类1",
+      "oldNo": "",
+      "newNo": "2702030148",
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "学生管理新增并自动赋号",
