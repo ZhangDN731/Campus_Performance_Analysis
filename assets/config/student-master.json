@@ -6879,9 +6879,9 @@
       "name": "周瑞博",
       "campus": "星耀校区",
       "cls": "3类1",
-      "status": "在读",
+      "status": "作废",
       "enrollDate": "",
-      "lastChange": "2026-11-28",
+      "lastChange": "2026-12-07",
       "remark": "首次赋号（原表无考号）"
     },
     {
@@ -28936,6 +28936,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "学生管理新增并自动赋号",
+      "related": ""
+    },
+    {
+      "id": "2702030126",
+      "date": "2026-12-07",
+      "type": "状态变更",
+      "oldCampus": "星耀校区",
+      "oldCls": "3类1",
+      "newCampus": "星耀校区",
+      "newCls": "3类1",
+      "oldNo": "2702030126",
+      "newNo": "2702030126",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "在读→作废；错误",
       "related": ""
     }
   ]
