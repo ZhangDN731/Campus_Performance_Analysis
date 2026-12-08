@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08 08:52",
+  "updatedAt": "2026-12-08 09:05",
   "users": [
     {
       "u": "admin",
@@ -413,9 +413,10 @@
       ],
       "clsSet": true,
       "isLeader": true,
-      "mode": "self",
+      "mode": "leader",
       "createdAt": "预置账号",
-      "seed": true
+      "seed": true,
+      "ut": 1796691926380
     },
     {
       "u": "龙泉丁然",
