@@ -809,7 +809,7 @@
       "subject": "",
       "campus": "星耀校区",
       "pwd": "123456",
-      "defaultPwd": false,
+      "defaultPwd": true,
       "status": "active",
       "classes": [
         "4类"
@@ -817,7 +817,7 @@
       "createdAt": "预置账号",
       "cls": "4类",
       "label": "星耀四类班主任",
-      "ut": 1796695873242
+      "ut": 1796695899026
     },
     {
       "u": "星耀五类",
