@@ -8111,9 +8111,9 @@
       "name": "常凯辉",
       "campus": "星耀校区",
       "cls": "4类",
-      "status": "在读",
+      "status": "转出",
       "enrollDate": "",
-      "lastChange": "2026-11-28",
+      "lastChange": "2026-12-09",
       "remark": "首次赋号（原表无考号）"
     },
     {
@@ -29239,6 +29239,21 @@
       "newCls": "4类",
       "oldNo": "2702040108",
       "newNo": "2702040108",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "在读→转出；转校区",
+      "related": ""
+    },
+    {
+      "id": "2702040106",
+      "date": "2026-12-09",
+      "type": "状态变更",
+      "oldCampus": "星耀校区",
+      "oldCls": "4类",
+      "newCampus": "星耀校区",
+      "newCls": "4类",
+      "oldNo": "2702040106",
+      "newNo": "2702040106",
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→转出；转校区",
