@@ -325,7 +325,7 @@
       "subject": "地理",
       "campus": "龙泉校区",
       "pwd": "123456",
-      "defaultPwd": true,
+      "defaultPwd": false,
       "status": "active",
       "classes": [
         "1类",
@@ -337,7 +337,8 @@
       "isLeader": false,
       "mode": "self",
       "createdAt": "预置账号",
-      "seed": true
+      "seed": true,
+      "ut": 1796787742061
     },
     {
       "u": "龙泉李欣茹",
