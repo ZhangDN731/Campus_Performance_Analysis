@@ -10106,6 +10106,17 @@
       "enrollDate": "2026-12-09",
       "lastChange": "2026-12-09",
       "remark": ""
+    },
+    {
+      "id": "2702040144",
+      "no": "2702040144",
+      "name": "刘紫佳",
+      "campus": "星耀校区",
+      "cls": "4类",
+      "status": "在读",
+      "enrollDate": "2026-12-09",
+      "lastChange": "2026-12-09",
+      "remark": ""
     }
   ],
   "history": [
@@ -29183,6 +29194,21 @@
       "newCls": "5类",
       "oldNo": "",
       "newNo": "2702050146",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
+      "related": ""
+    },
+    {
+      "id": "2702040144",
+      "date": "2026-12-09",
+      "type": "新增",
+      "oldCampus": "星耀校区",
+      "oldCls": "4类",
+      "newCampus": "星耀校区",
+      "newCls": "4类",
+      "oldNo": "",
+      "newNo": "2702040144",
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "学生管理新增并自动赋号",
