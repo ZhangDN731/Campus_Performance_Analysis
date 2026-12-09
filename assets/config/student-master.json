@@ -10139,6 +10139,17 @@
       "enrollDate": "2026-12-09",
       "lastChange": "2026-12-09",
       "remark": ""
+    },
+    {
+      "id": "2702040147",
+      "no": "2702040147",
+      "name": "明正晖",
+      "campus": "星耀校区",
+      "cls": "4类",
+      "status": "在读",
+      "enrollDate": "2026-12-09",
+      "lastChange": "2026-12-09",
+      "remark": ""
     }
   ],
   "history": [
@@ -29324,6 +29335,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→作废；错误",
+      "related": ""
+    },
+    {
+      "id": "2702040147",
+      "date": "2026-12-09",
+      "type": "新增",
+      "oldCampus": "星耀校区",
+      "oldCls": "4类",
+      "newCampus": "星耀校区",
+      "newCls": "4类",
+      "oldNo": "",
+      "newNo": "2702040147",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
       "related": ""
     }
   ]
