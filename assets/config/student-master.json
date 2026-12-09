@@ -10095,6 +10095,17 @@
       "enrollDate": "2026-12-07",
       "lastChange": "2026-12-07",
       "remark": ""
+    },
+    {
+      "id": "2702050146",
+      "no": "2702050146",
+      "name": "魏馨雨格",
+      "campus": "星耀校区",
+      "cls": "5类",
+      "status": "在读",
+      "enrollDate": "2026-12-09",
+      "lastChange": "2026-12-09",
+      "remark": ""
     }
   ],
   "history": [
@@ -29160,6 +29171,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→转出；转校区",
+      "related": ""
+    },
+    {
+      "id": "2702050146",
+      "date": "2026-12-09",
+      "type": "新增",
+      "oldCampus": "星耀校区",
+      "oldCls": "5类",
+      "newCampus": "星耀校区",
+      "newCls": "5类",
+      "oldNo": "",
+      "newNo": "2702050146",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
       "related": ""
     }
   ]
