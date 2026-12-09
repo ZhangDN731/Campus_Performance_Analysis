@@ -8518,9 +8518,9 @@
       "name": "明正辉",
       "campus": "星耀校区",
       "cls": "4类",
-      "status": "在读",
+      "status": "作废",
       "enrollDate": "",
-      "lastChange": "2026-11-28",
+      "lastChange": "2026-12-09",
       "remark": "首次赋号（原表无考号）"
     },
     {
@@ -29309,6 +29309,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "学生管理新增并自动赋号",
+      "related": ""
+    },
+    {
+      "id": "2702040143",
+      "date": "2026-12-09",
+      "type": "状态变更",
+      "oldCampus": "星耀校区",
+      "oldCls": "4类",
+      "newCampus": "星耀校区",
+      "newCls": "4类",
+      "oldNo": "2702040143",
+      "newNo": "2702040143",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "在读→作废；错误",
       "related": ""
     }
   ]
