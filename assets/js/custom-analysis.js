@@ -145,14 +145,9 @@
     });
   }
 
-  /* 顺序加载，避免多个重校区页同时解析导致卡顿 */
+  /* 并发加载各校区，每个 iframe 取到数据后立即销毁，不长时间占用重页面 */
   function loadAllCampuses() {
-    var names = Object.keys(PAGES);
-    var chain = Promise.resolve();
-    names.forEach(function (name) {
-      chain = chain.then(function () { return loadCampusState(name); });
-    });
-    return chain;
+    return Promise.allSettled(Object.keys(PAGES).map(loadCampusState));
   }
 
   /* ---------- 模块一：筛选与聚合 ---------- */
