@@ -91,8 +91,9 @@ h1 .accent{
 .ov-tool-sub{font-size:.68rem;color:var(--text-muted)}
 .ov-clock .ov-time{font-size:clamp(1.25rem,2.5vw,1.75rem);font-weight:800;line-height:1.15;color:var(--primary-darker);font-variant-numeric:tabular-nums}
 .ov-clock .ov-sub{font-size:1rem;font-weight:800;color:#475569;letter-spacing:.4px;margin-top:6px}
-.ov-version .ov-ver{font-size:clamp(1.02rem,1.65vw,1.28rem);font-weight:800;line-height:1.15;letter-spacing:.2px;color:var(--primary-darker);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ov-version .ov-sub{letter-spacing:.8px}
+.ov-custom{cursor:default}
+.ov-custom:hover{border-color:rgba(8,145,178,.3);box-shadow:var(--shadow-m)}
+.ov-clock .ov-ver-sub{font-size:.72rem;font-weight:700;color:var(--text-muted);letter-spacing:.3px;margin-top:4px}
 .ov-label{
   font-size:.7rem;font-weight:800;letter-spacing:1px;color:var(--text-muted);
   text-transform:uppercase;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -280,15 +281,16 @@ h1 .accent{
       <div class="ov-tool-text">大类信息</div>
       <div class="ov-tool-sub">分数线 · 计划 · 一分一档</div>
     </a>
-    <div class="ov-card ov-version" title="河北尚学单招成绩分析系统 1.0.261201 · zhang 制作">
-      <div class="ov-label">当前版本</div>
-      <div class="ov-value ov-ver">1.0.261201</div>
-      <div class="ov-sub">zhang 制作</div>
+    <div class="ov-card ov-tool ov-custom" title="自定义分析（功能稍后上线）">
+      <div class="ov-tool-icon">🧪</div>
+      <div class="ov-tool-text">自定义分析</div>
+      <div class="ov-tool-sub">功能稍后上线</div>
     </div>
     <div class="ov-card ov-clock">
       <div class="ov-label">当前时间</div>
       <div class="ov-time" id="ovNow">—</div>
       <div class="ov-sub" id="ovNowSub">正在校准…</div>
+      <div class="ov-sub ov-ver-sub" id="ovNowVer">版本 1.0.261201</div>
     </div>
     <a href="pages/帮助.html" class="ov-card ov-tool">
       <div class="ov-tool-icon">❓</div>
@@ -695,14 +697,17 @@ async function loadCampus(c) {
 
 /* ===== 实时时间（首页当前时间卡） ===== */
 (function () {
+  const VERSION = '1.0.261201';
   const now = $('ovNow');
   const nowSub = $('ovNowSub');
+  const ver = $('ovNowVer');
   const p = n => String(n).padStart(2, '0');
   const wd = ['周日','周一','周二','周三','周四','周五','周六'];
   function tick() {
     const d = new Date();
     if (now) now.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
     if (nowSub) nowSub.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd[d.getDay()];
+    if (ver) ver.textContent = '版本 ' + VERSION;
   }
   tick();
   setInterval(tick, 1000);
