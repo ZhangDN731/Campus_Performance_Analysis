@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>自定义分析 · 尚学单招成绩分析系统</title>
+<meta name="description" content="多校区联合自定义查询与单次本地成绩快速分析。">
+<style>
+:root{
+  --primary:#4f46e5;--primary-dark:#4338ca;--accent:#06b6d4;
+  --text-main:#0f172a;--text-sub:#334155;--text-muted:#64748b;
+  --up:#16a34a;--down:#dc2626;--warn:#d97706;
+  --glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.9);
+  --stroke:rgba(255,255,255,.72);--stroke-soft:rgba(15,23,42,.08);
+  --shadow-s:0 2px 10px rgba(15,23,42,.05);--shadow-m:0 8px 30px rgba(15,23,42,.08);
+  --radius:18px;--radius-s:12px;--blur:saturate(180%) blur(20px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  min-height:100vh;min-height:100dvh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--text-main);background:#eef2f9;
+  padding:clamp(16px,3vw,36px) clamp(14px,2.5vw,28px) clamp(24px,3vw,40px);
+  -webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 12% 8%, rgba(99,102,241,.20), transparent 62%),
+    radial-gradient(820px 560px at 88% 12%, rgba(6,182,212,.18), transparent 60%),
+    linear-gradient(160deg,#f4f7fd 0%,#eaeff8 45%,#f2f5fb 100%);
+  background-attachment:fixed;
+}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-muted);text-decoration:none;margin-bottom:14px}
+.back-link:hover{color:var(--primary-dark)}
+.page-header{text-align:center;margin-bottom:22px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:99px;margin-bottom:12px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--stroke);box-shadow:var(--shadow-s);font-size:.72rem;font-weight:800;letter-spacing:1.6px;color:var(--primary-dark)}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+h1{font-size:clamp(1.4rem,4vw,2.1rem);font-weight:800;letter-spacing:-.8px;margin-bottom:8px}
+h1 .accent{background:linear-gradient(120deg,var(--primary) 0%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-sub{font-size:clamp(.78rem,1.5vw,.9rem);color:var(--text-muted)}
+
+/* 模块切换 */
+.mod-tabs{display:flex;gap:10px;justify-content:center;margin:20px 0 18px;flex-wrap:wrap}
+.mod-tab{border:1px solid var(--stroke-soft);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:14px;padding:12px 20px;cursor:pointer;font-weight:800;font-size:.9rem;color:var(--text-sub);display:flex;flex-direction:column;gap:3px;min-width:230px;align-items:center;text-align:center;transition:.15s}
+.mod-tab small{font-weight:500;font-size:.72rem;color:var(--text-muted)}
+.mod-tab.active{border-color:var(--primary);background:linear-gradient(120deg,rgba(99,102,241,.12),rgba(6,182,212,.10));color:var(--primary-dark);box-shadow:var(--shadow-m)}
+
+.card{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow-m);padding:18px}
+.card + .card{margin-top:16px}
+.card-title{font-size:1rem;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card-title .bar{width:4px;height:16px;border-radius:3px;background:linear-gradient(180deg,var(--primary),var(--accent))}
+.card-desc{font-size:.76rem;color:var(--text-muted);margin-bottom:14px}
+
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.filter-block{border:1px solid var(--stroke-soft);border-radius:var(--radius-s);padding:13px}
+.filter-block h3{font-size:.82rem;font-weight:800;color:var(--text-sub);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.filter-block h3 .link-btn{font-size:.7rem;font-weight:700;color:var(--primary);background:none;border:0;cursor:pointer}
+.check-list{display:flex;flex-wrap:wrap;gap:7px;max-height:220px;overflow:auto;padding-right:2px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--stroke-soft);background:#f8fafc;border-radius:9px;padding:5px 10px;font-size:.76rem;color:var(--text-sub);cursor:pointer;user-select:none}
+.chip input{accent-color:var(--primary);margin:0}
+.chip:has(input:checked){border-color:var(--primary);background:#eef2ff;color:var(--primary-dark);font-weight:700}
+.campus-group{margin-bottom:12px}
+.campus-group:last-child{margin-bottom:0}
+.campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.82rem;color:var(--text-main)}
+.campus-group .cls-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-left:18px}
+
+.ctrl-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px}
+.ctrl-item{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--text-sub)}
+.ctrl-item label{font-weight:700}
+.ctrl-item input[type=number]{width:74px;border:1px solid #cbd5e1;border-radius:9px;padding:7px 9px;font-size:.82rem;outline:none}
+.ctrl-item input[type=number]:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.13)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:12px;padding:11px 22px;font-weight:800;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:linear-gradient(120deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.3)}
+.btn-ghost{background:#f1f5f9;color:var(--text-sub)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* 文件上传 */
+.dropzone{border:2px dashed #c7d2fe;border-radius:var(--radius-s);padding:26px 18px;text-align:center;cursor:pointer;background:#f8faff;transition:.15s}
+.dropzone.hover{border-color:var(--primary);background:#eef2ff}
+.dropzone .dz-icon{font-size:1.8rem}
+.dropzone .dz-title{font-weight:800;margin:6px 0 3px;font-size:.9rem}
+.dropzone .dz-desc{font-size:.74rem;color:var(--text-muted)}
+.dropzone .dz-file{margin-top:8px;font-size:.8rem;color:var(--primary-dark);font-weight:700}
+.note{font-size:.7rem;color:var(--text-muted);margin-top:8px}
+
+/* 结果区 */
+.summary-bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.stat-chip{background:#f8fafc;border:1px solid var(--stroke-soft);border-radius:12px;padding:10px 14px;min-width:130px}
+.stat-chip .k{font-size:.68rem;color:var(--text-muted);font-weight:700}
+.stat-chip .v{font-size:1.05rem;font-weight:800;color:var(--text-main)}
+
+.res-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.res-tab{border:1px solid var(--stroke-soft);background:#f8fafc;border-radius:11px;padding:8px 14px;font-size:.78rem;font-weight:700;color:var(--text-sub);cursor:pointer}
+.res-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.res-body{min-height:120px}
+.empty{padding:34px 16px;text-align:center;color:var(--text-muted);font-size:.85rem}
+
+.table-wrap{overflow:auto;border:1px solid var(--stroke-soft);border-radius:var(--radius-s);max-height:56vh}
+table.grid{width:100%;border-collapse:collapse;font-size:.76rem}
+table.grid th{position:sticky;top:0;background:#f5f3ff;color:var(--primary-dark);padding:8px 9px;border-bottom:1px solid #ddd6fe;white-space:nowrap;font-weight:800}
+table.grid td{padding:7px 9px;border-bottom:1px solid #f1f5f9;text-align:center;white-space:nowrap}
+table.grid td.l{text-align:left}
+table.grid tr:hover td{background:#fafaff}
+table.grid .total-cell{font-weight:800;color:var(--text-main)}
+.tag{display:inline-block;border-radius:7px;padding:1px 8px;font-size:.7rem;font-weight:700}
+.tag.green{background:#dcfce7;color:#16a34a}
+.tag.amber{background:#fef3c7;color:#d97706}
+.tag.red{background:#fee2e2;color:#dc2626}
+.tag.indigo{background:#e0e7ff;color:#4338ca}
+.tag.gray{background:#f1f5f9;color:#64748b}
+.muted{color:var(--text-muted)}
+.good{color:var(--up);font-weight:700}
+.bad{color:var(--down);font-weight:700}
+.avg-row td{background:#f8fafc;font-weight:800}
+
+@media(max-width:760px){
+  .mod-tab{min-width:100%}
+  .filter-grid{grid-template-columns:1fr}
+  table.grid{font-size:.7rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="../index.html">← 返回首页</a>
+  <div class="page-header">
+    <div class="eyebrow"><span class="dot"></span>自定义分析</div>
+    <h1><span class="accent">多校区联合查询</span> 与单次快速分析</h1>
+    <div class="page-sub">按校区、班级、考试范围自由组合，输出达标率、平均分、四线达标与学习目标预估</div>
+  </div>
+
+  <div class="mod-tabs" id="modTabs">
+    <button type="button" class="mod-tab active" data-mod="joint">🏫 多校区联合自定义查询<small>选择校区 / 班级 / 考试，联合统计现有全部核心分析</small></button>
+    <button type="button" class="mod-tab" data-mod="quick">📄 单次快速查询<small>本地导入一份成绩文件，立即出达标率与预估目标（文件不上传服务器）</small></button>
+  </div>
+
+  <!-- 模块一：联合查询 -->
+  <section id="panelJoint">
+    <div class="card">
+      <div class="card-title"><span class="bar"></span>查询范围选择</div>
+      <div class="card-desc">勾选需要纳入分析的校区、班级与考试；未勾选的内容不会参与统计。</div>
+      <div class="filter-grid">
+        <div class="filter-block">
+          <h3>校区 / 班级 <button type="button" class="link-btn" id="jointAllCls">全选班级</button></h3>
+          <div id="jointCampusList" class="check-list"><div class="empty">正在读取各校区成绩…</div></div>
+        </div>
+        <div class="filter-block">
+          <h3>考试时间 <button type="button" class="link-btn" id="jointAllExam">全选考试</button></h3>
+          <div id="jointExamList" class="check-list"><div class="empty">等待校区数据加载…</div></div>
+        </div>
+        <div class="filter-block">
+          <h3>预估参考大类（可多选）</h3>
+          <div id="jointGoalCats" class="check-list"></div>
+          <div class="note">仅作用于「预估学习目标」；不选时按班级自身大类预估。</div>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-item"><label>最低达标线</label><input type="number" id="jointMinPct" value="60" min="0" max="100">%（满分占比）</div>
+        <div class="ctrl-item"><label>标准达标线</label><input type="number" id="jointStdPct" value="80" min="0" max="100">%（满分占比）</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="jointRun">🚀 开始联合分析</button>
+        <button type="button" class="btn btn-ghost" id="jointReset">清空选择</button>
+      </div>
+    </div>
+    <div id="jointResult"></div>
+  </section>
+
+  <!-- 模块二：单次快速查询 -->
+  <section id="panelQuick" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="bar"></span>导入本地成绩文件</div>
+      <div class="card-desc">文件仅在本机浏览器内解析，不会上传到 GitHub 或任何服务器；格式与校区周测成绩表一致（.xlsx）。</div>
+      <div class="dropzone" id="quickDrop">
+        <div class="dz-icon">📂</div>
+        <div class="dz-title">点击选择或拖拽成绩文件到此处</div>
+        <div class="dz-desc">支持 .xlsx，工作表内可包含多个班级</div>
+        <div class="dz-file" id="quickFileName"></div>
+        <input type="file" id="quickFile" accept=".xlsx" style="display:none">
+      </div>
+      <div class="filter-grid" style="margin-top:16px">
+        <div class="filter-block">
+          <h3>预估参考大类（单选）</h3>
+          <select id="quickCat" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-size:.85rem;outline:none"></select>
+          <div class="note">用于「预估学习目标」对照；班级名能识别大类时也可自动匹配。</div>
+        </div>
+        <div class="filter-block">
+          <h3>达标线口径</h3>
+          <div class="ctrl-item"><label>最低达标线</label><input type="number" id="quickMinPct" value="60" min="0" max="100">%</div>
+          <div class="ctrl-item" style="margin-top:8px"><label>标准达标线</label><input type="number" id="quickStdPct" value="80" min="0" max="100">%</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="quickRun" disabled>🚀 开始快速分析</button>
+      </div>
+    </div>
+    <div id="quickResult"></div>
+  </section>
+</div>
+
+<script src="../assets/data/data_2026.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/custom-analysis.js?v=1"></script>
+</body>
+</html>
