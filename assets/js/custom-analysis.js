@@ -96,7 +96,7 @@
     return set;
   }
 
-  /* ---------- 校区数据读取（隐藏 iframe） ---------- */
+  /* ---------- 校区数据读取（隐藏 iframe，取到即销毁，避免重页面长期占用） ---------- */
   var frameHost = null;
   function ensureHost() {
     if (frameHost) return frameHost;
@@ -105,32 +105,54 @@
     document.body.appendChild(frameHost);
     return frameHost;
   }
+  function destroyFrame(iframe) {
+    try { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); } catch (e) {}
+  }
   function loadCampusState(campus) {
     if (catalog[campus]) return Promise.resolve(catalog[campus]);
     return new Promise(function (resolve) {
       var page = PAGES[campus];
       if (!page) { catalog[campus] = null; resolve(null); return; }
       var iframe = document.createElement('iframe');
-      iframe.style.cssText = 'width:1200px;height:900px;border:0';
+      iframe.style.cssText = 'width:1200px;height:900px;border:0;position:fixed;left:-10000px;top:0;visibility:hidden';
       iframe.src = page;
       ensureHost().appendChild(iframe);
       var started = Date.now();
+      var loadedAt = 0;
+      var done = false;
+      function finish(cat) {
+        if (done) return;
+        done = true;
+        clearInterval(timer);
+        destroyFrame(iframe);
+        catalog[campus] = cat;
+        resolve(cat);
+      }
+      iframe.addEventListener('load', function () { loadedAt = Date.now(); });
       var timer = setInterval(function () {
         var w = iframe.contentWindow;
         var st = w && w.state;
-        if (st && st.examList && st.examList.length) {
-          clearInterval(timer);
-          catalog[campus] = {
-            state: st,
-            classNames: Object.keys(st.classes || {}),
-            exams: st.examList.slice()
-          };
-          resolve(catalog[campus]);
+        var clsN = st && st.classes ? Object.keys(st.classes).length : 0;
+        var exN = st && st.examList ? st.examList.length : 0;
+        if (st && (clsN > 0 || exN > 0)) {
+          finish({ state: st, classNames: Object.keys(st.classes || {}), exams: st.examList.slice() });
           return;
         }
-        if (Date.now() - started > 8000) { clearInterval(timer); catalog[campus] = null; resolve(null); }
-      }, 400);
+        /* 页面已加载且短时间内仍无成绩（占位校区），直接判空，不空等 */
+        var settled = loadedAt && (Date.now() - loadedAt > 1500);
+        if ((settled && st) || Date.now() - started > 20000) { finish(null); }
+      }, 300);
     });
+  }
+
+  /* 顺序加载，避免多个重校区页同时解析导致卡顿 */
+  function loadAllCampuses() {
+    var names = Object.keys(PAGES);
+    var chain = Promise.resolve();
+    names.forEach(function (name) {
+      chain = chain.then(function () { return loadCampusState(name); });
+    });
+    return chain;
   }
 
   /* ---------- 模块一：筛选与聚合 ---------- */
@@ -143,24 +165,24 @@
       var campus = g.getAttribute('data-campus');
       var campusOn = g.querySelector('.campus-head input').checked;
       var cls = Array.prototype.slice.call(g.querySelectorAll('.cls-list input:checked')).map(function (i) { return i.value; });
-      campuses.push({ campus: campus, campusOn: campusOn, cls: cls });
+      var exams = Array.prototype.slice.call(g.querySelectorAll('.exam-list input:checked')).map(function (i) { return i.value; });
+      campuses.push({ campus: campus, campusOn: campusOn, cls: cls, exams: exams });
     });
-    var exams = readChecked('#jointExamList input');
     var cats = readChecked('#jointGoalCats input');
-    return { campuses: campuses, exams: exams, cats: cats };
+    return { campuses: campuses, cats: cats };
   }
 
   function buildJointPool(sel) {
     var rows = [];
     sel.campuses.forEach(function (cg) {
-      if (!cg.campusOn || !cg.cls.length || !catalog[cg.campus]) return;
+      if (!cg.campusOn || !cg.cls.length || !cg.exams.length || !catalog[cg.campus]) return;
       var st = catalog[cg.campus].state;
       cg.cls.forEach(function (cls) {
         var classObj = st.classes[cls];
         if (!classObj || !classObj.students) return;
         Object.keys(classObj.students).forEach(function (name) {
           var stu = classObj.students[name];
-          sel.exams.forEach(function (exam) {
+          cg.exams.forEach(function (exam) {
             var row = stu && stu[exam];
             if (!row || typeof row !== 'object') return;
             var scores = {};
@@ -177,6 +199,18 @@
     });
     assignRank(rows);
     return rows;
+  }
+
+  /* 汇总各校区已勾选考试，保持目录顺序 */
+  function unionSelectedExams(sel) {
+    var order = [];
+    Object.keys(catalog).forEach(function (c) {
+      if (!catalog[c]) return;
+      catalog[c].exams.forEach(function (e) { if (order.indexOf(e) < 0) order.push(e); });
+    });
+    var picked = {};
+    sel.campuses.forEach(function (cg) { cg.exams.forEach(function (e) { picked[e] = 1; }); });
+    return order.filter(function (e) { return picked[e]; });
   }
 
   function assignRank(rows) {
@@ -410,23 +444,18 @@
       var group = document.createElement('div');
       group.className = 'campus-group';
       group.setAttribute('data-campus', campus);
-      var classes = cat ? cat.classNames : [];
+      var classes = cat.classNames;
       var clsHtml = classes.map(function (cls) {
         return '<label class="chip"><input type="checkbox" value="' + esc(cls) + '" checked> ' + esc(cls) + '</label>';
       }).join('');
-      group.innerHTML = '<div class="campus-head"><input type="checkbox" class="campus-check" checked> <span>' + esc(campus) + '</span><span class="muted" style="font-weight:500">（' + classes.length + ' 班）</span></div>' +
-        '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>';
+      var examHtml = cat.exams.map(function (e) {
+        return '<label class="chip"><input type="checkbox" value="' + esc(e) + '" checked> ' + esc(e) + '</label>';
+      }).join('');
+      group.innerHTML = '<div class="campus-head"><input type="checkbox" class="campus-check" checked> <span>' + esc(campus) + '</span><span class="muted" style="font-weight:500">（' + classes.length + ' 班 · ' + cat.exams.length + ' 次考试）</span></div>' +
+        '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>' +
+        '<div class="exam-list"><span class="exam-label">考试：</span>' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div>';
       list.appendChild(group);
     });
-
-    var examSet = [];
-    Object.keys(catalog).forEach(function (c) {
-      if (catalog[c]) catalog[c].exams.forEach(function (e) { if (examSet.indexOf(e) < 0) examSet.push(e); });
-    });
-    var examBox = document.getElementById('jointExamList');
-    examBox.innerHTML = examSet.length ? examSet.map(function (e) {
-      return '<label class="chip"><input type="checkbox" value="' + esc(e) + '" checked> ' + esc(e) + '</label>';
-    }).join('') : '<div class="empty">暂无考试记录</div>';
 
     var catBox = document.getElementById('jointGoalCats');
     catBox.innerHTML = catList().map(function (c) {
@@ -436,9 +465,11 @@
 
   function jointRun() {
     var sel = jointSelected();
-    if (!sel.exams.length) { alert('请至少勾选一个考试时间。'); return; }
+    var hasAny = sel.campuses.some(function (cg) { return cg.campusOn && cg.cls.length && cg.exams.length; });
+    if (!hasAny) { alert('请至少勾选一个校区，且勾选其班级与考试时间。'); return; }
     jointPool = buildJointPool(sel);
-    renderResult('jointResult', jointPool, sel.exams, { ctx: 'joint', cats: sel.cats, minPct: document.getElementById('jointMinPct').value, stdPct: document.getElementById('jointStdPct').value });
+    var exams = unionSelectedExams(sel);
+    renderResult('jointResult', jointPool, exams, { ctx: 'joint', cats: sel.cats, minPct: document.getElementById('jointMinPct').value, stdPct: document.getElementById('jointStdPct').value });
   }
 
   /* ---------- 模块二：本地文件解析 ---------- */
@@ -502,17 +533,24 @@
     document.getElementById('jointAllCls').addEventListener('click', function () {
       document.querySelectorAll('#jointCampusList .cls-list input').forEach(function (i) { i.checked = true; });
     });
+    document.getElementById('jointNoneCls').addEventListener('click', function () {
+      document.querySelectorAll('#jointCampusList .cls-list input').forEach(function (i) { i.checked = false; });
+    });
     document.getElementById('jointAllExam').addEventListener('click', function () {
-      document.querySelectorAll('#jointExamList input').forEach(function (i) { i.checked = true; });
+      document.querySelectorAll('#jointCampusList .exam-list input').forEach(function (i) { i.checked = true; });
+    });
+    document.getElementById('jointNoneExam').addEventListener('click', function () {
+      document.querySelectorAll('#jointCampusList .exam-list input').forEach(function (i) { i.checked = false; });
     });
     document.getElementById('jointCampusList').addEventListener('change', function (e) {
       if (e.target.classList.contains('campus-check')) {
         var g = e.target.closest('.campus-group');
         g.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = e.target.checked; });
+        g.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = e.target.checked; });
       }
     });
     document.getElementById('jointReset').addEventListener('click', function () {
-      document.querySelectorAll('#jointCampusList input, #jointExamList input, #jointGoalCats input').forEach(function (i) { i.checked = false; });
+      document.querySelectorAll('#jointCampusList input, #jointGoalCats input').forEach(function (i) { i.checked = false; });
       document.getElementById('jointResult').innerHTML = '';
     });
     document.getElementById('jointRun').addEventListener('click', jointRun);
@@ -563,9 +601,13 @@
     });
     document.getElementById('quickRun').addEventListener('click', quickRun);
 
-    /* 加载各校区 state（单个失败不阻塞整体） */
-    Promise.allSettled(Object.keys(PAGES).map(loadCampusState)).then(function () {
+    /* 顺序加载各校区 state（单个失败不阻塞整体），完成后渲染筛选区 */
+    loadAllCampuses().then(function () {
       buildJointFilters();
+      var empty = document.getElementById('jointCampusList');
+      if (!empty.querySelector('.campus-group')) {
+        empty.innerHTML = '<div class="empty">各校区成绩暂未加载成功，请检查网络后刷新重试。</div>';
+      }
     }).catch(function (e) {
       console.error('自定义分析：校区数据加载失败', e);
     });

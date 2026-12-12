@@ -59,14 +59,18 @@ h1 .accent{background:linear-gradient(120deg,var(--primary) 0%,var(--accent) 100
 .filter-block{border:1px solid var(--stroke-soft);border-radius:var(--radius-s);padding:13px}
 .filter-block h3{font-size:.82rem;font-weight:800;color:var(--text-sub);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .filter-block h3 .link-btn{font-size:.7rem;font-weight:700;color:var(--primary);background:none;border:0;cursor:pointer}
+.link-group{display:inline-flex;gap:8px;flex-wrap:wrap}
 .check-list{display:flex;flex-wrap:wrap;gap:7px;max-height:220px;overflow:auto;padding-right:2px}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--stroke-soft);background:#f8fafc;border-radius:9px;padding:5px 10px;font-size:.76rem;color:var(--text-sub);cursor:pointer;user-select:none}
 .chip input{accent-color:var(--primary);margin:0}
 .chip:has(input:checked){border-color:var(--primary);background:#eef2ff;color:var(--primary-dark);font-weight:700}
-.campus-group{margin-bottom:12px}
+.campus-group{margin-bottom:14px;width:100%}
 .campus-group:last-child{margin-bottom:0}
 .campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.82rem;color:var(--text-main)}
 .campus-group .cls-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-left:18px}
+.campus-group .exam-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;padding-left:18px}
+.campus-group .exam-label{font-size:.7rem;color:var(--text-muted);font-weight:700}
+.campus-group .exam-list .chip{font-size:.72rem;background:#f1f5f9}
 
 .ctrl-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px}
 .ctrl-item{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--text-sub)}
@@ -146,12 +150,15 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
       <div class="card-desc">勾选需要纳入分析的校区、班级与考试；未勾选的内容不会参与统计。</div>
       <div class="filter-grid">
         <div class="filter-block">
-          <h3>校区 / 班级 <button type="button" class="link-btn" id="jointAllCls">全选班级</button></h3>
+          <h3>校区 / 班级 / 考试
+            <span class="link-group">
+              <button type="button" class="link-btn" id="jointAllCls">全选班级</button>
+              <button type="button" class="link-btn" id="jointNoneCls">全清班级</button>
+              <button type="button" class="link-btn" id="jointAllExam">全选考试</button>
+              <button type="button" class="link-btn" id="jointNoneExam">全清考试</button>
+            </span>
+          </h3>
           <div id="jointCampusList" class="check-list"><div class="empty">正在读取各校区成绩…</div></div>
-        </div>
-        <div class="filter-block">
-          <h3>考试时间 <button type="button" class="link-btn" id="jointAllExam">全选考试</button></h3>
-          <div id="jointExamList" class="check-list"><div class="empty">等待校区数据加载…</div></div>
         </div>
         <div class="filter-block">
           <h3>预估参考大类（可多选）</h3>
@@ -207,6 +214,6 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script src="../assets/js/common.js"></script>
-<script src="../assets/js/custom-analysis.js?v=1"></script>
+<script src="../assets/js/custom-analysis.js?v=2"></script>
 </body>
 </html>
