@@ -846,6 +846,14 @@
   }
 
   /* ---------- 模块一 UI ---------- */
+  function examToggleLabel(group) {
+    var box = group.querySelector('[data-exam-toggle]');
+    if (!box) return;
+    var inputs = group.querySelectorAll('.exam-list input');
+    var n = inputs.length, on = group.querySelectorAll('.exam-list input:checked').length;
+    var state = on === 0 ? '未选' : on === n ? '已全选' : '已选 ' + on + ' 次';
+    box.innerHTML = '考试（' + n + ' 次，' + state + '）<span class="arrow">▾</span>';
+  }
   function buildJointFilters() {
     var list = document.getElementById('jointCampusList');
     list.innerHTML = '';
@@ -862,10 +870,15 @@
       var examHtml = cat.exams.map(function (e) {
         return '<label class="chip"><input type="checkbox" value="' + esc(e) + '" checked> ' + esc(e) + '</label>';
       }).join('');
-      group.innerHTML = '<div class="campus-head"><input type="checkbox" class="campus-check" checked> <span>' + esc(campus) + '</span><span class="muted" style="font-weight:500">（' + classes.length + ' 班 · ' + cat.exams.length + ' 次考试）</span></div>' +
-        '<div class="campus-cols">' +
-          '<div class="campus-col cls-col"><span class="col-label">班级</span><div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div></div>' +
-          '<div class="campus-col exam-col"><span class="col-label">考试</span><div class="exam-list">' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div></div>' +
+      group.innerHTML = '<div class="campus-head">' +
+          '<input type="checkbox" class="campus-check" checked> <span class="campus-name">' + esc(campus) + '</span>' +
+          '<span class="muted" style="font-weight:500">（' + classes.length + ' 班 · ' + cat.exams.length + ' 次考试）</span>' +
+          '<div class="campus-actions"><button type="button" class="btn-mini" data-act="clsAll">全选</button><button type="button" class="btn-mini" data-act="clsNone">清空</button></div>' +
+        '</div>' +
+        '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>' +
+        '<div class="exam-toggle">' +
+          '<button type="button" class="exam-toggle-btn" data-exam-toggle aria-expanded="false">考试（' + cat.exams.length + ' 次，已全选）<span class="arrow">▾</span></button>' +
+          '<div class="exam-list" hidden>' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div>' +
         '</div>';
       list.appendChild(group);
     });
@@ -951,27 +964,55 @@
     });
 
     /* 联合筛选快捷按钮 */
+    var campusList = document.getElementById('jointCampusList');
+    function refreshAllExamLabels() {
+      campusList.querySelectorAll('.campus-group').forEach(examToggleLabel);
+    }
     document.getElementById('jointAllCls').addEventListener('click', function () {
-      document.querySelectorAll('#jointCampusList .cls-list input').forEach(function (i) { i.checked = true; });
+      campusList.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = true; });
     });
     document.getElementById('jointNoneCls').addEventListener('click', function () {
-      document.querySelectorAll('#jointCampusList .cls-list input').forEach(function (i) { i.checked = false; });
+      campusList.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = false; });
     });
     document.getElementById('jointAllExam').addEventListener('click', function () {
-      document.querySelectorAll('#jointCampusList .exam-list input').forEach(function (i) { i.checked = true; });
+      campusList.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = true; });
+      refreshAllExamLabels();
     });
     document.getElementById('jointNoneExam').addEventListener('click', function () {
-      document.querySelectorAll('#jointCampusList .exam-list input').forEach(function (i) { i.checked = false; });
+      campusList.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = false; });
+      refreshAllExamLabels();
     });
-    document.getElementById('jointCampusList').addEventListener('change', function (e) {
+    campusList.addEventListener('click', function (e) {
+      var actBtn = e.target.closest('[data-act]');
+      if (actBtn) {
+        var g = actBtn.closest('.campus-group');
+        var on = actBtn.dataset.act === 'clsAll';
+        g.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = on; });
+        return;
+      }
+      var toggleBtn = e.target.closest('[data-exam-toggle]');
+      if (toggleBtn) {
+        var list = toggleBtn.closest('.exam-toggle').querySelector('.exam-list');
+        var hidden = list.hasAttribute('hidden');
+        if (hidden) list.removeAttribute('hidden'); else list.setAttribute('hidden', '');
+        toggleBtn.setAttribute('aria-expanded', hidden ? 'true' : 'false');
+        toggleBtn.classList.toggle('open', hidden);
+      }
+    });
+    campusList.addEventListener('change', function (e) {
       if (e.target.classList.contains('campus-check')) {
         var g = e.target.closest('.campus-group');
         g.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = e.target.checked; });
         g.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = e.target.checked; });
+        examToggleLabel(g);
+      } else if (e.target.closest('.exam-list')) {
+        examToggleLabel(e.target.closest('.campus-group'));
       }
     });
     document.getElementById('jointReset').addEventListener('click', function () {
-      document.querySelectorAll('#jointCampusList input, #jointGoalCats input').forEach(function (i) { i.checked = false; });
+      campusList.querySelectorAll('input').forEach(function (i) { i.checked = false; });
+      document.querySelectorAll('#jointGoalCats input').forEach(function (i) { i.checked = false; });
+      refreshAllExamLabels();
       document.getElementById('jointResult').innerHTML = '';
     });
     document.getElementById('jointRun').addEventListener('click', jointRun);
