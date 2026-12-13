@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>自定义分析 · 尚学单招成绩分析系统</title>
 <meta name="description" content="多校区联合自定义查询与单次本地成绩快速分析。">
-<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=13">
+<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=14">
 <style>
 :root{
   --primary:#4f46e5;--primary-dark:#4338ca;--primary-darker:#3730a3;--accent:#06b6d4;--accent-dark:#0891b2;
@@ -199,15 +199,9 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
   <section id="panelJoint">
     <div class="status-bar">
       <div class="global-select-block">
-        <span class="global-select-label">校区 / 班级 / 考试：</span>
+        <span class="global-select-label">校区 / 班级：</span>
         <div class="global-checkbox-group">
           <div id="jointCampusList" class="campus-list"><div class="empty">正在读取各校区成绩…</div></div>
-        </div>
-        <div class="group-actions">
-          <button type="button" class="btn-mini" id="jointAllCls">全选班级</button>
-          <button type="button" class="btn-mini" id="jointNoneCls">全清班级</button>
-          <button type="button" class="btn-mini" id="jointAllExam">全选考试</button>
-          <button type="button" class="btn-mini" id="jointNoneExam">全清考试</button>
         </div>
       </div>
       <div class="global-select-block">
@@ -267,6 +261,6 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script src="../assets/js/common.js"></script>
-<script src="../assets/js/custom-analysis.js?v=13"></script>
+<script src="../assets/js/custom-analysis.js?v=14"></script>
 </body>
 </html>
