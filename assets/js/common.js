@@ -364,7 +364,8 @@
      两条口径各算一遍，最终位次取中间（平均）：
        口径① 排名等比放大：班/大类排名 ÷ 人数 × 全省 N
        口径② 分数折算到一分一档同口径后查位次
-     可达院校按 保/稳/冲 分层，默认展示最稳妥一所，其余进“更多”。 */
+     可达院校按 保/稳/冲 分层，每档只精选一所：公办优先、分数最贴预估分；
+     picks = { 保, 稳, 冲 }，school 为默认主推（稳 → 保 → 冲）。 */
   function buildProjection(cid, classRank, n, totalScore, totalMax) {
     var N = totalPopulation(cid);
     var yy = global.DANZHAO_DATA_2026[cid] && global.DANZHAO_DATA_2026[cid].yifenyidang;
@@ -416,21 +417,29 @@
         gap: gap
       });
     });
-    var tierOrder = { '保': 0, '稳': 1, '冲': 2 };
-    matches.sort(function (a, b) {
-      if (tierOrder[a.tier] !== tierOrder[b.tier]) return tierOrder[a.tier] - tierOrder[b.tier];
-      return b.minScore - a.minScore;
-    });
+    /* 按档分组 */
+    var groups = { '保': [], '稳': [], '冲': [] };
+    matches.forEach(function (m) { groups[m.tier].push(m); });
 
-    /* 默认展示：最稳妥一所 —— 保档优先取投档分最低（兜底），无保取稳档最低，再无取冲档最高 */
+    /* 每档只精选 1 所：公办优先；保底/稳妥取分差最小（最贴预估分），冲刺取分差最大（最接近 0） */
+    function pickOne(list, tier) {
+      if (!list.length) return null;
+      var pub = list.filter(function (m) { return m.nature === '公办'; });
+      var pool = (pub.length ? pub : list).slice();
+      pool.sort(function (a, b) {
+        return tier === '冲' ? b.gap - a.gap : a.gap - b.gap;
+      });
+      return pool[0];
+    }
+    var picks = {
+      '保': pickOne(groups['保'], '保'),
+      '稳': pickOne(groups['稳'], '稳'),
+      '冲': pickOne(groups['冲'], '冲')
+    };
+
+    /* 默认主推：稳妥优先，再保底，再冲刺 */
     function pickDefault() {
-      var bao = matches.filter(function (m) { return m.tier === '保'; });
-      if (bao.length) return bao.slice().sort(function (a, b) { return a.minScore - b.minScore; })[0];
-      var wen = matches.filter(function (m) { return m.tier === '稳'; });
-      if (wen.length) return wen.slice().sort(function (a, b) { return a.minScore - b.minScore; })[0];
-      var chong = matches.filter(function (m) { return m.tier === '冲'; });
-      if (chong.length) return chong.slice().sort(function (a, b) { return b.minScore - a.minScore; })[0];
-      return null;
+      return picks['稳'] || picks['保'] || picks['冲'] || null;
     }
     var best = pickDefault();
 
@@ -448,6 +457,7 @@
       convertedScore: convertedScore,
       projectedScore: projectedScore,
       matches: matches,
+      picks: picks,
       reachablePublic: reachablePublic,
       reachablePrivate: reachablePrivate,
       school: best ? {

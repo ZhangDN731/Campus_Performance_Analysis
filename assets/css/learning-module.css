@@ -274,6 +274,8 @@ table.lm-data .lm-muted-cell{ color:var(--lm-ink-faint); }
 .lm-tier-group{ margin-top:6px; }
 .lm-tier-group + .lm-tier-group{ margin-top:10px;border-top:1px dashed var(--lm-line);padding-top:8px; }
 .lm-tier-label{ font-size:12px;font-weight:700;color:var(--lm-ink-soft);margin-bottom:2px; }
+.lm-pick-line{ display:flex;align-items:center;gap:6px;padding:3px 0;flex-wrap:wrap; }
+.lm-pick-line + .lm-pick-line{ border-top:1px dashed var(--lm-line); }
 
 /* 院校弹窗信息格 */
 .lm-info-grid{ display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px; }

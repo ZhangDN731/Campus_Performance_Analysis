@@ -412,16 +412,17 @@
 
         var p = d.proj;
         var rankCell = p && p.R != null ? p.R : '—';
-        var moreCount = p && p.matches ? p.matches.length : 0;
+        var pickOrder = ['保', '稳', '冲'];
+        var pickList = p && p.picks ? pickOrder.map(function (t) { return p.picks[t]; }).filter(Boolean) : [];
         var reachCells;
-        if (p && p.school) {
-          var sc = p.school;
-          var moreBtn = moreCount > 1
-            ? ' <button type="button" class="lm-more-btn" data-student="' + esc(s.name) + '" title="查看全部可达院校">更多 ' + moreCount + '</button>' : '';
-          reachCells =
-            '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(sc.name) + '" title="' + esc(sc.name) + '">' + esc(sc.name) + '</span> ' +
-            tierBadge(sc.tier) + moreBtn + '</td>' +
-            '<td>' + sc.minScore + '</td><td>' + (sc.rank != null ? sc.rank : '—') + '</td>';
+        if (pickList.length) {
+          var schoolCell = pickList.map(function (m) {
+            return '<div class="lm-pick-line">' + tierBadge(m.tier) +
+              ' <span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(m.name) + '" title="' + esc(m.name) + '">' + esc(m.name) + '</span></div>';
+          }).join('');
+          var scoreCell = pickList.map(function (m) { return '<div>' + m.minScore + '</div>'; }).join('');
+          var rankCell2 = pickList.map(function (m) { return '<div>' + (m.rank != null ? m.rank : '—') + '</div>'; }).join('');
+          reachCells = '<td>' + schoolCell + '</td><td>' + scoreCell + '</td><td>' + rankCell2 + '</td>';
         } else {
           reachCells = '<td><span class="lm-muted-cell">' + (p && p.lowest ? '未达线' : '—') + '</span></td><td>—</td><td>—</td>';
         }
@@ -788,14 +789,15 @@
       }
 
       var body;
-      if (proj.matches && proj.matches.length) {
+      var hasPick = proj.picks && (proj.picks['保'] || proj.picks['稳'] || proj.picks['冲']);
+      if (hasPick) {
         var order = ['保', '稳', '冲'];
         var groups = order.map(function (t) {
-          var list = proj.matches.filter(function (m) { return m.tier === t; });
-          if (!list.length) return '';
+          var m = proj.picks[t];
+          if (!m) return '';
           var label = { '保': '保底院校（分差 ≥ 20 分）', '稳': '稳妥院校（分差 0~20 分）', '冲': '冲刺院校（分差 -10~0 分）' }[t];
           return '<div class="lm-tier-group"><div class="lm-tier-label">' + label + '</div>' +
-            list.map(matchLine).join('') + '</div>';
+            matchLine(m) + '</div>';
         }).join('');
         body = groups;
       } else if (proj.lowest) {
@@ -1069,9 +1071,9 @@
           '<div class="lm-card lm-filter-card">' +
             '<div class="lm-filter-head">' +
               '<div class="lm-data-status" id="lmDataStatus">正在加载数据…</div>' +
-              '<div class="lm-calc-note" title="① 排名口径：大类排名 ÷ 大类参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次；③ 两条口径取平均为最终预估位次；④ 按预估折合分 − 院校最低投档分分层：保（≥20 分）、稳（0~20 分）、冲（-10~0 分）；默认只显示最稳妥一所，其余点“更多”查看。">' +
+              '<div class="lm-calc-note" title="① 排名口径：大类排名 ÷ 大类参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次；③ 两条口径取平均为最终预估位次；④ 按预估折合分 − 院校最低投档分分层：保（≥20 分）、稳（0~20 分）、冲（-10~0 分）；每档只推荐一所，公办优先、分数最贴预估分。">' +
                 '<b>预估逻辑</b>' +
-                '<span>排名口径与分数口径各算一遍再取平均；按分差分保 / 稳 / 冲三层，默认显示最稳妥一所，其余可展开查看。</span>' +
+                '<span>排名口径与分数口径各算一遍再取平均；按分差分保 / 稳 / 冲三层，每档推荐一所，公办优先、最贴预估分。</span>' +
               '</div>' +
               '<div class="lm-search-box" style="flex:1;max-width:320px">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
@@ -1119,8 +1121,6 @@
       /* 事件绑定 */
       el.searchInput.addEventListener('input', applySearch);
       el.tableWrap.addEventListener('click', function (e) {
-        var moreBtn = e.target.closest('.lm-more-btn');
-        if (moreBtn) { openStudent(moreBtn.getAttribute('data-student')); return; }
         var nameCell = e.target.closest('.lm-name-cell');
         if (nameCell) { openStudent(nameCell.getAttribute('data-name')); return; }
         var sl = e.target.closest('.lm-school-link');
