@@ -386,8 +386,7 @@
       var campus = g.getAttribute('data-campus');
       var campusOn = g.querySelector('.campus-head input').checked;
       var cls = Array.prototype.slice.call(g.querySelectorAll('.cls-list input:checked')).map(function (i) { return i.value; });
-      var exams = Array.prototype.slice.call(g.querySelectorAll('.exam-list input:checked')).map(function (i) { return i.value; });
-      campuses.push({ campus: campus, campusOn: campusOn, cls: cls, exams: exams });
+      campuses.push({ campus: campus, campusOn: campusOn, cls: cls });
     });
     var cats = readChecked('#jointGoalCats input');
     return { campuses: campuses, cats: cats };
@@ -396,7 +395,7 @@
   function buildJointPool(sel) {
     var rows = [];
     sel.campuses.forEach(function (cg) {
-      if (!cg.campusOn || !cg.cls.length || !cg.exams.length || !catalog[cg.campus]) return;
+      if (!cg.campusOn || !cg.cls.length || !catalog[cg.campus]) return;
       var st = catalog[cg.campus].state;
       var marks = catalog[cg.campus].marks || null;
       var fmSub = (marks && marks.sub) || {};
@@ -405,8 +404,8 @@
         if (!classObj || !classObj.students) return;
         Object.keys(classObj.students).forEach(function (name) {
           var stu = classObj.students[name];
-          cg.exams.forEach(function (exam) {
-            var row = stu && stu[exam];
+          Object.keys(stu || {}).forEach(function (exam) {
+            var row = stu[exam];
             if (!row || typeof row !== 'object') return;
             var scores = {};
             Object.keys(row).forEach(function (k) {
@@ -426,16 +425,11 @@
     return rows;
   }
 
-  /* 汇总各校区已勾选考试，保持目录顺序 */
-  function unionSelectedExams(sel) {
+  /* 汇总成绩池内出现过的全部考试，保持目录顺序 */
+  function examsOfPool(rows) {
     var order = [];
-    Object.keys(catalog).forEach(function (c) {
-      if (!catalog[c]) return;
-      catalog[c].exams.forEach(function (e) { if (order.indexOf(e) < 0) order.push(e); });
-    });
-    var picked = {};
-    sel.campuses.forEach(function (cg) { cg.exams.forEach(function (e) { picked[e] = 1; }); });
-    return order.filter(function (e) { return picked[e]; });
+    rows.forEach(function (r) { if (order.indexOf(r.exam) < 0) order.push(r.exam); });
+    return order;
   }
 
   function assignRank(rows, scope) {
@@ -863,14 +857,6 @@
   }
 
   /* ---------- 模块一 UI ---------- */
-  function examToggleLabel(group) {
-    var box = group.querySelector('[data-exam-toggle]');
-    if (!box) return;
-    var inputs = group.querySelectorAll('.exam-list input');
-    var n = inputs.length, on = group.querySelectorAll('.exam-list input:checked').length;
-    var state = on === 0 ? '未选' : on === n ? '已全选' : '已选 ' + on + ' 次';
-    box.innerHTML = '考试（' + n + ' 次，' + state + '）<span class="arrow">▾</span>';
-  }
   function buildJointFilters() {
     var list = document.getElementById('jointCampusList');
     list.innerHTML = '';
@@ -884,19 +870,12 @@
       var clsHtml = classes.map(function (cls) {
         return '<label class="chip"><input type="checkbox" value="' + esc(cls) + '"> ' + esc(cls) + '</label>';
       }).join('');
-      var examHtml = cat.exams.map(function (e) {
-        return '<label class="chip"><input type="checkbox" value="' + esc(e) + '"> ' + esc(e) + '</label>';
-      }).join('');
       group.innerHTML = '<div class="campus-head">' +
           '<input type="checkbox" class="campus-check"> <span class="campus-name">' + esc(campus) + '</span>' +
-          '<span class="muted" style="font-weight:500">（' + classes.length + ' 班 · ' + cat.exams.length + ' 次考试）</span>' +
+          '<span class="muted" style="font-weight:500">（' + classes.length + ' 班）</span>' +
           '<div class="campus-actions"><button type="button" class="btn-mini" data-act="clsAll">全选</button><button type="button" class="btn-mini" data-act="clsNone">清空</button></div>' +
         '</div>' +
-        '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>' +
-        '<div class="exam-toggle">' +
-          '<button type="button" class="exam-toggle-btn" data-exam-toggle aria-expanded="false">考试（' + cat.exams.length + ' 次，未选）<span class="arrow">▾</span></button>' +
-          '<div class="exam-list" hidden>' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div>' +
-        '</div>';
+        '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>';
       list.appendChild(group);
     });
 
@@ -904,15 +883,14 @@
     catBox.innerHTML = catList().map(function (c) {
       return '<label class="chip"><input type="checkbox" value="' + esc(c) + '"> ' + esc(catLabel(c)) + '</label>';
     }).join('');
-    list.querySelectorAll('.campus-group').forEach(examToggleLabel);
   }
 
   function jointRun() {
     var sel = jointSelected();
-    var hasAny = sel.campuses.some(function (cg) { return cg.campusOn && cg.cls.length && cg.exams.length; });
-    if (!hasAny) { alert('请至少勾选一个校区，且勾选其班级与考试时间。'); return; }
+    var hasAny = sel.campuses.some(function (cg) { return cg.campusOn && cg.cls.length; });
+    if (!hasAny) { alert('请至少勾选一个校区及其班级。'); return; }
     jointPool = buildJointPool(sel);
-    var exams = unionSelectedExams(sel);
+    var exams = examsOfPool(jointPool);
     renderResult('jointResult', jointPool, exams, { ctx: 'joint', cats: sel.cats, minPct: document.getElementById('jointMinPct').value, stdPct: document.getElementById('jointStdPct').value });
   }
 
@@ -982,56 +960,24 @@
       if (s.dataset.ctx === 'joint') jointRun(); else quickRun();
     });
 
-    /* 联合筛选快捷按钮 */
+    /* 联合筛选：每校区独立全选 / 清空；考试不在顶部勾选，统一在报告内下拉框选择 */
     var campusList = document.getElementById('jointCampusList');
-    function refreshAllExamLabels() {
-      campusList.querySelectorAll('.campus-group').forEach(examToggleLabel);
-    }
-    document.getElementById('jointAllCls').addEventListener('click', function () {
-      campusList.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = true; });
-    });
-    document.getElementById('jointNoneCls').addEventListener('click', function () {
-      campusList.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = false; });
-    });
-    document.getElementById('jointAllExam').addEventListener('click', function () {
-      campusList.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = true; });
-      refreshAllExamLabels();
-    });
-    document.getElementById('jointNoneExam').addEventListener('click', function () {
-      campusList.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = false; });
-      refreshAllExamLabels();
-    });
     campusList.addEventListener('click', function (e) {
       var actBtn = e.target.closest('[data-act]');
-      if (actBtn) {
-        var g = actBtn.closest('.campus-group');
-        var on = actBtn.dataset.act === 'clsAll';
-        g.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = on; });
-        return;
-      }
-      var toggleBtn = e.target.closest('[data-exam-toggle]');
-      if (toggleBtn) {
-        var list = toggleBtn.closest('.exam-toggle').querySelector('.exam-list');
-        var hidden = list.hasAttribute('hidden');
-        if (hidden) list.removeAttribute('hidden'); else list.setAttribute('hidden', '');
-        toggleBtn.setAttribute('aria-expanded', hidden ? 'true' : 'false');
-        toggleBtn.classList.toggle('open', hidden);
-      }
+      if (!actBtn) return;
+      var g = actBtn.closest('.campus-group');
+      var on = actBtn.dataset.act === 'clsAll';
+      g.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = on; });
     });
     campusList.addEventListener('change', function (e) {
       if (e.target.classList.contains('campus-check')) {
         var g = e.target.closest('.campus-group');
         g.querySelectorAll('.cls-list input').forEach(function (i) { i.checked = e.target.checked; });
-        g.querySelectorAll('.exam-list input').forEach(function (i) { i.checked = e.target.checked; });
-        examToggleLabel(g);
-      } else if (e.target.closest('.exam-list')) {
-        examToggleLabel(e.target.closest('.campus-group'));
       }
     });
     document.getElementById('jointReset').addEventListener('click', function () {
       campusList.querySelectorAll('input').forEach(function (i) { i.checked = false; });
       document.querySelectorAll('#jointGoalCats input').forEach(function (i) { i.checked = false; });
-      refreshAllExamLabels();
       document.getElementById('jointResult').innerHTML = '';
     });
     document.getElementById('jointRun').addEventListener('click', jointRun);
