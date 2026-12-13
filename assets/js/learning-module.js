@@ -25,6 +25,12 @@
     });
   }
 
+  /* 冲/稳/保 分层标签 */
+  function tierBadge(tier) {
+    var cls = { '保': 'green', '稳': 'indigo', '冲': 'amber' }[tier] || 'gray';
+    return '<span class="lm-badge ' + cls + '">' + esc(tier || '') + '</span>';
+  }
+
   /* ==================== 导出辅助 ==================== */
   function p2(n) { return String(n).padStart(2, '0'); }
   function fmtTime(d) {
@@ -234,14 +240,49 @@
       return null;
     }
 
-    function buildRow(classObj, exam, student) {
+    function buildRow(classObj, exam, student, rank, n) {
       var total = student.scores['总分'] ? student.scores['总分'].v : null;
       var tmap = getClassTargets(classObj.name);
       var targetName = tmap ? (tmap[student.name] || null) : null;
       var targetInfo = targetName ? AppCore.resolveSchool(classObj.cid, targetName) : null;
-      var proj = (classObj.cid && student.rank != null && total != null)
-        ? AppCore.buildProjection(classObj.cid, student.rank, student.n, total, exam.totalMax) : null;
+      var proj = (classObj.cid && rank != null && total != null)
+        ? AppCore.buildProjection(classObj.cid, rank, n, total, exam.totalMax) : null;
       return { total: total, targetName: targetName, targetInfo: targetInfo, proj: proj };
+    }
+
+    /* 同类（同 cid）班级合并后统一排名，返回 姓名 → {rank, n} */
+    function mergedRankMap(pairs) {
+      function rowTotal(r) {
+        var k = r.exam.rankKey;
+        return r.student.scores[k] && r.student.scores[k].v != null ? r.student.scores[k].v : null;
+      }
+      function nameCmp(x, y) {
+        return String(x).localeCompare(String(y), 'zh-CN', { numeric: true, sensitivity: 'base' });
+      }
+      var rows = [];
+      pairs.forEach(function (p) {
+        p.exam.students.forEach(function (s) { rows.push({ student: s, classObj: p.classObj, exam: p.exam }); });
+      });
+      var by = {};
+      rows.forEach(function (r) {
+        var k = r.classObj.cid || '_';
+        (by[k] = by[k] || []).push(r);
+      });
+      var map = {};
+      Object.keys(by).forEach(function (key) {
+        var g = by[key];
+        g.sort(function (a, b) {
+          var ta = rowTotal(a), tb = rowTotal(b);
+          if (ta == null && tb == null) return nameCmp(a.student.name, b.student.name);
+          if (ta == null) return 1;
+          if (tb == null) return -1;
+          if (tb !== ta) return tb - ta;
+          return nameCmp(a.student.name, b.student.name);
+        });
+        var n = g.length;
+        g.forEach(function (r, i) { map[r.student.name] = { rank: i + 1, n: n }; });
+      });
+      return map;
     }
 
     /* ==================== 统计条（跨已选班级汇总） ==================== */
@@ -310,8 +351,7 @@
             student: s,
             classObj: p.classObj,
             exam: p.exam,
-            examIdx: p.examIdx,
-            data: buildRow(p.classObj, p.exam, s)
+            examIdx: p.examIdx
           });
         });
       });
@@ -323,6 +363,14 @@
       function nameCmp(x, y) {
         return String(x).localeCompare(String(y), 'zh-CN', { numeric: true, sensitivity: 'base' });
       }
+      /* 同类（同 cid）班级合并后统一排名：预估投影用大类内排名，而非单班内部排名 */
+      var mMap = mergedRankMap(pairs);
+      rows.forEach(function (r) {
+        var m = mMap[r.student.name] || {};
+        r.mergedRank = m.rank;
+        r.mergedN = m.n;
+        r.data = buildRow(r.classObj, r.exam, r.student, r.mergedRank, r.mergedN);
+      });
       rows.sort(function (a, b) {
         var ta = rowTotal(a), tb = rowTotal(b);
         if (ta == null && tb == null) return nameCmp(a.student.name, b.student.name);
@@ -340,10 +388,10 @@
 
       var keys = allSubjectKeys(pairs);
       var thead = '<thead><tr>' +
-        '<th class="lm-rank">排名</th><th class="lm-class-col">班级</th><th class="lm-name">姓名</th>' +
+        '<th class="lm-rank">大类排名</th><th class="lm-class-col">班级</th><th class="lm-name">姓名</th>' +
         keys.map(function (k) { return '<th>' + esc(k) + '</th>'; }).join('') +
         '<th>目标院校</th><th>目标分</th>' +
-        '<th title="按本次班级排名等比例折合到全省的位次">预估位次</th>' +
+        '<th title="排名口径与分数口径两条结果取平均后的全省位次">预估位次</th>' +
         '<th>可达院校</th><th>可达分</th><th>可达位次</th>' +
         '</tr></thead>';
 
@@ -363,14 +411,23 @@
           : '<td><span class="lm-muted-cell">' + (d.targetName ? '未匹配' : '未设置') + '</span></td><td>—</td>';
 
         var p = d.proj;
-        var rankCell = p && p.R_scale != null ? p.R_scale : '—';
-        var reachCells = (p && p.school)
-          ? '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(p.school.name) + '" title="' + esc(p.school.name) + '">' + esc(p.school.name) + '</span></td>' +
-            '<td>' + p.school.minScore + '</td><td>' + p.school.rank + '</td>'
-          : '<td><span class="lm-muted-cell">' + (p && p.lowest ? '未达线' : '—') + '</span></td><td>—</td><td>—</td>';
+        var rankCell = p && p.R != null ? p.R : '—';
+        var moreCount = p && p.matches ? p.matches.length : 0;
+        var reachCells;
+        if (p && p.school) {
+          var sc = p.school;
+          var moreBtn = moreCount > 1
+            ? ' <button type="button" class="lm-more-btn" data-student="' + esc(s.name) + '" title="查看全部可达院校">更多 ' + moreCount + '</button>' : '';
+          reachCells =
+            '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(sc.name) + '" title="' + esc(sc.name) + '">' + esc(sc.name) + '</span> ' +
+            tierBadge(sc.tier) + moreBtn + '</td>' +
+            '<td>' + sc.minScore + '</td><td>' + (sc.rank != null ? sc.rank : '—') + '</td>';
+        } else {
+          reachCells = '<td><span class="lm-muted-cell">' + (p && p.lowest ? '未达线' : '—') + '</span></td><td>—</td><td>—</td>';
+        }
 
         return '<tr data-name="' + esc(s.name) + '">' +
-          '<td class="lm-rank">' + (s.rank != null ? s.rank : '—') + '</td>' +
+          '<td class="lm-rank">' + (r.mergedRank != null ? r.mergedRank + ' / ' + r.mergedN : '—') + '</td>' +
           '<td class="lm-class-cell">' + esc(c.name) + '</td>' +
           '<td class="lm-name"><span class="lm-name-cell" data-name="' + esc(s.name) + '">' + esc(s.name) + '</span></td>' +
           cells + targetCells +
@@ -709,33 +766,47 @@
         '</span></div>';
     }
 
-    function reachableBlock(classObj, student, total, proj) {
+    function reachableBlock(classObj, student, total, proj, mRank, mN) {
       var head = '<div class="lm-modal-block-title"><span class="lm-bar"></span>按本次成绩预估可达到的院校</div>';
       if (!classObj.cid) return head + '<div class="lm-mini-note">无法识别该班级对应的考试类。</div>';
-      if (student.rank == null || total == null || !proj) {
+      if (mRank == null || total == null || !proj) {
         return head + '<div class="lm-mini-note">本次考试缺少总分，暂无法推算。</div>';
       }
       var note = '<div class="lm-gap-row">' +
-        '本次预估位次按班级排名折合：<b>' + student.rank + ' / ' + student.n + ' × ' + proj.N + ' = 第 ' + proj.R_scale + ' 位</b>（约合 ' + proj.projectedScore + ' 分）；' +
-        (proj.convertedScore != null && proj.convertedScore !== total
-          ? '本次总分按比例折合 750 分制为 <b>' + proj.convertedScore + ' 分</b>，' : '') +
-        '按折合分数查表位次约 <b>' + proj.R_score + '</b> 位（参考）。</div>';
-      var body;
-      if (proj.school) {
-        body = '<div class="lm-school-line">' +
-          '<span class="lm-sl-name lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(proj.school.name) + '">' + esc(proj.school.name) + '</span>' +
-          '<span class="lm-badge indigo">以最低录取分计可达到</span>' +
+        '预估全省位次按两条口径各算一遍再取平均：排名口径（大类第 <b>' + mRank + ' / ' + mN + '</b> 名 × 全省 ' + proj.N + ' 人）≈ 第 <b>' + (proj.R_rank != null ? proj.R_rank : '—') + '</b> 位；' +
+        '分数口径（折合分约 ' + (proj.projectedScore != null ? proj.projectedScore : '—') + ' 分）查表 ≈ 第 <b>' + (proj.R_score != null ? proj.R_score : '—') + '</b> 位；' +
+        '两条口径取平均后最终约为第 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位。</div>';
+
+      function matchLine(m) {
+        return '<div class="lm-school-line">' +
+          '<span class="lm-sl-name lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(m.name) + '">' + esc(m.name) + '</span> ' +
+          tierBadge(m.tier) +
           '<span class="lm-sl-nums">' +
-            '<div class="lm-num-chip violet"><b>' + proj.school.minScore + '</b><span>最低录取分</span></div>' +
-            '<div class="lm-num-chip"><b>' + proj.school.rank + '</b><span>累计位次</span></div>' +
+            '<div class="lm-num-chip violet"><b>' + m.minScore + '</b><span>最低录取分</span></div>' +
+            '<div class="lm-num-chip"><b>' + (m.rank != null ? m.rank : '—') + '</b><span>累计位次</span></div>' +
           '</span></div>';
-      } else {
+      }
+
+      var body;
+      if (proj.matches && proj.matches.length) {
+        var order = ['保', '稳', '冲'];
+        var groups = order.map(function (t) {
+          var list = proj.matches.filter(function (m) { return m.tier === t; });
+          if (!list.length) return '';
+          var label = { '保': '保底院校（分差 ≥ 20 分）', '稳': '稳妥院校（分差 0~20 分）', '冲': '冲刺院校（分差 -10~0 分）' }[t];
+          return '<div class="lm-tier-group"><div class="lm-tier-label">' + label + '</div>' +
+            list.map(matchLine).join('') + '</div>';
+        }).join('');
+        body = groups;
+      } else if (proj.lowest) {
         body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线；该类投档线最低的院校为：' +
           '<span class="lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(proj.lowest.name) + '">' + esc(proj.lowest.name) + '</span>' +
           '（' + proj.lowest.minScore + ' 分 / 第 ' + proj.lowest.rank + ' 位），继续努力。</div>';
+      } else {
+        body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线，继续努力。</div>';
       }
       return head + note + body +
-        '<div class="lm-gap-row">点击院校名称可查看该学校的招生专业、学费、地址等详细信息。</div>';
+        '<div class="lm-gap-row">分层口径：分差 = 预估折合分 − 院校最低投档分；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
     }
 
     function adviceBlock(classObj, exam, examIdx, student, d, stats) {
@@ -754,8 +825,10 @@
       var avg750 = stats.avg != null ? to750(stats.avg) : null;
       var items = [];
 
-      if (student.rank != null) {
-        var line = '本次折合 750 分制约 <b>' + conv + ' 分</b>，班级第 <b>' + student.rank + ' 名</b>（参考 ' + student.n + ' 人）';
+      var mRank = d.mergedRank != null ? d.mergedRank : student.rank;
+      var mN = d.mergedN != null ? d.mergedN : student.n;
+      if (mRank != null) {
+        var line = '本次折合 750 分制约 <b>' + conv + ' 分</b>，大类第 <b>' + mRank + ' 名</b>（参考 ' + mN + ' 人）';
         if (avg750 != null) {
           var diff = Math.round((conv - avg750) * 10) / 10;
           line += diff >= 0 ? '，<b>高于</b>班级平均 ' + Math.abs(diff) + ' 分'
@@ -779,7 +852,7 @@
       if (ti && ti.minScore != null && conv != null) {
         var gap = ti.minScore - conv;
         if (gap > 0) {
-          var rankGap = (proj && proj.R_scale != null && ti.rank != null) ? proj.R_scale - ti.rank : null;
+          var rankGap = (proj && proj.R != null && ti.rank != null) ? proj.R - ti.rank : null;
           items.push('目标院校 <b>' + esc(ti.name) + '</b> 2026 年最低录取分 <b>' + ti.minScore + ' 分</b>（累计位次约 ' +
             (ti.rank != null ? '第 <b>' + ti.rank + '</b> 位' : '—') + '），当前折合总分<b>还差 ' + gap + ' 分</b>' +
             (rankGap > 0 ? '，全省位次还需再提前约 <b>' + rankGap + '</b> 位' : '') +
@@ -789,8 +862,8 @@
             '目标基本达成；建议稳住状态，并在当前可达到的院校中再冲一所层次更高的公办校。');
         }
       } else if (!d.targetName) {
-        items.push(proj && proj.R_scale != null
-          ? '尚未设置目标院校。建议结合当前预估全省位次（约第 <b>' + proj.R_scale + '</b> 位），' +
+        items.push(proj && proj.R != null
+          ? '尚未设置目标院校。建议结合当前预估全省位次（约第 <b>' + proj.R + '</b> 位），' +
             '按“冲一冲、稳一稳、保一保”尽快确定 1-2 所目标院校，让复习更有方向。'
           : '尚未设置目标院校，建议尽快结合自身成绩确定 1-2 所目标院校。');
       }
@@ -845,7 +918,13 @@
       var p = hit.p, classObj = p.classObj, exam = p.exam, examIdx = p.examIdx, student = hit.student;
       var total = student.scores['总分'] ? student.scores['总分'].v : null;
       var stats = examStats(exam);
-      var d = buildRow(classObj, exam, student);
+      var mMap = mergedRankMap(pairs);
+      var mm = mMap[student.name] || {};
+      var mRank = mm.rank != null ? mm.rank : student.rank;
+      var mN = mm.n != null ? mm.n : student.n;
+      var d = buildRow(classObj, exam, student, mRank, mN);
+      d.mergedRank = mRank;
+      d.mergedN = mN;
       var proj = d.proj;
       var converted = proj ? proj.convertedScore : null;
       var scaleBadge = exam.totalMax && exam.totalMax !== 750
@@ -865,21 +944,21 @@
           '</button></div>' +
         '<div class="lm-modal-body">' +
           '<div class="lm-rank-banner">' +
-            '<div class="lm-rb-num">' + (student.rank != null ? student.rank : '—') + '<small> 名</small></div>' +
-            '<div class="lm-rb-label"><strong>' + esc(student.name) + '</strong><br>班级排名 · 参考 ' + (student.n || 0) + ' 人</div>' +
+            '<div class="lm-rb-num">' + (mRank != null ? mRank : '—') + '<small> 名</small></div>' +
+            '<div class="lm-rb-label"><strong>' + esc(student.name) + '</strong><br>大类排名 · 参考 ' + (mN || 0) + ' 人</div>' +
             '<div class="lm-rb-spacer"></div>' +
             '<div class="lm-rank-stats">' +
               '<div class="lm-rs-item"><b>' + (total != null ? total : '—') + '</b>本次总分</div>' +
               '<div class="lm-rs-item"><b>' + (stats.avg != null ? stats.avg : '—') + '</b>班级平均</div>' +
               '<div class="lm-rs-item"><b>' + (stats.max != null ? stats.max : '—') + '</b>班级最高</div>' +
-              '<div class="lm-rs-item hl"><b>' + (proj && proj.R_scale != null ? proj.R_scale : '—') + '</b>预估位次</div>' +
+              '<div class="lm-rs-item hl"><b>' + (proj && proj.R != null ? proj.R : '—') + '</b>预估位次</div>' +
             '</div></div>' +
           '<div class="lm-modal-block"><div class="lm-modal-block-title"><span class="lm-bar"></span>本次各科成绩' +
             '<span class="lm-tag"><span class="lm-badge gray">按 总分→语文→数学… 顺序</span></span></div>' +
             '<div class="lm-score-grid">' + scoreGrid(exam, student) + '</div></div>' +
           '<div class="lm-modal-block">' + prevExamBlock(classObj, examIdx, student, total) + '</div>' +
           '<div class="lm-modal-block">' + targetBlock(classObj, student, converted) + '</div>' +
-          '<div class="lm-modal-block">' + reachableBlock(classObj, student, total, proj) + '</div>' +
+          '<div class="lm-modal-block">' + reachableBlock(classObj, student, total, proj, mRank, mN) + '</div>' +
           adviceBlock(classObj, exam, examIdx, student, d, stats) +
         '</div>';
 
@@ -990,9 +1069,9 @@
           '<div class="lm-card lm-filter-card">' +
             '<div class="lm-filter-head">' +
               '<div class="lm-data-status" id="lmDataStatus">正在加载数据…</div>' +
-              '<div class="lm-calc-note" title="① 预估位次 = 本班排名 ÷ 本班参考人数 × 该类别总人数（向上取整）；② 用一分一档表反查该位次对应的分数；③ 筛出 2026 年最低投档分不高于预估分的院校；④ 取其中最低投档分最高的一所作为“可达院校”，其最低投档分与累计位次分别显示为“可达分”“可达位次”。">' +
+              '<div class="lm-calc-note" title="① 排名口径：大类排名 ÷ 大类参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次；③ 两条口径取平均为最终预估位次；④ 按预估折合分 − 院校最低投档分分层：保（≥20 分）、稳（0~20 分）、冲（-10~0 分）；默认只显示最稳妥一所，其余点“更多”查看。">' +
                 '<b>预估逻辑</b>' +
-                '<span>本班排名 ÷ 本班参考人数 × 该类别总人数 → 预估位次（等比例折合）；按一分一档反查预估分，筛出投档最低分 ≤ 预估分的院校，取其中最低投档分最高的一所。</span>' +
+                '<span>排名口径与分数口径各算一遍再取平均；按分差分保 / 稳 / 冲三层，默认显示最稳妥一所，其余可展开查看。</span>' +
               '</div>' +
               '<div class="lm-search-box" style="flex:1;max-width:320px">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
@@ -1040,6 +1119,8 @@
       /* 事件绑定 */
       el.searchInput.addEventListener('input', applySearch);
       el.tableWrap.addEventListener('click', function (e) {
+        var moreBtn = e.target.closest('.lm-more-btn');
+        if (moreBtn) { openStudent(moreBtn.getAttribute('data-student')); return; }
         var nameCell = e.target.closest('.lm-name-cell');
         if (nameCell) { openStudent(nameCell.getAttribute('data-name')); return; }
         var sl = e.target.closest('.lm-school-link');

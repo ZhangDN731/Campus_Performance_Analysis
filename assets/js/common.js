@@ -347,25 +347,50 @@
     return Object.keys(map).map(function (n) { return { name: n, score: map[n] }; });
   }
 
+  /* 冲稳保分层阈值（分差 = 预估折合分 − 院校投档分） */
+  var TIER_KEEP = 20;    // 高出 ≥20 分：保
+  var TIER_SAFE = 0;     // 高出 0~20 分：稳
+  var TIER_REACH = -10;  // 低 0~10 分：冲（低于 10 分以上不列入）
+  function tierOfGap(gap) {
+    if (gap >= TIER_KEEP) return '保';
+    if (gap >= TIER_SAFE) return '稳';
+    if (gap >= TIER_REACH) return '冲';
+    return null;
+  }
+
   /* ---------- 学生升学投影 ----------
-     输入：cid, classRank(班级排名), n(班级参与排名人数),
-           totalScore(当前总分, 原始满分), totalMax(本次考试满分, 通常450或750)
-     预估位次：采用“班级排名折合”模式（班级排名/n × 全省N）
-     非750分制考试：分数先按比例折合到750再做分数位次参考 */
+     输入：cid, classRank(所选范围排名), n(范围参与排名人数),
+           totalScore(当前总分, 原始满分), totalMax(本次考试满分)
+     两条口径各算一遍，最终位次取中间（平均）：
+       口径① 排名等比放大：班/大类排名 ÷ 人数 × 全省 N
+       口径② 分数折算到一分一档同口径后查位次
+     可达院校按 保/稳/冲 分层，默认展示最稳妥一所，其余进“更多”。 */
   function buildProjection(cid, classRank, n, totalScore, totalMax) {
     var N = totalPopulation(cid);
-    var R_scale = (classRank && n) ? Math.ceil(classRank / n * N) : null;
+    var yy = global.DANZHAO_DATA_2026[cid] && global.DANZHAO_DATA_2026[cid].yifenyidang;
+    var yfdMax = null;
+    (yy || []).forEach(function (r) {
+      var s = num(r['分数']);
+      if (s != null && (yfdMax == null || s > yfdMax)) yfdMax = s;
+    });
 
-    /* 分数换算到750分制（与录取线同口径） */
+    /* 口径①：排名等比放大 */
+    var R_rank = (classRank && n) ? Math.ceil(classRank / n * N) : null;
+
+    /* 口径②：分数按满分折算到一分一档同口径，再查位次 */
     var convertedScore = null;
     if (totalScore != null) {
-      convertedScore = (!totalMax || totalMax === 750) ? totalScore
-        : Math.round(totalScore * 750 / totalMax);
+      if (totalMax && totalMax > 0 && yfdMax && Math.abs(totalMax - yfdMax) > 1) {
+        convertedScore = Math.round(totalScore * yfdMax / totalMax);
+      } else {
+        convertedScore = totalScore;
+      }
     }
     var R_score = convertedScore != null ? rankAtScore(cid, convertedScore) : null;
 
-    /* 预估位次以班级排名折合为准 */
-    var R = R_scale;
+    /* 取中间：两条口径位次平均（四舍五入）；缺一条则用另一条 */
+    var validR = [R_rank, R_score].filter(function (x) { return x != null; });
+    var R = validR.length ? Math.round(validR.reduce(function (a, b) { return a + b; }, 0) / validR.length) : null;
     var projectedScore = R != null ? scoreAtRank(cid, R) : null;
 
     var list = schoolMinScoreList(cid);
@@ -375,29 +400,63 @@
     var natureMap = {};
     if (c) c.schools.forEach(function (s) { natureMap[s['院校名称']] = trim(s['办学性质']); });
 
-    var reachable = list.filter(function (x) { return projectedScore != null && x.score <= projectedScore; });
-    reachable.sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
-    var best = reachable.length ? reachable[0] : null;
-    var reachablePublic = reachable.some(function (x) { return natureMap[x.name] === '公办'; });
-    var reachablePrivate = reachable.some(function (x) { return natureMap[x.name] === '民办'; });
+    /* 逐校分层 */
+    var matches = [];
+    list.forEach(function (x) {
+      if (projectedScore == null) return;
+      var gap = Math.round((projectedScore - x.score) * 10) / 10;
+      var tier = tierOfGap(gap);
+      if (!tier) return;
+      matches.push({
+        name: x.name,
+        minScore: x.score,
+        rank: rankAtScore(cid, x.score),
+        nature: natureMap[x.name] || '',
+        tier: tier,
+        gap: gap
+      });
+    });
+    var tierOrder = { '保': 0, '稳': 1, '冲': 2 };
+    matches.sort(function (a, b) {
+      if (tierOrder[a.tier] !== tierOrder[b.tier]) return tierOrder[a.tier] - tierOrder[b.tier];
+      return b.minScore - a.minScore;
+    });
+
+    /* 默认展示：最稳妥一所 —— 保档优先取投档分最低（兜底），无保取稳档最低，再无取冲档最高 */
+    function pickDefault() {
+      var bao = matches.filter(function (m) { return m.tier === '保'; });
+      if (bao.length) return bao.slice().sort(function (a, b) { return a.minScore - b.minScore; })[0];
+      var wen = matches.filter(function (m) { return m.tier === '稳'; });
+      if (wen.length) return wen.slice().sort(function (a, b) { return a.minScore - b.minScore; })[0];
+      var chong = matches.filter(function (m) { return m.tier === '冲'; });
+      if (chong.length) return chong.slice().sort(function (a, b) { return b.minScore - a.minScore; })[0];
+      return null;
+    }
+    var best = pickDefault();
+
+    var reachablePublic = matches.some(function (x) { return x.nature === '公办'; });
+    var reachablePrivate = matches.some(function (x) { return x.nature === '民办'; });
 
     var all = list.slice().sort(function (a, b) { return a.score - b.score; });
     var lowest = all.length ? all[0] : null;
 
     return {
       N: N,
-      R_scale: R_scale,
+      R_rank: R_rank,
       R_score: R_score,
       R: R,
       convertedScore: convertedScore,
       projectedScore: projectedScore,
+      matches: matches,
       reachablePublic: reachablePublic,
       reachablePrivate: reachablePrivate,
       school: best ? {
         name: best.name,
-        minScore: best.score,
-        rank: rankAtScore(cid, best.score),
-        nature: natureMap[best.name] || ''
+        minScore: best.minScore,
+        rank: best.rank,
+        nature: best.nature,
+        tier: best.tier,
+        gap: best.gap
       } : null,
       lowest: lowest ? {
         name: lowest.name,
