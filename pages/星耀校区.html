@@ -1102,6 +1102,19 @@ let isAutoSelecting = false;
 /* 供 auth.js 跨脚本访问（顶层 const 不会挂到 window 上） */
 window.TOP_TABS = TOP_TABS;
 window.state = state;
+/* 暴露各班级·考试·科目的标注满分表，供自定义分析页读取真实满分（不再按最高分估算） */
+window.getMarkTables = () => {
+  const per = {};
+  classExamSubjectMark.forEach((em, cls) => {
+    em.forEach((sm, exam) => {
+      per[cls] = per[cls] || {};
+      per[cls][exam] = Object.fromEntries(sm);
+    });
+  });
+  const sub = {};
+  subjectFullMarks.forEach((s, k) => { sub[k] = s.size ? Math.max(...s) : null; });
+  return { per: per, sub: sub };
+};
 window.renderTabs = renderTabs;
 window.renderCurrentPage = renderCurrentPage;
 window.renderGoals = renderGoals;

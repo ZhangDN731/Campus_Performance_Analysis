@@ -111,6 +111,13 @@
     list.forEach(function (r) { var v = r.scores[sub]; if (v != null && (mx == null || v > mx)) mx = v; });
     return mx;
   }
+  /* 取成绩表里标注的真实满分（班级·考试·科目优先，其次该科目全局标注满分）；取不到返回 null */
+  function realMark(list, sub) {
+    var fm = null;
+    list.forEach(function (r) { if (r.markMap && r.markMap[sub] != null) fm = r.markMap[sub]; });
+    if (fm == null && list.length && list[0].fmSub) fm = list[0].fmSub[sub];
+    return fm;
+  }
   function validVals(list, sub) { return list.map(function (r) { return r.scores[sub]; }).filter(function (v) { return v != null; }); }
   function fmtDelta(v) { return v == null ? '—' : (v > 0 ? '▲ +' + v : v < 0 ? '▼ ' + v : '持平'); }
   var uiState = { joint: {}, quick: {} };
@@ -351,7 +358,9 @@
           if (s === prevSig) stableTicks++; else { prevSig = s; stableTicks = 0; }
           /* 学生数连续两拍稳定，且页面已加载超过 300ms，再收口，避免取到半填充数据 */
           if (stableTicks >= 1 && loadedAt && Date.now() - loadedAt > 300) {
-            finish({ state: st, classNames: Object.keys(st.classes || {}), exams: st.examList.slice() });
+            var marks = null;
+            try { marks = w.getMarkTables ? w.getMarkTables() : null; } catch (e) { marks = null; }
+            finish({ state: st, classNames: Object.keys(st.classes || {}), exams: st.examList.slice(), marks: marks });
           }
           return;
         }
@@ -389,6 +398,8 @@
     sel.campuses.forEach(function (cg) {
       if (!cg.campusOn || !cg.cls.length || !cg.exams.length || !catalog[cg.campus]) return;
       var st = catalog[cg.campus].state;
+      var marks = catalog[cg.campus].marks || null;
+      var fmSub = (marks && marks.sub) || {};
       cg.cls.forEach(function (cls) {
         var classObj = st.classes[cls];
         if (!classObj || !classObj.students) return;
@@ -404,7 +415,9 @@
               if (v != null) scores[k] = v;
             });
             if (!Object.keys(scores).length) return;
-            rows.push({ campus: cg.campus, cls: cls, name: name, exam: exam, scores: scores, total: totalOf(scores), totalMax: null });
+            var markMap = (marks && marks.per && marks.per[cls] && marks.per[cls][exam]) || {};
+            var totalMax = fmSub['总分'] != null ? fmSub['总分'] : null;
+            rows.push({ campus: cg.campus, cls: cls, name: name, exam: exam, scores: scores, total: totalOf(scores), totalMax: totalMax, markMap: markMap, fmSub: fmSub });
           });
         });
       });
@@ -427,7 +440,8 @@
 
   function assignRank(rows, scope) {
     /* scope='global'：同一次考试跨所选全部班级/校区统一排总分（联合大排名）；
-       scope='class'：按校区+班级+考试分别排名（快速查询） */
+       scope='class'：按校区+班级+考试分别排名（快速查询）。
+       名次按既定同分规则（总分 → 非语数和 → 语文 → 数学）排序后连续编号 1、2、3…，不并列跳号。 */
     var groups = {};
     rows.forEach(function (r) {
       var key = scope === 'global' ? r.exam : r.campus + '|' + r.cls + '|' + r.exam;
@@ -435,11 +449,10 @@
     });
     Object.keys(groups).forEach(function (k) {
       var g = groups[k];
-      g.sort(function (a, b) { return (b.total || 0) - (a.total || 0); });
+      g.sort(cmpGoals);
       var n = g.length;
       g.forEach(function (r, i) {
-        if (scope !== 'global' && r.rank != null) { r.n = r.n || n; return; }
-        if (i > 0 && g[i - 1].total === r.total) { r.rank = g[i - 1].rank; } else { r.rank = i + 1; }
+        r.rank = i + 1;
         r.n = n;
       });
     });
@@ -575,7 +588,8 @@
         var er = clsMap[cls].exams[curExam] || [];
         var valid = er.filter(function (r) { return r.scores[sub] != null; });
         if (!valid.length) return;
-        var fm = maxScore(er, sub) || 100;
+        var fm = realMark(er, sub);
+        if (fm == null) fm = maxScore(er, sub);  /* 未标注满分时的兜底：按本次最高分估算 */
         var minLine = Math.round(fm * minPct / 100 * 10) / 10;
         var stdLine = Math.round(fm * stdPct / 100 * 10) / 10;
         var minPassList = valid.filter(function (r) { return r.scores[sub] >= minLine; }).map(function (r) { return { name: r.name, value: r.scores[sub] + ' 分' }; });
@@ -587,7 +601,8 @@
         if (prevExam) {
           var pr = (clsMap[cls].exams[prevExam] || []).filter(function (r) { return r.scores[sub] != null; });
           if (pr.length) {
-            var pf = maxScore(pr, sub) || fm;
+            var pf = realMark(pr, sub);
+            if (pf == null) pf = maxScore(pr, sub) || fm;
             var pmin = Math.round(pf * minPct / 100 * 10) / 10, pstd = Math.round(pf * stdPct / 100 * 10) / 10;
             prevMinRate = pr.filter(function (r) { return r.scores[sub] >= pmin; }).length / pr.length;
             prevStdRate = pr.filter(function (r) { return r.scores[sub] >= pstd; }).length / pr.length;
@@ -626,7 +641,7 @@
     pendingGrids.push({ wrapId: wrap6, cols: cols6, rows: rows6, sortKey: 'pass-' + (state.ctx || 'j') });
     return '<div class="filter-row" style="margin-bottom:10px"><label>考试</label><select data-ctx="' + state.ctx + '" data-ui="exam" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:.85rem;outline:none">' + opts + '</select></div>' + panel +
       '<div id="' + wrap6 + '"></div>' +
-      '<div class="note">满分按所选范围内该科目本次出现的最高分估算；对比为与上一次考试达标率之差。</div>';
+      '<div class="note">满分取自成绩表标注的科目满分；表内未标注时按本次最高分估算。对比为与上一次考试达标率之差。</div>';
   }
 
   /* F7 总分四线达标率：单次考试，按班级汇总，四线各线人数/率，另附 +50 达标率 */
@@ -775,6 +790,8 @@
       return { name: r.name, cls: r.cls, scores: r.scores, total: r.total, rank: r.rank, n: r.n, proj: proj };
     });
     rowsG.sort(cmpGoals);
+    /* 展示名次按当前排序规则连续编号 1、2、3…（同分已按次级规则分出先后，不并列）；预估折合仍用原始分组排名 */
+    rowsG.forEach(function (r, i) { r.dispRank = i + 1; r.dispN = rowsG.length; });
     var rankLabel = state.ctx === 'joint' ? '总排' : '班排';
     var colsG = [
       { label: '学生', width: 110, sticky: true, getValue: function (r) { return r.name; }, render: function (r) { return '<td class="l" style="font-weight:700">' + esc(r.name) + '</td>'; } },
@@ -787,7 +804,7 @@
     });
     colsG.push(
       { label: '总分', width: 80, getValue: function (r) { return r.total == null ? -Infinity : r.total; }, render: function (r) { return '<td class="total-cell">' + fmtCell(r.total) + '</td>'; } },
-      { label: rankLabel, width: 90, getValue: function (r) { return r.rank == null ? -Infinity : r.rank; }, render: function (r) { return '<td>' + (r.rank != null ? r.rank + ' / ' + r.n : '—') + '</td>'; } }
+      { label: rankLabel, width: 90, getValue: function (r) { return r.dispRank == null ? -Infinity : r.dispRank; }, render: function (r) { return '<td>' + (r.dispRank != null ? r.dispRank + ' / ' + r.dispN : '—') + '</td>'; } }
     );
     cats.forEach(function (c) {
       colsG.push({ label: catLabel(c) + ' 预估可达', width: 230, sortable: false, render: function (r) {
@@ -865,19 +882,19 @@
       group.setAttribute('data-campus', campus);
       var classes = cat.classNames;
       var clsHtml = classes.map(function (cls) {
-        return '<label class="chip"><input type="checkbox" value="' + esc(cls) + '" checked> ' + esc(cls) + '</label>';
+        return '<label class="chip"><input type="checkbox" value="' + esc(cls) + '"> ' + esc(cls) + '</label>';
       }).join('');
       var examHtml = cat.exams.map(function (e) {
-        return '<label class="chip"><input type="checkbox" value="' + esc(e) + '" checked> ' + esc(e) + '</label>';
+        return '<label class="chip"><input type="checkbox" value="' + esc(e) + '"> ' + esc(e) + '</label>';
       }).join('');
       group.innerHTML = '<div class="campus-head">' +
-          '<input type="checkbox" class="campus-check" checked> <span class="campus-name">' + esc(campus) + '</span>' +
+          '<input type="checkbox" class="campus-check"> <span class="campus-name">' + esc(campus) + '</span>' +
           '<span class="muted" style="font-weight:500">（' + classes.length + ' 班 · ' + cat.exams.length + ' 次考试）</span>' +
           '<div class="campus-actions"><button type="button" class="btn-mini" data-act="clsAll">全选</button><button type="button" class="btn-mini" data-act="clsNone">清空</button></div>' +
         '</div>' +
         '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>' +
         '<div class="exam-toggle">' +
-          '<button type="button" class="exam-toggle-btn" data-exam-toggle aria-expanded="false">考试（' + cat.exams.length + ' 次，已全选）<span class="arrow">▾</span></button>' +
+          '<button type="button" class="exam-toggle-btn" data-exam-toggle aria-expanded="false">考试（' + cat.exams.length + ' 次，未选）<span class="arrow">▾</span></button>' +
           '<div class="exam-list" hidden>' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div>' +
         '</div>';
       list.appendChild(group);
@@ -885,8 +902,9 @@
 
     var catBox = document.getElementById('jointGoalCats');
     catBox.innerHTML = catList().map(function (c) {
-      return '<label class="chip"><input type="checkbox" value="' + esc(c) + '" checked> ' + esc(catLabel(c)) + '</label>';
+      return '<label class="chip"><input type="checkbox" value="' + esc(c) + '"> ' + esc(catLabel(c)) + '</label>';
     }).join('');
+    list.querySelectorAll('.campus-group').forEach(examToggleLabel);
   }
 
   function jointRun() {
@@ -906,13 +924,14 @@
       var cid = overrideCat && overrideCat !== 'auto' ? overrideCat : (c.cid || catKeyFromClass(c.name));
       c.exams.forEach(function (ex) {
         ex.students.forEach(function (st) {
-          var scores = {};
+          var scores = {}, markMap = {};
           Object.keys(st.scores).forEach(function (k) {
-            var v = st.scores[k] && st.scores[k].v;
-            if (v != null) scores[k] = num(v);
+            var sc = st.scores[k];
+            var v = sc && sc.v;
+            if (v != null) { scores[k] = num(v); if (sc.max != null) markMap[k] = sc.max; }
           });
           if (!Object.keys(scores).length) return;
-          out.push({ campus: '本地文件', cls: c.name, name: st.name, no: st.no, exam: ex.label, scores: scores, total: totalOf(scores), totalMax: ex.totalMax, rank: st.rank, n: st.n, cid: cid });
+          out.push({ campus: '本地文件', cls: c.name, name: st.name, no: st.no, exam: ex.label, scores: scores, total: totalOf(scores), totalMax: ex.totalMax, markMap: markMap, fmSub: markMap, rank: st.rank, n: st.n, cid: cid });
         });
       });
     });
@@ -1053,7 +1072,7 @@
     var catBox = document.getElementById('quickGoalCats');
     if (catBox) {
       catBox.innerHTML = catList().map(function (c) {
-        return '<label class="chip"><input type="checkbox" value="' + esc(c) + '" checked> ' + esc(catLabel(c)) + '</label>';
+        return '<label class="chip"><input type="checkbox" value="' + esc(c) + '"> ' + esc(catLabel(c)) + '</label>';
       }).join('');
     }
     document.getElementById('quickRun').addEventListener('click', quickRun);

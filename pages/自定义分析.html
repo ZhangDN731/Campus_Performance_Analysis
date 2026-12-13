@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>自定义分析 · 尚学单招成绩分析系统</title>
 <meta name="description" content="多校区联合自定义查询与单次本地成绩快速分析。">
-<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=12">
+<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=13">
 <style>
 :root{
   --primary:#4f46e5;--primary-dark:#4338ca;--primary-darker:#3730a3;--accent:#06b6d4;--accent-dark:#0891b2;
@@ -92,22 +92,22 @@ body::before{
 .btn-mini{padding:4px 11px;font-size:.74rem;border-radius:8px;border:1px solid var(--stroke-soft);background:var(--glass-strong);color:var(--primary-dark);cursor:pointer;font-weight:700;transition:all .18s;font-family:inherit}
 .btn-mini:hover{background:rgba(79,70,229,.10);border-color:rgba(79,70,229,.34)}
 
-/* ===== 校区 / 班级 / 考试勾选组（对齐龙泉胶囊勾选） ===== */
-.campus-group{margin-bottom:12px;width:100%;background:rgba(255,255,255,.55);border:1px solid var(--stroke-soft);border-radius:14px;padding:12px 14px}
+/* ===== 校区 / 班级 / 考试勾选组（对齐龙泉胶囊勾选，紧凑版） ===== */
+.campus-group{margin-bottom:10px;width:100%;background:rgba(255,255,255,.55);border:1px solid var(--stroke-soft);border-radius:13px;padding:10px 12px}
 .campus-group:last-child{margin-bottom:0}
-.campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.84rem;color:var(--text-main);margin-bottom:10px}
+.campus-group .campus-head{display:flex;align-items:center;gap:7px;font-weight:800;font-size:.82rem;color:var(--text-main);margin-bottom:8px}
 .campus-group .campus-head input{accent-color:var(--primary);margin:0}
 .campus-name{font-weight:800}
 .campus-actions{margin-left:auto;display:flex;gap:6px}
-.cls-list{display:flex;flex-wrap:wrap;gap:6px}
-.exam-toggle{margin-top:8px}
-.exam-toggle-btn{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid var(--stroke-soft);border-radius:10px;padding:5px 12px;font-size:.78rem;font-weight:700;color:var(--text-sub);cursor:pointer}
+.cls-list{display:flex;flex-wrap:wrap;gap:5px}
+.exam-toggle{margin-top:6px}
+.exam-toggle-btn{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid var(--stroke-soft);border-radius:10px;padding:4px 11px;font-size:.76rem;font-weight:700;color:var(--text-sub);cursor:pointer}
 .exam-toggle-btn .arrow{transition:transform .18s;font-size:.7rem}
 .exam-toggle-btn.open .arrow{transform:rotate(180deg)}
-.exam-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.exam-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .exam-list[hidden]{display:none}
 .check-list{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding-right:2px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(15,23,42,.10);background:rgba(255,255,255,.72);border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;color:var(--text-sub);cursor:pointer;user-select:none;white-space:nowrap;transition:all .18s;position:relative}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(15,23,42,.10);background:rgba(255,255,255,.72);border-radius:99px;padding:4px 10px;font-size:.78rem;font-weight:700;color:var(--text-sub);cursor:pointer;user-select:none;white-space:nowrap;transition:all .18s;position:relative}
 .chip input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 .chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;flex:0 0 auto}
 .chip:hover{border-color:rgba(79,70,229,.36);background:#fff}
@@ -267,6 +267,6 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script src="../assets/js/common.js"></script>
-<script src="../assets/js/custom-analysis.js?v=12"></script>
+<script src="../assets/js/custom-analysis.js?v=13"></script>
 </body>
 </html>
