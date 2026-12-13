@@ -347,16 +347,8 @@
     return Object.keys(map).map(function (n) { return { name: n, score: map[n] }; });
   }
 
-  /* 冲稳保分层阈值（分差 = 预估折合分 − 院校投档分） */
-  var TIER_KEEP = 20;    // 高出 ≥20 分：保
-  var TIER_SAFE = 0;     // 高出 0~20 分：稳
-  var TIER_REACH = -10;  // 低 0~10 分：冲（低于 10 分以上不列入）
-  function tierOfGap(gap) {
-    if (gap >= TIER_KEEP) return '保';
-    if (gap >= TIER_SAFE) return '稳';
-    if (gap >= TIER_REACH) return '冲';
-    return null;
-  }
+  /* 候选下限：低于预估分 10 分以上的院校不列入 */
+  var TIER_REACH = -10;
 
   /* ---------- 学生升学投影 ----------
      输入：cid, classRank(所选范围排名), n(范围参与排名人数),
@@ -364,8 +356,7 @@
      两条口径各算一遍，最终位次取中间（平均）：
        口径① 排名等比放大：班/大类排名 ÷ 人数 × 全省 N
        口径② 分数折算到一分一档同口径后查位次
-     可达院校按 保/稳/冲 分层，每档只精选一所：公办优先、分数最贴预估分；
-     picks = { 保, 稳, 冲 }，school 为默认主推（稳 → 保 → 冲）。 */
+     候选院校内只选最接近预估分的一所：公办优先、分差绝对值最小，school 即该院校。 */
   function buildProjection(cid, classRank, n, totalScore, totalMax) {
     var N = totalPopulation(cid);
     var yy = global.DANZHAO_DATA_2026[cid] && global.DANZHAO_DATA_2026[cid].yifenyidang;
@@ -401,47 +392,30 @@
     var natureMap = {};
     if (c) c.schools.forEach(function (s) { natureMap[s['院校名称']] = trim(s['办学性质']); });
 
-    /* 逐校分层 */
+    /* 逐校计算分差（低于预估分 10 分以上不列入候选） */
     var matches = [];
     list.forEach(function (x) {
       if (projectedScore == null) return;
       var gap = Math.round((projectedScore - x.score) * 10) / 10;
-      var tier = tierOfGap(gap);
-      if (!tier) return;
+      if (gap < TIER_REACH) return;
       matches.push({
         name: x.name,
         minScore: x.score,
         rank: rankAtScore(cid, x.score),
         nature: natureMap[x.name] || '',
-        tier: tier,
         gap: gap
       });
     });
-    /* 按档分组 */
-    var groups = { '保': [], '稳': [], '冲': [] };
-    matches.forEach(function (m) { groups[m.tier].push(m); });
 
-    /* 每档只精选 1 所：公办优先；保底/稳妥取分差最小（最贴预估分），冲刺取分差最大（最接近 0） */
-    function pickOne(list, tier) {
-      if (!list.length) return null;
-      var pub = list.filter(function (m) { return m.nature === '公办'; });
-      var pool = (pub.length ? pub : list).slice();
-      pool.sort(function (a, b) {
-        return tier === '冲' ? b.gap - a.gap : a.gap - b.gap;
-      });
+    /* 只选最接近预估分的一所：公办优先，分差绝对值最小 */
+    function pickBest() {
+      if (!matches.length) return null;
+      var pub = matches.filter(function (m) { return m.nature === '公办'; });
+      var pool = (pub.length ? pub : matches).slice();
+      pool.sort(function (a, b) { return Math.abs(a.gap) - Math.abs(b.gap); });
       return pool[0];
     }
-    var picks = {
-      '保': pickOne(groups['保'], '保'),
-      '稳': pickOne(groups['稳'], '稳'),
-      '冲': pickOne(groups['冲'], '冲')
-    };
-
-    /* 默认主推：稳妥优先，再保底，再冲刺 */
-    function pickDefault() {
-      return picks['稳'] || picks['保'] || picks['冲'] || null;
-    }
-    var best = pickDefault();
+    var best = pickBest();
 
     var reachablePublic = matches.some(function (x) { return x.nature === '公办'; });
     var reachablePrivate = matches.some(function (x) { return x.nature === '民办'; });
@@ -457,7 +431,6 @@
       convertedScore: convertedScore,
       projectedScore: projectedScore,
       matches: matches,
-      picks: picks,
       reachablePublic: reachablePublic,
       reachablePrivate: reachablePrivate,
       school: best ? {
@@ -465,7 +438,6 @@
         minScore: best.minScore,
         rank: best.rank,
         nature: best.nature,
-        tier: best.tier,
         gap: best.gap
       } : null,
       lowest: lowest ? {

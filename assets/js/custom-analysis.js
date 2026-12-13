@@ -803,23 +803,19 @@
     cats.forEach(function (c) {
       colsG.push({ label: catLabel(c) + ' 预估可达', width: 250, sortable: false, render: function (r) {
         var p = r.proj[c];
-        var pickList = p && p.picks ? ['保', '稳', '冲'].map(function (t) { return p.picks[t]; }).filter(Boolean) : [];
-        if (!pickList.length) return '<td><span class="muted">未达线</span><br><span class="muted">预估位次 —</span></td>';
+        if (!p || !p.school) return '<td><span class="muted">未达线</span><br><span class="muted">预估位次 —</span></td>';
+        var sc = p.school;
+        var nature = sc.nature === '公办' ? 'green' : sc.nature === '民办' ? 'amber' : 'gray';
         var rk = p.R == null ? '—' : p.R;
-        var lines = pickList.map(function (m) {
-          var nature = m.nature === '公办' ? 'green' : m.nature === '民办' ? 'amber' : 'gray';
-          var tierCls = { '保': 'green', '稳': 'indigo', '冲': 'amber' }[m.tier] || 'gray';
-          return '<div><span class="tag ' + nature + '">' + esc(m.nature || '—') + '</span> ' +
-            '<span class="tag ' + tierCls + '">' + esc(m.tier || '') + '</span> ' + esc(m.name) +
-            '<br><span class="muted">最低 ' + m.minScore + ' 分 / 第 ' + (m.rank || '—') + ' 位</span></div>';
-        }).join('');
-        return '<td class="l">' + lines +
+        return '<td class="l">' +
+          '<span class="tag ' + nature + '">' + esc(sc.nature || '—') + '</span> ' + esc(sc.name) +
+          '<br><span class="muted">最低 ' + sc.minScore + ' 分 / 第 ' + (sc.rank || '—') + ' 位</span>' +
           '<br><span class="muted">预估位次 第 ' + rk + ' 位</span></td>';
       } });
     });
     var wrapG = 'goals-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrapG, cols: colsG, rows: rowsG, sortKey: 'goals-' + (state.ctx || 'j') });
-    var methodNote = '计算方法：预估位次按两条口径各算一遍再取平均——① 排名口径：参考排名 ÷ 参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次。两条口径取平均后反查预估分，按“预估折合分 − 院校最低投档分”分层：保（≥20 分）、稳（0~20 分）、冲（-10~0 分）；每档只推荐一所，公办优先、分数最贴预估分。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。') + ' 排序：总分由高到低；总分相同依次按非语文、数学科目总分、语文、数学由高到低。';
+    var methodNote = '计算方法：预估位次按两条口径各算一遍再取平均——① 排名口径：参考排名 ÷ 参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次。两条口径取平均后反查预估分，取与预估折合分最接近的一所院校（公办优先）。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。') + ' 排序：总分由高到低；总分相同依次按非语文、数学科目总分、语文、数学由高到低。';
     return picker + chipsHtml + '<div id="' + wrapG + '"></div>' +
       '<div class="note">' + methodNote + '</div>';
   }

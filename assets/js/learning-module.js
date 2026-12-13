@@ -25,12 +25,6 @@
     });
   }
 
-  /* 冲/稳/保 分层标签 */
-  function tierBadge(tier) {
-    var cls = { '保': 'green', '稳': 'indigo', '冲': 'amber' }[tier] || 'gray';
-    return '<span class="lm-badge ' + cls + '">' + esc(tier || '') + '</span>';
-  }
-
   /* ==================== 导出辅助 ==================== */
   function p2(n) { return String(n).padStart(2, '0'); }
   function fmtTime(d) {
@@ -412,17 +406,12 @@
 
         var p = d.proj;
         var rankCell = p && p.R != null ? p.R : '—';
-        var pickOrder = ['保', '稳', '冲'];
-        var pickList = p && p.picks ? pickOrder.map(function (t) { return p.picks[t]; }).filter(Boolean) : [];
         var reachCells;
-        if (pickList.length) {
-          var schoolCell = pickList.map(function (m) {
-            return '<div class="lm-pick-line">' + tierBadge(m.tier) +
-              ' <span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(m.name) + '" title="' + esc(m.name) + '">' + esc(m.name) + '</span></div>';
-          }).join('');
-          var scoreCell = pickList.map(function (m) { return '<div>' + m.minScore + '</div>'; }).join('');
-          var rankCell2 = pickList.map(function (m) { return '<div>' + (m.rank != null ? m.rank : '—') + '</div>'; }).join('');
-          reachCells = '<td>' + schoolCell + '</td><td>' + scoreCell + '</td><td>' + rankCell2 + '</td>';
+        if (p && p.school) {
+          var sc = p.school;
+          reachCells =
+            '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(sc.name) + '" title="' + esc(sc.name) + '">' + esc(sc.name) + '</span></td>' +
+            '<td>' + sc.minScore + '</td><td>' + (sc.rank != null ? sc.rank : '—') + '</td>';
         } else {
           reachCells = '<td><span class="lm-muted-cell">' + (p && p.lowest ? '未达线' : '—') + '</span></td><td>—</td><td>—</td>';
         }
@@ -781,7 +770,6 @@
       function matchLine(m) {
         return '<div class="lm-school-line">' +
           '<span class="lm-sl-name lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(m.name) + '">' + esc(m.name) + '</span> ' +
-          tierBadge(m.tier) +
           '<span class="lm-sl-nums">' +
             '<div class="lm-num-chip violet"><b>' + m.minScore + '</b><span>最低录取分</span></div>' +
             '<div class="lm-num-chip"><b>' + (m.rank != null ? m.rank : '—') + '</b><span>累计位次</span></div>' +
@@ -789,17 +777,8 @@
       }
 
       var body;
-      var hasPick = proj.picks && (proj.picks['保'] || proj.picks['稳'] || proj.picks['冲']);
-      if (hasPick) {
-        var order = ['保', '稳', '冲'];
-        var groups = order.map(function (t) {
-          var m = proj.picks[t];
-          if (!m) return '';
-          var label = { '保': '保底院校（分差 ≥ 20 分）', '稳': '稳妥院校（分差 0~20 分）', '冲': '冲刺院校（分差 -10~0 分）' }[t];
-          return '<div class="lm-tier-group"><div class="lm-tier-label">' + label + '</div>' +
-            matchLine(m) + '</div>';
-        }).join('');
-        body = groups;
+      if (proj.school) {
+        body = matchLine(proj.school);
       } else if (proj.lowest) {
         body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线；该类投档线最低的院校为：' +
           '<span class="lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(proj.lowest.name) + '">' + esc(proj.lowest.name) + '</span>' +
@@ -808,7 +787,7 @@
         body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线，继续努力。</div>';
       }
       return head + note + body +
-        '<div class="lm-gap-row">分层口径：分差 = 预估折合分 − 院校最低投档分；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
+        '<div class="lm-gap-row">取与预估折合分最接近的一所院校；分差 = 预估折合分 − 院校最低投档分；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
     }
 
     function adviceBlock(classObj, exam, examIdx, student, d, stats) {
@@ -861,12 +840,12 @@
             '。建议把目标分拆到每次周测，稳步缩小差距。');
         } else {
           items.push('当前折合总分已<b>超过</b>目标院校 <b>' + esc(ti.name) + '</b> 最低录取线 <b>' + (-gap) + ' 分</b>，' +
-            '目标基本达成；建议稳住状态，并在当前可达到的院校中再冲一所层次更高的公办校。');
+            '目标基本达成；建议稳住状态，可留意层次更高的公办校。');
         }
       } else if (!d.targetName) {
         items.push(proj && proj.R != null
           ? '尚未设置目标院校。建议结合当前预估全省位次（约第 <b>' + proj.R + '</b> 位），' +
-            '按“冲一冲、稳一稳、保一保”尽快确定 1-2 所目标院校，让复习更有方向。'
+            '确定 1 所与成绩匹配的目标院校，让复习更有方向。'
           : '尚未设置目标院校，建议尽快结合自身成绩确定 1-2 所目标院校。');
       }
 
@@ -891,7 +870,7 @@
 
       if (proj) {
         if (proj.reachablePublic && proj.school) {
-          items.push('按本次预估位次可达到<b>公办院校</b>（最高可冲 <b>' + esc(proj.school.name) + '</b>，' +
+          items.push('按本次预估位次可达到<b>公办院校</b>（最接近 <b>' + esc(proj.school.name) + '</b>，' +
             proj.school.minScore + ' 分），公办院校学费较低、办学有保障，建议优先考虑。');
         } else if (proj.reachablePrivate && proj.school) {
           items.push('按本次预估位次目前只能达到<b>民办院校</b>（如 ' + esc(proj.school.name) + '，' +
@@ -1071,9 +1050,9 @@
           '<div class="lm-card lm-filter-card">' +
             '<div class="lm-filter-head">' +
               '<div class="lm-data-status" id="lmDataStatus">正在加载数据…</div>' +
-              '<div class="lm-calc-note" title="① 排名口径：大类排名 ÷ 大类参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次；③ 两条口径取平均为最终预估位次；④ 按预估折合分 − 院校最低投档分分层：保（≥20 分）、稳（0~20 分）、冲（-10~0 分）；每档只推荐一所，公办优先、分数最贴预估分。">' +
+              '<div class="lm-calc-note" title="① 排名口径：大类排名 ÷ 大类参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次；③ 两条口径取平均为最终预估位次；④ 取与预估折合分最接近的一所院校，公办优先。">' +
                 '<b>预估逻辑</b>' +
-                '<span>排名口径与分数口径各算一遍再取平均；按分差分保 / 稳 / 冲三层，每档推荐一所，公办优先、最贴预估分。</span>' +
+                '<span>排名口径与分数口径各算一遍再取平均；取与预估分最接近的一所院校，公办优先。</span>' +
               '</div>' +
               '<div class="lm-search-box" style="flex:1;max-width:320px">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
