@@ -141,13 +141,64 @@
       html += '<div class="analysis-section">';
       if (sec.title) html += '<div class="analysis-section-title">' + sec.title + '</div>';
       if (hasItems) html += '<div class="analysis-grid">' + sec.items.map(function (it) {
-        return '<div class="analysis-metric"><div class="analysis-metric-label">' + esc(it.label) + '</div>' +
+        var tipAttr = it.tipItems && it.tipItems.length
+          ? ' data-tip-title="' + esc(it.label) + '" data-tip-items=\'' + JSON.stringify(it.tipItems).replace(/'/g, '&#39;') + '\''
+          : '';
+        return '<div class="analysis-metric"' + tipAttr + '><div class="analysis-metric-label">' + esc(it.label) + '</div>' +
           '<div class="analysis-metric-value ' + (it.cls || '') + '">' + it.value + '</div></div>';
       }).join('') + '</div>';
       if (hasParas) html += '<div class="analysis-text">' + sec.paras.filter(Boolean).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
       html += '</div>';
     });
     return html + '</div>';
+  }
+  /* ---------- 悬浮名单提示（对齐龙泉 attachHover / bindHoverTips） ---------- */
+  function ensureHoverTip() {
+    var tip = document.getElementById('hoverTip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'hoverTip';
+      tip.className = 'hover-tip';
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function positionTip(e) {
+    var tip = ensureHoverTip(), pad = 14;
+    var x = e.clientX + pad, y = e.clientY + pad;
+    var rect = tip.getBoundingClientRect();
+    if (x + rect.width > window.innerWidth - 8) x = e.clientX - rect.width - pad;
+    if (y + rect.height > window.innerHeight - 8) y = e.clientY - rect.height - pad;
+    tip.style.left = Math.max(6, x) + 'px';
+    tip.style.top = Math.max(6, y) + 'px';
+  }
+  function attachHover(el, title, items) {
+    if (!el) return;
+    el.addEventListener('mouseenter', function (e) {
+      var tip = ensureHoverTip();
+      var html = '<div class="hover-tip-title">' + esc(title) + '</div>';
+      if (!items || !items.length) html += '<div class="hover-tip-empty">无相关数据</div>';
+      else items.forEach(function (it) {
+        var cls = 'hover-tip-item';
+        if (it.tone === 'good') cls += ' good';
+        else if (it.tone === 'bad') cls += ' bad';
+        html += '<div class="' + cls + '"><span class="nm">' + esc(it.name) + '</span><span class="val">' + (it.value != null ? esc(it.value) : '') + '</span></div>';
+      });
+      tip.innerHTML = html;
+      tip.classList.add('show');
+      positionTip(e);
+    });
+    el.addEventListener('mousemove', positionTip);
+    el.addEventListener('mouseleave', function () { ensureHoverTip().classList.remove('show'); });
+  }
+  function bindHoverTips() {
+    document.querySelectorAll('[data-tip-title]').forEach(function (el) {
+      if (el.dataset.tipBound) return;
+      el.dataset.tipBound = '1';
+      var items = [];
+      try { items = JSON.parse(el.dataset.tipItems || '[]'); } catch (e) {}
+      attachHover(el, el.dataset.tipTitle, items);
+    });
   }
   function makeLineChart(id, labels, datasets) {
     var canvas = document.getElementById(id);
@@ -231,6 +282,7 @@
     });
     html += '</tbody></table></div>';
     wrap.innerHTML = html;
+    bindHoverTips();
     wrap.querySelectorAll('th.sortable').forEach(function (th) {
       th.onclick = function () {
         var idx = parseInt(th.dataset.col, 10);
@@ -484,14 +536,19 @@
     var opts = subs.map(function (s) {
       return '<option value="' + esc(s) + '"' + (s === sub ? ' selected' : '') + '>' + esc(s) + '</option>';
     }).join('');
+    var allStudents = valid.map(function (s) { return { name: s.name, value: '' }; });
+    var maxNames = valid.filter(function (s) { return s.last === maxV; }).map(function (s) { return { name: s.name, value: maxV + ' 分' }; });
+    var minNames = valid.filter(function (s) { return s.last === minV; }).map(function (s) { return { name: s.name, value: minV + ' 分' }; });
+    var upNames = valid.filter(function (s) { return s.prevV != null && s.last > s.prevV; }).map(function (s) { return { name: s.name, value: '+' + Math.round((s.last - s.prevV) * 10) / 10, tone: 'good' }; });
+    var downNames = valid.filter(function (s) { return s.prevV != null && s.last < s.prevV; }).map(function (s) { return { name: s.name, value: '' + Math.round((s.last - s.prevV) * 10) / 10, tone: 'bad' }; });
     var panel = analysisPanel([{ title: '「' + sub + '」全班成绩汇总', items: [
-      { label: '参考人数', value: valid.length + ' 人' },
+      { label: '参考人数', value: valid.length + ' 人', tipItems: allStudents },
       { label: '班级平均', value: avgV == null ? '—' : avgV },
-      { label: '最高分', value: maxV == null ? '—' : maxV },
-      { label: '最低分', value: minV == null ? '—' : minV },
+      { label: '最高分', value: maxV == null ? '—' : maxV, tipItems: maxNames },
+      { label: '最低分', value: minV == null ? '—' : minV, tipItems: minNames },
       { label: '平均变化', value: fmtDelta(avgDelta), cls: avgDelta == null ? '' : avgDelta > 0 ? 'font-up' : avgDelta < 0 ? 'font-down' : 'font-flat' },
-      { label: '进步人数', value: upN + ' 人', cls: upN ? 'font-up' : '' },
-      { label: '退步人数', value: downN + ' 人', cls: downN ? 'font-down' : '' }
+      { label: '进步人数', value: upN + ' 人', cls: upN ? 'font-up' : '', tipItems: upNames },
+      { label: '退步人数', value: downN + ' 人', cls: downN ? 'font-down' : '', tipItems: downNames }
     ] }]);
     var rankVals = exams.map(function (_, i) {
       return srows.map(function (r) { return r.scores[i]; }).filter(function (v) { return v != null; }).sort(function (a, b) { return b - a; });
@@ -558,18 +615,25 @@
     var total = lastVals.length;
     lastVals.sort(function (a, b) { return b - a; });
     var max = total ? lastVals[0] : 0, min = total ? lastVals[total - 1] : 0, avg = total ? lastVals.reduce(function (a, b) { return a + b; }, 0) / total : 0;
+    var allStudents = gRows.map(function (r) { return { name: r.name, value: '' }; });
+    var maxNames = gRows.filter(function (r) { return r.scores[exams.length - 1] === max; }).map(function (r) { return { name: r.name, value: max + ' 分' }; });
+    var minNames = gRows.filter(function (r) { return r.scores[exams.length - 1] === min; }).map(function (r) { return { name: r.name, value: min + ' 分' }; });
     var items = [
       { label: '科目', value: esc(sub) },
-      { label: '参考人数', value: total + ' 人' },
+      { label: '参考人数', value: total + ' 人', tipItems: allStudents },
       { label: '班级平均', value: avg.toFixed(1) },
-      { label: '最高分', value: max },
-      { label: '最低分', value: min }
+      { label: '最高分', value: max, tipItems: maxNames },
+      { label: '最低分', value: min, tipItems: minNames }
     ];
     if (exams.length >= 2) {
-      var prev = exams[exams.length - 2], prevScores = [], upCnt = 0, downCnt = 0;
+      var prev = exams[exams.length - 2], prevScores = [], upNames = [], downNames = [];
       gRows.forEach(function (r) {
         var a = scoreAt(r.campus + '|' + r.cls + '|' + r.name, prev), b = r.scores[exams.length - 1];
-        if (typeof a === 'number' && typeof b === 'number') { if (b > a) upCnt++; else if (b < a) downCnt++; }
+        if (typeof a === 'number' && typeof b === 'number') {
+          var d = Math.round((b - a) * 10) / 10;
+          if (b > a) upNames.push({ name: r.name, value: '+' + d, tone: 'good' });
+          else if (b < a) downNames.push({ name: r.name, value: '' + d, tone: 'bad' });
+        }
         if (typeof a === 'number') prevScores.push(a);
       });
       if (prevScores.length) {
@@ -577,8 +641,8 @@
         var d = Math.round((avg - prevAvg) * 10) / 10;
         items.push({ label: '平均变化', value: fmtDelta(d), cls: d > 0 ? 'font-up' : d < 0 ? 'font-down' : 'font-flat' });
       }
-      items.push({ label: '进步人数', value: upCnt + ' 人', cls: upCnt ? 'font-up' : '' });
-      items.push({ label: '退步人数', value: downCnt + ' 人', cls: downCnt ? 'font-down' : '' });
+      items.push({ label: '进步人数', value: upNames.length + ' 人', cls: upNames.length ? 'font-up' : '', tipItems: upNames });
+      items.push({ label: '退步人数', value: downNames.length + ' 人', cls: downNames.length ? 'font-down' : '', tipItems: downNames });
     }
     var panel = analysisPanel([{ title: '单科全班综合表现', items: items }]);
     var cols = [
@@ -635,8 +699,9 @@
         var fm = maxScore(er, sub) || 100;
         var minLine = Math.round(fm * minPct / 100 * 10) / 10;
         var stdLine = Math.round(fm * stdPct / 100 * 10) / 10;
-        var minPass = valid.filter(function (r) { return r.scores[sub] >= minLine; }).length;
-        var stdPass = valid.filter(function (r) { return r.scores[sub] >= stdLine; }).length;
+        var minPassList = valid.filter(function (r) { return r.scores[sub] >= minLine; }).map(function (r) { return { name: r.name, value: r.scores[sub] + ' 分' }; });
+        var stdPassList = valid.filter(function (r) { return r.scores[sub] >= stdLine; }).map(function (r) { return { name: r.name, value: r.scores[sub] + ' 分' }; });
+        var minPass = minPassList.length, stdPass = stdPassList.length;
         var minRate = minPass / valid.length, stdRate = stdPass / valid.length;
         minRates.push(minRate); stdRates.push(stdRate); totalRef += valid.length;
         var prevMinRate = null, prevStdRate = null;
@@ -655,7 +720,7 @@
           if (Math.abs(d) < 0.05) return '<span class="rate-delta flat">0.0pp</span>';
           return '<span class="rate-delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + 'pp</span>';
         };
-        rows6.push({ sub: sub, campus: clsMap[cls].campus, cls: cls, n: valid.length, fm: fm, minLine: minLine, minPass: minPass, minRate: minRate, minDelta: deltaHtml(minRate, prevMinRate), stdLine: stdLine, stdPass: stdPass, stdRate: stdRate, stdDelta: deltaHtml(stdRate, prevStdRate) });
+        rows6.push({ sub: sub, campus: clsMap[cls].campus, cls: cls, n: valid.length, fm: fm, minLine: minLine, minPass: minPass, minPassList: minPassList, minRate: minRate, minDelta: deltaHtml(minRate, prevMinRate), stdLine: stdLine, stdPass: stdPass, stdPassList: stdPassList, stdRate: stdRate, stdDelta: deltaHtml(stdRate, prevStdRate) });
       });
     });
     var avgMin = minRates.length ? avg(minRates) : null, avgStd = stdRates.length ? avg(stdRates) : null;
@@ -670,11 +735,11 @@
       { label: '参考人数', width: 80, getValue: function (r) { return r.n; }, render: function (r) { return '<td>' + r.n + '</td>'; } },
       { label: '本次满分', width: 80, getValue: function (r) { return r.fm; }, render: function (r) { return '<td>' + r.fm + '</td>'; } },
       { label: '最低线', width: 76, getValue: function (r) { return r.minLine; }, render: function (r) { return '<td>' + r.minLine + '</td>'; } },
-      { label: '最低达标人数', width: 90, getValue: function (r) { return r.minPass; }, render: function (r) { return '<td>' + r.minPass + '</td>'; } },
+      { label: '最低达标人数', width: 90, getValue: function (r) { return r.minPass; }, render: function (r) { return '<td><span class="count-cell" data-tip-title="最低达标名单（' + r.minPass + ' 人）" data-tip-items=\'' + JSON.stringify(r.minPassList).replace(/'/g, '&#39;') + '\'>' + r.minPass + '</span></td>'; } },
       { label: '最低达标率', width: 96, getValue: function (r) { return r.minRate; }, render: function (r) { return '<td class="rate-cell ' + rateCls(r.minRate) + '">' + pctRate(r.minRate) + '</td>'; } },
       { label: '最低·对比', width: 96, sortable: false, render: function (r) { return '<td>' + r.minDelta + '</td>'; } },
       { label: '标准线', width: 76, getValue: function (r) { return r.stdLine; }, render: function (r) { return '<td>' + r.stdLine + '</td>'; } },
-      { label: '标准达标人数', width: 90, getValue: function (r) { return r.stdPass; }, render: function (r) { return '<td>' + r.stdPass + '</td>'; } },
+      { label: '标准达标人数', width: 90, getValue: function (r) { return r.stdPass; }, render: function (r) { return '<td><span class="count-cell" data-tip-title="标准达标名单（' + r.stdPass + ' 人）" data-tip-items=\'' + JSON.stringify(r.stdPassList).replace(/'/g, '&#39;') + '\'>' + r.stdPass + '</span></td>'; } },
       { label: '标准达标率', width: 96, getValue: function (r) { return r.stdRate; }, render: function (r) { return '<td class="rate-cell ' + rateCls(r.stdRate) + '">' + pctRate(r.stdRate) + '</td>'; } },
       { label: '标准·对比', width: 96, sortable: false, render: function (r) { return '<td>' + r.stdDelta + '</td>'; } }
     ];
@@ -861,6 +926,7 @@
     box.innerHTML = '<div class="card">' + summary + '<div class="res-tabs">' + headTabs + '</div><div class="res-body">' + panel + '</div></div>';
     flushCharts();
     flushGrids();
+    bindHoverTips();
   }
 
   /* ---------- 模块一 UI ---------- */

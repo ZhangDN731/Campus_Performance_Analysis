@@ -115,4 +115,21 @@ table.data-table td.grid-empty{height:110px;color:var(--text-muted);font-size:.9
 .absent-list .label{font-weight:800;color:#b91c1c;margin-right:6px;display:inline-block}
 .absent-list .name-chip{display:inline-block;padding:2px 10px;margin:2px 3px 2px 0;border-radius:99px;background:rgba(255,255,255,.9);color:#b91c1c;font-weight:800;border:1px solid rgba(220,38,38,.26);font-size:.77rem}
 
+/* 悬浮名单提示（对齐龙泉） */
+.hover-tip{
+  position:fixed;z-index:9999;max-width:340px;max-height:60vh;overflow-y:auto;
+  background:rgba(15,23,42,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:#fff;border-radius:12px;padding:11px 13px;font-size:.8rem;line-height:1.7;
+  box-shadow:0 14px 40px rgba(15,23,42,.34);border:1px solid rgba(255,255,255,.12);
+  pointer-events:none;opacity:0;transition:opacity .15s;font-family:inherit;
+}
+.hover-tip.show{opacity:1}
+.hover-tip-title{font-weight:800;font-size:.83rem;padding-bottom:6px;margin-bottom:7px;border-bottom:1px dashed rgba(255,255,255,.24);color:#a5b4fc}
+.hover-tip-item{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:.78rem}
+.hover-tip-item .nm{color:#fff;font-weight:600}
+.hover-tip-item .val{color:#a5b4fc;font-weight:800;font-size:.76rem;font-variant-numeric:tabular-nums}
+.hover-tip-item.good .val{color:#86efac}
+.hover-tip-item.bad .val{color:#fca5a5}
+.hover-tip-empty{color:#94a3b8;font-style:italic;font-size:.76rem}
+
 .empty-hint{text-align:center;padding:62px 10px;color:var(--text-muted);font-size:.9rem;font-weight:600}
