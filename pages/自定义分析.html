@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>自定义分析 · 尚学单招成绩分析系统</title>
 <meta name="description" content="多校区联合自定义查询与单次本地成绩快速分析。">
-<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=10">
+<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=11">
 <style>
 :root{
   --primary:#4f46e5;--primary-dark:#4338ca;--primary-darker:#3730a3;--accent:#06b6d4;--accent-dark:#0891b2;
@@ -93,15 +93,16 @@ body::before{
 .btn-mini:hover{background:rgba(79,70,229,.10);border-color:rgba(79,70,229,.34)}
 
 /* ===== 校区 / 班级 / 考试勾选组（对齐龙泉胶囊勾选） ===== */
-.campus-group{margin-bottom:12px;width:100%;padding-bottom:12px;border-bottom:1px dashed var(--stroke-soft)}
-.campus-group:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
-.campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.84rem;color:var(--text-main);margin-bottom:8px}
+.campus-group{margin-bottom:12px;width:100%;background:rgba(255,255,255,.55);border:1px solid var(--stroke-soft);border-radius:14px;padding:12px 14px}
+.campus-group:last-child{margin-bottom:0}
+.campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.84rem;color:var(--text-main);margin-bottom:10px}
 .campus-group .campus-head input{accent-color:var(--primary);margin:0}
-.campus-group .cls-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.campus-group .exam-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-.campus-group .exam-label{font-size:.72rem;color:var(--text-muted);font-weight:700;margin-right:2px}
+.campus-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+.campus-col .col-label{display:block;font-size:.72rem;color:var(--text-muted);font-weight:700;margin-bottom:6px}
+.campus-col .cls-list,.campus-col .exam-list{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:900px){.campus-cols{grid-template-columns:1fr}}
 .check-list{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding-right:2px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(15,23,42,.10);background:rgba(255,255,255,.72);border-radius:99px;padding:6px 14px;font-size:.81rem;color:var(--text-sub);cursor:pointer;user-select:none;white-space:nowrap;transition:all .18s}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(15,23,42,.10);background:rgba(255,255,255,.72);border-radius:99px;padding:5px 12px;font-size:.8rem;color:var(--text-sub);cursor:pointer;user-select:none;white-space:nowrap;transition:all .18s}
 .chip input{accent-color:var(--primary);margin:0}
 .chip:hover{border-color:rgba(79,70,229,.36);background:#fff}
 .chip:has(input:checked){background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(79,70,229,.30);font-weight:700}
@@ -237,13 +238,12 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
       </div>
       <div class="global-select-block">
         <span class="global-select-label">预估参考大类：</span>
+        <div id="quickGoalCats" class="global-checkbox-group"></div>
+      </div>
+      <div class="global-select-block">
         <div class="setting-fields">
-          <select id="quickCat" class="ctrl-select"></select>
-        </div>
-        <div class="setting-divider"></div>
-        <div class="setting-fields">
-          <div class="line-setting rate-setting"><span class="setting-label">最低</span><input type="number" id="quickMinPct" value="60" min="0" max="100"><span class="unit">%</span></div>
-          <div class="line-setting rate-setting"><span class="setting-label">标准</span><input type="number" id="quickStdPct" value="80" min="0" max="100"><span class="unit">%</span></div>
+          <div class="line-setting rate-setting"><span class="setting-label">最低达标线</span><input type="number" id="quickMinPct" value="60" min="0" max="100"><span class="unit">%</span></div>
+          <div class="line-setting rate-setting"><span class="setting-label">标准达标线</span><input type="number" id="quickStdPct" value="80" min="0" max="100"><span class="unit">%</span></div>
         </div>
         <div class="group-actions" style="margin-left:auto">
           <button type="button" class="btn btn-primary" id="quickRun" disabled>🚀 开始快速分析</button>
@@ -260,6 +260,6 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script src="../assets/js/common.js"></script>
-<script src="../assets/js/custom-analysis.js?v=10"></script>
+<script src="../assets/js/custom-analysis.js?v=11"></script>
 </body>
 </html>

@@ -477,33 +477,41 @@
     var opts = Object.keys(modeLabel).map(function (m) {
       return '<option value="' + m + '"' + (m === mode ? ' selected' : '') + '>' + esc(modeLabel[m]) + '</option>';
     }).join('');
-    var rows5 = [];
-    subs.forEach(function (sub) {
-      Object.keys(clsMap).forEach(function (cls) {
-        var vals = exams.map(function (ex) {
-          var er = clsMap[cls].exams[ex] || [];
-          return statVal(er, sub, mode);
-        });
-        rows5.push({ sub: sub, campus: clsMap[cls].campus, cls: cls, vals: vals });
-      });
+    function statTotal(list) {
+      var vals = list.map(function (r) { return r.total; }).filter(function (v) { return v != null; });
+      if (!vals.length) return null;
+      if (mode === 'max') return Math.max.apply(null, vals);
+      if (mode === 'min') return Math.min.apply(null, vals);
+      return avg(vals);
+    }
+    var rows5 = Object.keys(clsMap).map(function (cls) {
+      var g = clsMap[cls];
+      var allRows = [];
+      Object.keys(g.exams).forEach(function (ex) { allRows = allRows.concat(g.exams[ex]); });
+      var subAvg = {};
+      subs.forEach(function (sub) { subAvg[sub] = statVal(allRows, sub, mode); });
+      return { cls: cls, campus: g.campus, subAvg: subAvg, total: statTotal(allRows) };
     });
+    rows5.sort(function (a, b) { return (b.total == null ? -1 : b.total) - (a.total == null ? -1 : a.total); });
     var panel = analysisPanel([{ title: '班级 × 科目 · ' + modeLabel[mode], items: [
-      { label: '纳入班级', value: Object.keys(clsMap).length + ' 个' },
+      { label: '纳入班级', value: rows5.length + ' 个' },
       { label: '科目', value: subs.length + ' 门' },
       { label: '考试次数', value: exams.length + ' 次' }
     ] }]);
     var cols5 = [
-      { label: '科目', width: 96, sticky: true, getValue: function (r) { return r.sub; }, render: function (r) { return '<td class="cell-subject">' + esc(r.sub) + '</td>'; } },
-      { label: '班级', width: 170, sticky: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="l">' + esc(clsLabel(r)) + '</td>'; } }
+      { label: '班级', width: 170, sticky: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="l" style="font-weight:700">' + esc(clsLabel(r)) + '</td>'; } }
     ];
-    exams.forEach(function (ex, i) {
-      cols5.push({ label: ex, width: 100, getValue: function (r) { return r.vals[i] == null ? -Infinity : r.vals[i]; }, render: function (r) { return '<td>' + fmtCell(r.vals[i]) + '</td>'; } });
+    subs.forEach(function (sub) {
+      cols5.push({ label: sub, width: 90, getValue: function (r) { return r.subAvg[sub] == null ? -Infinity : r.subAvg[sub]; }, render: function (r) {
+        return '<td>' + fmtCell(r.subAvg[sub]) + '</td>';
+      } });
     });
+    cols5.push({ label: '总分' + modeLabel[mode], width: 100, getValue: function (r) { return r.total == null ? -Infinity : r.total; }, render: function (r) { return '<td class="total-cell">' + fmtCell(r.total) + '</td>'; } });
     var wrap5 = 'avg-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrap5, cols: cols5, rows: rows5, sortKey: 'avg-' + (state.ctx || 'j') });
     var picker = '<div class="filter-row" style="margin-bottom:10px"><label>维度</label><select data-ctx="' + (state && state.ctx ? state.ctx : '') + '" data-ui="mode" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:.85rem;outline:none">' + opts + '</select></div>';
     return picker + panel + '<div id="' + wrap5 + '"></div>' +
-      '<div class="note">各单元格为所选范围内「该班级·该科目·该次考试」的' + esc(modeLabel[mode]) + '。</div>';
+      '<div class="note">各单元格为所选范围内「该班级·该科目」在所选全部考试中的' + esc(modeLabel[mode]) + '；总分按班级总分汇总，默认由高到低排序。</div>';
   }
 
   /* F3a 全班单科成绩汇总：学生为行，各科目 + 总分为列，默认按总分降序 */
@@ -547,84 +555,6 @@
     pendingGrids.push({ wrapId: wrapId, cols: cols, rows: srows, sortKey: 'sub-' + (state.ctx || 'j') });
     return panel + '<div id="' + wrapId + '"></div>' +
       '<div class="note">展示所选范围内每位学生各科成绩与总分，默认按总分由高到低排序；点击表头可按该列排序。</div>';
-  }
-
-  /* F1a 个人成绩变化：选学生，生成个人综合表现面板 + 每科跨考试折线图 */
-  function renderTrend(rows, exams, state) {
-    var subs = subjectsOf(rows);
-    if (!subs.length) return '<div class="empty">暂无成绩</div>';
-    var latest = latestPerStudent(rows, exams);
-    var stuMap = {};
-    latest.forEach(function (r) { stuMap[r.campus + '|' + r.cls + '|' + r.name] = r; });
-    var keys = Object.keys(stuMap).sort(function (a, b) {
-      return String(stuMap[a].name).localeCompare(String(stuMap[b].name), 'zh');
-    });
-    var sel = state.trendStudent || '';
-    var opts = '<option value="">请选择学生</option>' + keys.map(function (k) {
-      var r = stuMap[k];
-      return '<option value="' + esc(k) + '"' + (k === sel ? ' selected' : '') + '>' + esc(r.name) + '（' + esc(clsLabel(r)) + '）</option>';
-    }).join('');
-    var picker = '<div class="filter-row" style="margin-bottom:10px"><label>学生</label><select data-ctx="' + state.ctx + '" data-ui="trendStudent" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:.85rem;outline:none;min-width:220px">' + opts + '</select></div>';
-    if (!sel || !stuMap[sel]) {
-      return picker + '<div class="empty" style="padding:34px 16px">请先选择学生，查看其各科成绩趋势。</div>';
-    }
-    var s = stuMap[sel];
-    var byExam = {};
-    rows.forEach(function (r) { if (r.campus + '|' + r.cls + '|' + r.name === sel) byExam[r.exam] = r; });
-    var last = exams[exams.length - 1];
-    var lastRow = byExam[last];
-    var totalLast = lastRow ? totalOf(lastRow.scores) : null;
-    var prev = exams.length > 1 ? exams[exams.length - 2] : null;
-    var prevRow = prev ? byExam[prev] : null;
-    var totalPrev = prevRow ? totalOf(prevRow.scores) : null;
-    var totDelta = (totalLast != null && totalPrev != null) ? Math.round((totalLast - totalPrev) * 10) / 10 : null;
-    var upCount = 0, downCount = 0, bestUp = null, bestDown = null, highestSub = null, lowestSub = null;
-    subs.forEach(function (sub) {
-      var b = lastRow && lastRow.scores[sub];
-      if (typeof b === 'number') {
-        if (!highestSub || b > highestSub.v) highestSub = { sub: sub, v: b };
-        if (!lowestSub || b < lowestSub.v) lowestSub = { sub: sub, v: b };
-      }
-      var a = prevRow && prevRow.scores[sub];
-      if (typeof a === 'number' && typeof b === 'number') {
-        var d = Math.round((b - a) * 10) / 10;
-        if (d > 0) { upCount++; if (!bestUp || d > bestUp.d) bestUp = { sub: sub, d: d }; }
-        else if (d < 0) { downCount++; if (!bestDown || d < bestDown.d) bestDown = { sub: sub, d: d }; }
-      }
-    });
-    var items = [
-      { label: '学生', value: esc(s.name) },
-      { label: '当前班级', value: esc(clsLabel(s)) },
-      { label: '最近考试', value: esc(last) },
-      { label: '最新总分', value: totalLast == null ? '—' : totalLast }
-    ];
-    if (exams.length >= 2) {
-      items.push({ label: '较上次总分', value: fmtDelta(totDelta), cls: totDelta == null ? '' : totDelta > 0 ? 'font-up' : totDelta < 0 ? 'font-down' : 'font-flat' });
-      items.push({ label: '进步科目', value: upCount + ' 科', cls: upCount ? 'font-up' : '' });
-      items.push({ label: '退步科目', value: downCount + ' 科', cls: downCount ? 'font-down' : '' });
-    }
-    var paras = [];
-    if (highestSub) paras.push('最强科目：<b class="hl">' + esc(highestSub.sub) + '</b>（' + highestSub.v + ' 分）。');
-    if (lowestSub && highestSub && lowestSub.sub !== highestSub.sub) paras.push('最薄弱科目：<b class="hl">' + esc(lowestSub.sub) + '</b>（' + lowestSub.v + ' 分）。');
-    if (bestUp && bestUp.d > 0) paras.push('进步最明显：<b>' + esc(bestUp.sub) + '</b>，<b class="font-up">+' + bestUp.d + '</b> 分。');
-    if (bestDown && bestDown.d < 0) paras.push('退步最明显：<b>' + esc(bestDown.sub) + '</b>，<b class="font-down">' + bestDown.d + '</b> 分。');
-    var panel = analysisPanel([{ title: '个人综合表现', items: items, paras: paras }]);
-    var cards = '<div class="chart-grid-5">';
-    subs.forEach(function (sub, idx) {
-      var cid = 'trend-' + state.ctx + '-' + idx;
-      var data = exams.map(function (ex) {
-        var rr = byExam[ex]; var v = rr && rr.scores[sub];
-        return typeof v === 'number' ? v : null;
-      });
-      pendingCharts.push({ id: cid, labels: exams, datasets: [{
-        label: sub, data: data, borderColor: CHART_COLORS[idx % CHART_COLORS.length],
-        backgroundColor: 'rgba(59,130,246,.15)', tension: .4, fill: true,
-        pointRadius: 3, pointHoverRadius: 5, spanGaps: true
-      }] });
-      cards += '<div class="chart-card"><h4 title="' + esc(sub) + '">' + esc(sub) + ' 成绩趋势</h4><div class="chart-box"><canvas id="' + cid + '"></canvas></div></div>';
-    });
-    cards += '</div>';
-    return picker + panel + cards;
   }
 
   /* F6 周测达标率：选一次考试，科目×班级 为行，满分/最低线/标准线/人数/率/与上次对比 */
@@ -790,10 +720,38 @@
     try { return App.buildProjection(cid, r.rank, r.n, r.total, r.totalMax); } catch (e) { return null; }
   }
 
+  function scoreByKw(scores, kw) {
+    for (var k in scores) { if (k.indexOf(kw) >= 0) return scores[k]; }
+    return null;
+  }
+  function otherSubSum(scores) {
+    var s = 0;
+    Object.keys(scores).forEach(function (k) {
+      if (isMetaKey(k)) return;
+      if (k.indexOf('语文') >= 0 || k.indexOf('数学') >= 0) return;
+      var v = scores[k];
+      if (typeof v === 'number') s += v;
+    });
+    return s;
+  }
+  function cmpGoals(a, b) {
+    var ta = a.total == null ? -1 : a.total, tb = b.total == null ? -1 : b.total;
+    if (tb !== ta) return tb - ta;
+    var oa = otherSubSum(a.scores), ob = otherSubSum(b.scores);
+    if (ob !== oa) return ob - oa;
+    var ya = scoreByKw(a.scores, '语文'), yb = scoreByKw(b.scores, '语文');
+    ya = ya == null ? -1 : ya; yb = yb == null ? -1 : yb;
+    if (yb !== ya) return yb - ya;
+    var ma = scoreByKw(a.scores, '数学'), mb = scoreByKw(b.scores, '数学');
+    ma = ma == null ? -1 : ma; mb = mb == null ? -1 : mb;
+    return mb - ma;
+  }
+
   function renderGoals(rows, exams, chosenCats, state) {
     if (!exams.length) return '<div class="empty">暂无考试记录</div>';
     var curExam = state && state.exam ? state.exam : exams[exams.length - 1];
     var latest = latestPerStudent(rows, exams);
+    var subs = subjectsOf(latest);
     var cats = chosenCats.length ? chosenCats : catList();
     if (!cats.length) cats = catList();
     var opts = exams.map(function (e) {
@@ -814,16 +772,23 @@
     var rowsG = latest.map(function (r) {
       var proj = {};
       cats.forEach(function (c) { proj[c] = projection(r, c); });
-      return { name: r.name, cls: r.cls, total: r.total, rank: r.rank, n: r.n, proj: proj };
+      return { name: r.name, cls: r.cls, scores: r.scores, total: r.total, rank: r.rank, n: r.n, proj: proj };
     });
-    rowsG.sort(function (a, b) { return (b.total == null ? -1 : b.total) - (a.total == null ? -1 : a.total); });
+    rowsG.sort(cmpGoals);
     var rankLabel = state.ctx === 'joint' ? '总排' : '班排';
     var colsG = [
       { label: '学生', width: 110, sticky: true, getValue: function (r) { return r.name; }, render: function (r) { return '<td class="l" style="font-weight:700">' + esc(r.name) + '</td>'; } },
-      { label: '班级', width: 150, sticky: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="l">' + esc(r.cls) + '</td>'; } },
+      { label: '班级', width: 150, sticky: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="l">' + esc(r.cls) + '</td>'; } }
+    ];
+    subs.forEach(function (sub) {
+      colsG.push({ label: sub, width: 88, getValue: function (r) { return r.scores[sub] == null ? -Infinity : r.scores[sub]; }, render: function (r) {
+        return '<td>' + fmtCell(r.scores[sub]) + '</td>';
+      } });
+    });
+    colsG.push(
       { label: '总分', width: 80, getValue: function (r) { return r.total == null ? -Infinity : r.total; }, render: function (r) { return '<td class="total-cell">' + fmtCell(r.total) + '</td>'; } },
       { label: rankLabel, width: 90, getValue: function (r) { return r.rank == null ? -Infinity : r.rank; }, render: function (r) { return '<td>' + (r.rank != null ? r.rank + ' / ' + r.n : '—') + '</td>'; } }
-    ];
+    );
     cats.forEach(function (c) {
       colsG.push({ label: catLabel(c) + ' 预估可达', width: 230, sortable: false, render: function (r) {
         var p = r.proj[c];
@@ -835,7 +800,7 @@
     });
     var wrapG = 'goals-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrapG, cols: colsG, rows: rowsG, sortKey: 'goals-' + (state.ctx || 'j') });
-    var methodNote = '计算方法：预估位次 = 本次参考排名 ÷ 参考人数 × 该类别总人数（等比例折合，向上取整）；再按一分一档表反查预估分，筛出 2026 年最低投档分不高于预估分的院校，取其中最低投档分最高的一所作为可达院校。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。');
+    var methodNote = '计算方法：预估位次 = 本次参考排名 ÷ 参考人数 × 该类别总人数（等比例折合，向上取整）；再按一分一档表反查预估分，筛出 2026 年最低投档分不高于预估分的院校，取其中最低投档分最高的一所作为可达院校。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。') + ' 排序：总分由高到低；总分相同依次按非语文、数学科目总分、语文、数学由高到低。';
     return picker + chipsHtml + '<div id="' + wrapG + '"></div>' +
       '<div class="note">' + methodNote + '</div>';
   }
@@ -843,7 +808,6 @@
   var TABS = [
     ['avg', '历次平均分汇总'],
     ['subject', '单科成绩汇总'],
-    ['trend', '个人成绩变化'],
     ['pass', '周测达标率'],
     ['fourline', '总分四线达标率'],
     ['goals', '预估学习目标']
@@ -862,7 +826,6 @@
     var panel = '';
     if (tab === 'avg') panel = renderAvg(pool, exams, state);
     else if (tab === 'subject') panel = renderSubject(pool, exams, state);
-    else if (tab === 'trend') panel = renderTrend(pool, exams, state);
     else if (tab === 'pass') panel = renderPass(pool, exams, minPct, stdPct, state);
     else if (tab === 'fourline') panel = renderFourLine(pool, exams, state);
     else if (tab === 'goals') panel = renderGoals(pool, exams, opts.cats || [], state);
@@ -900,8 +863,10 @@
         return '<label class="chip"><input type="checkbox" value="' + esc(e) + '" checked> ' + esc(e) + '</label>';
       }).join('');
       group.innerHTML = '<div class="campus-head"><input type="checkbox" class="campus-check" checked> <span>' + esc(campus) + '</span><span class="muted" style="font-weight:500">（' + classes.length + ' 班 · ' + cat.exams.length + ' 次考试）</span></div>' +
-        '<div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div>' +
-        '<div class="exam-list"><span class="exam-label">考试：</span>' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div>';
+        '<div class="campus-cols">' +
+          '<div class="campus-col cls-col"><span class="col-label">班级</span><div class="cls-list">' + (clsHtml || '<span class="muted">暂无班级</span>') + '</div></div>' +
+          '<div class="campus-col exam-col"><span class="col-label">考试</span><div class="exam-list">' + (examHtml || '<span class="muted">暂无考试记录</span>') + '</div></div>' +
+        '</div>';
       list.appendChild(group);
     });
 
@@ -944,12 +909,12 @@
 
   function quickRun() {
     if (!quickPool) { alert('请先选择要分析的成绩文件。'); return; }
-    var cat = document.getElementById('quickCat').value;
+    var cats = readChecked('#quickGoalCats input');
     var exams = [];
     quickPool.forEach(function (r) { if (exams.indexOf(r.exam) < 0) exams.push(r.exam); });
     renderResult('quickResult', quickPool, exams, {
       ctx: 'quick',
-      cats: cat && cat !== 'auto' ? [cat] : [],
+      cats: cats,
       minPct: document.getElementById('quickMinPct').value,
       stdPct: document.getElementById('quickStdPct').value
     });
@@ -1022,8 +987,7 @@
       reader.onload = function (ev) {
         try {
           var wb = XLSX.read(ev.target.result, { type: 'array' });
-          var cat = document.getElementById('quickCat').value;
-          quickPool = buildQuickPool(wb, cat);
+          quickPool = buildQuickPool(wb, null);
           nameBox.textContent = '已读取：' + file.name + '（' + quickPool.length + ' 条成绩记录）';
           document.getElementById('quickRun').disabled = !quickPool.length;
           document.getElementById('quickResult').innerHTML = '';
@@ -1044,17 +1008,13 @@
       });
     });
 
-    /* 大类下拉 */
-    var catSel = document.getElementById('quickCat');
-    var opts = '<option value="auto">自动匹配（按班级名识别大类）</option>';
-    opts += catList().map(function (c) { return '<option value="' + esc(c) + '">' + esc(catLabel(c)) + '</option>'; }).join('');
-    catSel.innerHTML = opts;
-    catSel.addEventListener('change', function () {
-      if (quickPool) {
-        var cat = catSel.value;
-        quickPool.forEach(function (r) { r.cid = cat && cat !== 'auto' ? cat : (r.cid || catKeyFromClass(r.cls)); });
-      }
-    });
+    /* 预估大类芯片（与联合查询一致，可多选） */
+    var catBox = document.getElementById('quickGoalCats');
+    if (catBox) {
+      catBox.innerHTML = catList().map(function (c) {
+        return '<label class="chip"><input type="checkbox" value="' + esc(c) + '" checked> ' + esc(catLabel(c)) + '</label>';
+      }).join('');
+    }
     document.getElementById('quickRun').addEventListener('click', quickRun);
 
     /* 顺序加载各校区 state（单个失败不阻塞整体），完成后渲染筛选区 */
