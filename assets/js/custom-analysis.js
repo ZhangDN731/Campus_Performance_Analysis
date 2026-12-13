@@ -409,7 +409,7 @@
         });
       });
     });
-    assignRank(rows);
+    assignRank(rows, 'global');
     return rows;
   }
 
@@ -425,10 +425,12 @@
     return order.filter(function (e) { return picked[e]; });
   }
 
-  function assignRank(rows) {
+  function assignRank(rows, scope) {
+    /* scope='global'：同一次考试跨所选全部班级/校区统一排总分（联合大排名）；
+       scope='class'：按校区+班级+考试分别排名（快速查询） */
     var groups = {};
     rows.forEach(function (r) {
-      var key = r.campus + '|' + r.cls + '|' + r.exam;
+      var key = scope === 'global' ? r.exam : r.campus + '|' + r.cls + '|' + r.exam;
       (groups[key] = groups[key] || []).push(r);
     });
     Object.keys(groups).forEach(function (k) {
@@ -436,7 +438,7 @@
       g.sort(function (a, b) { return (b.total || 0) - (a.total || 0); });
       var n = g.length;
       g.forEach(function (r, i) {
-        if (r.rank != null) { r.n = r.n || n; return; }
+        if (scope !== 'global' && r.rank != null) { r.n = r.n || n; return; }
         if (i > 0 && g[i - 1].total === r.total) { r.rank = g[i - 1].rank; } else { r.rank = i + 1; }
         r.n = n;
       });
@@ -867,11 +869,12 @@
       cats.forEach(function (c) { proj[c] = projection(r, c); });
       return { name: r.name, cls: r.cls, total: r.total, rank: r.rank, n: r.n, proj: proj };
     });
+    var rankLabel = state.ctx === 'joint' ? '总排' : '班排';
     var colsG = [
       { label: '学生', width: 110, sticky: true, getValue: function (r) { return r.name; }, render: function (r) { return '<td class="l" style="font-weight:700">' + esc(r.name) + '</td>'; } },
       { label: '班级', width: 150, sticky: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="l">' + esc(r.cls) + '</td>'; } },
       { label: '总分', width: 80, getValue: function (r) { return r.total == null ? -Infinity : r.total; }, render: function (r) { return '<td class="total-cell">' + fmtCell(r.total) + '</td>'; } },
-      { label: '班排', width: 90, getValue: function (r) { return r.rank == null ? -Infinity : r.rank; }, render: function (r) { return '<td>' + (r.rank != null ? r.rank + ' / ' + r.n : '—') + '</td>'; } }
+      { label: rankLabel, width: 90, getValue: function (r) { return r.rank == null ? -Infinity : r.rank; }, render: function (r) { return '<td>' + (r.rank != null ? r.rank + ' / ' + r.n : '—') + '</td>'; } }
     ];
     cats.forEach(function (c) {
       colsG.push({ label: catLabel(c) + ' 预估可达', width: 220, sortable: false, render: function (r) {
@@ -884,7 +887,7 @@
     var wrapG = 'goals-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrapG, cols: colsG, rows: rowsG, sortKey: 'goals-' + (state.ctx || 'j') });
     return picker + chipsHtml + '<div id="' + wrapG + '"></div>' +
-      '<div class="note">预估位次按班级排名折合全省位次；所选大类可在上方筛选区单独调整。</div>';
+      '<div class="note">预估位次按' + (state.ctx === 'joint' ? '所选全部学生的总排名' : '班级排名') + '折合全省位次；所选大类可在上方筛选区单独调整。</div>';
   }
 
   var TABS = [
@@ -985,7 +988,7 @@
         });
       });
     });
-    assignRank(out);
+    assignRank(out, 'class');
     return out;
   }
 
