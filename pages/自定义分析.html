@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>自定义分析 · 尚学单招成绩分析系统</title>
 <meta name="description" content="多校区联合自定义查询与单次本地成绩快速分析。">
-<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=9">
+<link rel="stylesheet" href="../assets/css/analysis-shared.css?v=10">
 <style>
 :root{
   --primary:#4f46e5;--primary-dark:#4338ca;--primary-darker:#3730a3;--accent:#06b6d4;--accent-dark:#0891b2;
@@ -92,18 +92,19 @@ body::before{
 .btn-mini{padding:4px 11px;font-size:.74rem;border-radius:8px;border:1px solid var(--stroke-soft);background:var(--glass-strong);color:var(--primary-dark);cursor:pointer;font-weight:700;transition:all .18s;font-family:inherit}
 .btn-mini:hover{background:rgba(79,70,229,.10);border-color:rgba(79,70,229,.34)}
 
-/* ===== 校区 / 班级 / 考试勾选组 ===== */
-.campus-group{margin-bottom:14px;width:100%}
-.campus-group:last-child{margin-bottom:0}
-.campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.82rem;color:var(--text-main)}
-.campus-group .cls-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-left:18px}
-.campus-group .exam-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;padding-left:18px}
-.campus-group .exam-label{font-size:.7rem;color:var(--text-muted);font-weight:700}
-.campus-group .exam-list .chip{font-size:.72rem;background:#f1f5f9}
-.check-list{display:flex;flex-wrap:wrap;gap:7px;max-height:220px;overflow:auto;padding-right:2px}
-.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--stroke-soft);background:#f8fafc;border-radius:9px;padding:5px 10px;font-size:.76rem;color:var(--text-sub);cursor:pointer;user-select:none}
+/* ===== 校区 / 班级 / 考试勾选组（对齐龙泉胶囊勾选） ===== */
+.campus-group{margin-bottom:12px;width:100%;padding-bottom:12px;border-bottom:1px dashed var(--stroke-soft)}
+.campus-group:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.campus-group .campus-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.84rem;color:var(--text-main);margin-bottom:8px}
+.campus-group .campus-head input{accent-color:var(--primary);margin:0}
+.campus-group .cls-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.campus-group .exam-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.campus-group .exam-label{font-size:.72rem;color:var(--text-muted);font-weight:700;margin-right:2px}
+.check-list{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(15,23,42,.10);background:rgba(255,255,255,.72);border-radius:99px;padding:6px 14px;font-size:.81rem;color:var(--text-sub);cursor:pointer;user-select:none;white-space:nowrap;transition:all .18s}
 .chip input{accent-color:var(--primary);margin:0}
-.chip:has(input:checked){border-color:var(--primary);background:#eef2ff;color:var(--primary-dark);font-weight:700}
+.chip:hover{border-color:rgba(79,70,229,.36);background:#fff}
+.chip:has(input:checked){background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(79,70,229,.30);font-weight:700}
 
 /* ===== 文件上传 ===== */
 .dropzone{border:2px dashed #c7d2fe;border-radius:var(--radius-s);padding:22px 18px;text-align:center;cursor:pointer;background:#f8faff;transition:.15s;min-width:280px}
@@ -259,6 +260,6 @@ table.grid .total-cell{font-weight:800;color:var(--text-main)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script src="../assets/js/common.js"></script>
-<script src="../assets/js/custom-analysis.js?v=9"></script>
+<script src="../assets/js/custom-analysis.js?v=10"></script>
 </body>
 </html>

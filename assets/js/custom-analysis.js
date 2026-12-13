@@ -506,178 +506,125 @@
       '<div class="note">各单元格为所选范围内「该班级·该科目·该次考试」的' + esc(modeLabel[mode]) + '。</div>';
   }
 
-  /* F3a 全班单科成绩汇总：选科目，学生为行，各次考试为列，按末次该科得分排序 */
+  /* F3a 全班单科成绩汇总：学生为行，各科目 + 总分为列，默认按总分降序 */
   function renderSubject(rows, exams, state) {
     var subs = subjectsOf(rows);
-    var sub = state.subject || subs[0];
-    var idx = {};
-    rows.forEach(function (r) { idx[r.campus + '|' + r.cls + '|' + r.name + '|' + r.exam] = r; });
-    var stuMap = {};
-    rows.forEach(function (r) { var k = r.campus + '|' + r.cls + '|' + r.name; if (!stuMap[k]) stuMap[k] = { campus: r.campus, cls: r.cls, name: r.name, no: r.no || '' }; });
-    var stuList = Object.keys(stuMap).map(function (k) { return stuMap[k]; });
-    var last = exams[exams.length - 1], prev = exams.length > 1 ? exams[exams.length - 2] : null;
-    var srows = stuList.map(function (s) {
-      var scores = exams.map(function (ex) { var hit = idx[s.campus + '|' + s.cls + '|' + s.name + '|' + ex]; return hit && hit.scores[sub] != null ? hit.scores[sub] : null; });
-      var valid = scores.filter(function (v) { return v != null; });
-      s.scores = scores; s.last = valid.length ? valid[valid.length - 1] : null;
-      s.prevV = prev != null ? scores[exams.length - 2] : null;
-      s._streaks = computeStreaks(scores);
-      return s;
+    if (!subs.length) return '<div class="empty">暂无成绩</div>';
+    var latest = latestPerStudent(rows, exams);
+    var srows = latest.map(function (r) {
+      return { campus: r.campus, cls: r.cls, name: r.name, no: r.no || '', scores: r.scores, total: r.total };
     });
-    srows.sort(function (a, b) { return (b.last == null ? -1 : b.last) - (a.last == null ? -1 : a.last); });
-    var valid = srows.filter(function (s) { return s.last != null; });
-    var vals = valid.map(function (s) { return s.last; });
-    var avgV = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length * 10) / 10 : null;
-    var maxV = vals.length ? Math.max.apply(null, vals) : null;
-    var minV = vals.length ? Math.min.apply(null, vals) : null;
-    var upN = valid.filter(function (s) { return s.prevV != null && s.last > s.prevV; }).length;
-    var downN = valid.filter(function (s) { return s.prevV != null && s.last < s.prevV; }).length;
-    var prevVals = valid.map(function (s) { return s.prevV; }).filter(function (v) { return v != null; });
-    var prevAvg = prevVals.length ? Math.round(prevVals.reduce(function (a, b) { return a + b; }, 0) / prevVals.length * 10) / 10 : null;
-    var avgDelta = (avgV != null && prevAvg != null) ? Math.round((avgV - prevAvg) * 10) / 10 : null;
-    var opts = subs.map(function (s) {
-      return '<option value="' + esc(s) + '"' + (s === sub ? ' selected' : '') + '>' + esc(s) + '</option>';
-    }).join('');
-    var allStudents = valid.map(function (s) { return { name: s.name, value: '' }; });
-    var maxNames = valid.filter(function (s) { return s.last === maxV; }).map(function (s) { return { name: s.name, value: maxV + ' 分' }; });
-    var minNames = valid.filter(function (s) { return s.last === minV; }).map(function (s) { return { name: s.name, value: minV + ' 分' }; });
-    var upNames = valid.filter(function (s) { return s.prevV != null && s.last > s.prevV; }).map(function (s) { return { name: s.name, value: '+' + Math.round((s.last - s.prevV) * 10) / 10, tone: 'good' }; });
-    var downNames = valid.filter(function (s) { return s.prevV != null && s.last < s.prevV; }).map(function (s) { return { name: s.name, value: '' + Math.round((s.last - s.prevV) * 10) / 10, tone: 'bad' }; });
-    var panel = analysisPanel([{ title: '「' + sub + '」全班成绩汇总', items: [
-      { label: '参考人数', value: valid.length + ' 人', tipItems: allStudents },
-      { label: '班级平均', value: avgV == null ? '—' : avgV },
-      { label: '最高分', value: maxV == null ? '—' : maxV, tipItems: maxNames },
-      { label: '最低分', value: minV == null ? '—' : minV, tipItems: minNames },
-      { label: '平均变化', value: fmtDelta(avgDelta), cls: avgDelta == null ? '' : avgDelta > 0 ? 'font-up' : avgDelta < 0 ? 'font-down' : 'font-flat' },
-      { label: '进步人数', value: upN + ' 人', cls: upN ? 'font-up' : '', tipItems: upNames },
-      { label: '退步人数', value: downN + ' 人', cls: downN ? 'font-down' : '', tipItems: downNames }
-    ] }]);
-    var rankVals = exams.map(function (_, i) {
-      return srows.map(function (r) { return r.scores[i]; }).filter(function (v) { return v != null; }).sort(function (a, b) { return b - a; });
+    srows.sort(function (a, b) { return (b.total == null ? -1 : b.total) - (a.total == null ? -1 : a.total); });
+    var totals = srows.map(function (r) { return r.total; }).filter(function (v) { return v != null; });
+    var avgT = avg(totals);
+    var maxT = totals.length ? Math.max.apply(null, totals) : null;
+    var minT = totals.length ? Math.min.apply(null, totals) : null;
+    var subAvg = subs.map(function (sub) {
+      var vals = srows.map(function (r) { return r.scores[sub]; }).filter(function (v) { return v != null; });
+      var a = avg(vals);
+      return [sub, a == null ? '—' : a + ' 分'];
     });
+    var panel = analysisPanel([{ title: '全班总分汇总', items: [
+      { label: '参考人数', value: srows.length + ' 人' },
+      { label: '总分平均', value: avgT == null ? '—' : avgT },
+      { label: '总分最高', value: maxT == null ? '—' : maxT },
+      { label: '总分最低', value: minT == null ? '—' : minT }
+    ], paras: ['各科平均：' + subAvg.map(function (x) { return '<b>' + esc(x[0]) + '</b> ' + x[1]; }).join('、')] }]);
     var cols = [
       { label: '序号', width: 56, sticky: true, sortable: false, render: function (r, i) { return '<td style="font-weight:700">' + (i + 1) + '</td>'; } },
       { label: '考号', width: 110, sticky: true, getValue: function (r) { return r.no; }, render: function (r) { return '<td style="font-family:monospace">' + esc(r.no || '—') + '</td>'; } },
       { label: '姓名', width: 100, sticky: true, getValue: function (r) { return r.name; }, render: function (r) { return '<td style="font-weight:700">' + esc(r.name) + '</td>'; } },
       { label: '班级', width: 150, sticky: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="l">' + esc(clsLabel(r)) + '</td>'; } }
     ];
-    exams.forEach(function (ex, i) {
-      cols.push({
-        label: ex, width: 110, getValue: function (r) { return r.scores[i] == null ? -Infinity : r.scores[i]; },
-        render: function (r) {
-          var s = r.scores[i], prevS = i > 0 ? r.scores[i - 1] : null;
-          var cls = '';
-          if (r._streaks.up[i]) cls = 'cell-streak-up';
-          else if (r._streaks.down[i]) cls = 'cell-streak-down';
-          var diffHtml = '';
-          if (i > 0 && s != null && prevS != null) {
-            var d = Math.round((s - prevS) * 10) / 10;
-            diffHtml = d > 0 ? '<span class="score-diff diff-up">↑+' + d + '</span>'
-              : d < 0 ? '<span class="score-diff diff-down">↓' + d + '</span>'
-              : '<span class="score-diff diff-flat">—0</span>';
-          }
-          var rank = s != null ? rankVals[i].indexOf(s) + 1 : null;
-          return '<td class="' + cls + '"><span class="score-main">' + (s != null ? s : '—') + '</span>' +
-            diffHtml + (rank ? '<span class="score-diff">(排名' + rank + ')</span>' : '') + '</td>';
-        }
-      });
+    subs.forEach(function (sub) {
+      cols.push({ label: sub, width: 90, getValue: function (r) { return r.scores[sub] == null ? -Infinity : r.scores[sub]; }, render: function (r) {
+        var s = r.scores[sub];
+        return '<td><span class="score-main">' + (s == null ? '—' : s) + '</span></td>';
+      } });
     });
+    cols.push({ label: '总分', width: 90, sortable: true, getValue: function (r) { return r.total == null ? -Infinity : r.total; }, render: function (r) { return '<td class="total-cell">' + fmtCell(r.total) + '</td>'; } });
     var wrapId = 'sub-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrapId, cols: cols, rows: srows, sortKey: 'sub-' + (state.ctx || 'j') });
-    return '<div class="filter-row" style="margin-bottom:10px"><label>科目</label><select data-ctx="' + state.ctx + '" data-ui="subject" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:.85rem;outline:none">' + opts + '</select></div>' + panel +
-      '<div id="' + wrapId + '"></div>' +
-      '<div class="note">基于所选范围内每位学生在各次考试中的「' + esc(sub) + '」成绩，按末次得分由高到低排序；点击表头可按该列排序，连续 ≥3 次上涨/下跌有底色标注。</div>';
+    return panel + '<div id="' + wrapId + '"></div>' +
+      '<div class="note">展示所选范围内每位学生各科成绩与总分，默认按总分由高到低排序；点击表头可按该列排序。</div>';
   }
 
-  /* F1a 个人成绩变化：选学生，科目为行，各次考试为列 */
+  /* F1a 个人成绩变化：选学生，生成个人综合表现面板 + 每科跨考试折线图 */
   function renderTrend(rows, exams, state) {
     var subs = subjectsOf(rows);
     if (!subs.length) return '<div class="empty">暂无成绩</div>';
-    var sub = state.trendSub || subs[0];
+    var latest = latestPerStudent(rows, exams);
     var stuMap = {};
-    rows.forEach(function (r) { var k = r.campus + '|' + r.cls + '|' + r.name; if (!stuMap[k]) stuMap[k] = { campus: r.campus, cls: r.cls, name: r.name }; });
-    var keys = Object.keys(stuMap);
-    /* 按考试索引所选科目得分 */
+    latest.forEach(function (r) { stuMap[r.campus + '|' + r.cls + '|' + r.name] = r; });
+    var keys = Object.keys(stuMap).sort(function (a, b) {
+      return String(stuMap[a].name).localeCompare(String(stuMap[b].name), 'zh');
+    });
+    var sel = state.trendStudent || '';
+    var opts = '<option value="">请选择学生</option>' + keys.map(function (k) {
+      var r = stuMap[k];
+      return '<option value="' + esc(k) + '"' + (k === sel ? ' selected' : '') + '>' + esc(r.name) + '（' + esc(clsLabel(r)) + '）</option>';
+    }).join('');
+    var picker = '<div class="filter-row" style="margin-bottom:10px"><label>学生</label><select data-ctx="' + state.ctx + '" data-ui="trendStudent" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:.85rem;outline:none;min-width:220px">' + opts + '</select></div>';
+    if (!sel || !stuMap[sel]) {
+      return picker + '<div class="empty" style="padding:34px 16px">请先选择学生，查看其各科成绩趋势。</div>';
+    }
+    var s = stuMap[sel];
     var byExam = {};
-    rows.forEach(function (r) { var k = r.campus + '|' + r.cls + '|' + r.name; if (!byExam[r.exam]) byExam[r.exam] = {}; byExam[r.exam][k] = r.scores[sub] != null ? r.scores[sub] : null; });
-    function scoreAt(k, ex) { var m = byExam[ex]; return m && m[k] != null ? m[k] : null; }
-    var gRows = keys.map(function (k) {
-      var s = stuMap[k];
-      var scores = exams.map(function (ex) { return scoreAt(k, ex); });
-      var valid = scores.filter(function (v) { return v != null; });
-      return { name: s.name, campus: s.campus, cls: s.cls, scores: scores, last: valid.length ? valid[valid.length - 1] : -Infinity };
+    rows.forEach(function (r) { if (r.campus + '|' + r.cls + '|' + r.name === sel) byExam[r.exam] = r; });
+    var last = exams[exams.length - 1];
+    var lastRow = byExam[last];
+    var totalLast = lastRow ? totalOf(lastRow.scores) : null;
+    var prev = exams.length > 1 ? exams[exams.length - 2] : null;
+    var prevRow = prev ? byExam[prev] : null;
+    var totalPrev = prevRow ? totalOf(prevRow.scores) : null;
+    var totDelta = (totalLast != null && totalPrev != null) ? Math.round((totalLast - totalPrev) * 10) / 10 : null;
+    var upCount = 0, downCount = 0, bestUp = null, bestDown = null, highestSub = null, lowestSub = null;
+    subs.forEach(function (sub) {
+      var b = lastRow && lastRow.scores[sub];
+      if (typeof b === 'number') {
+        if (!highestSub || b > highestSub.v) highestSub = { sub: sub, v: b };
+        if (!lowestSub || b < lowestSub.v) lowestSub = { sub: sub, v: b };
+      }
+      var a = prevRow && prevRow.scores[sub];
+      if (typeof a === 'number' && typeof b === 'number') {
+        var d = Math.round((b - a) * 10) / 10;
+        if (d > 0) { upCount++; if (!bestUp || d > bestUp.d) bestUp = { sub: sub, d: d }; }
+        else if (d < 0) { downCount++; if (!bestDown || d < bestDown.d) bestDown = { sub: sub, d: d }; }
+      }
     });
-    gRows.sort(function (a, b) { return b.last - a.last; });
-    gRows.forEach(function (r) { r._streaks = computeStreaks(r.scores); });
-    var rankValsByCol = exams.map(function (_, i) {
-      return gRows.map(function (rr) { return rr.scores[i]; }).filter(function (v) { return v != null; }).sort(function (a, b) { return b - a; });
-    });
-    /* 汇总面板：与龙泉 F3a 同一口径 */
-    var lastVals = gRows.map(function (r) { return r.scores[exams.length - 1]; }).filter(function (v) { return v != null; });
-    var total = lastVals.length;
-    lastVals.sort(function (a, b) { return b - a; });
-    var max = total ? lastVals[0] : 0, min = total ? lastVals[total - 1] : 0, avg = total ? lastVals.reduce(function (a, b) { return a + b; }, 0) / total : 0;
-    var allStudents = gRows.map(function (r) { return { name: r.name, value: '' }; });
-    var maxNames = gRows.filter(function (r) { return r.scores[exams.length - 1] === max; }).map(function (r) { return { name: r.name, value: max + ' 分' }; });
-    var minNames = gRows.filter(function (r) { return r.scores[exams.length - 1] === min; }).map(function (r) { return { name: r.name, value: min + ' 分' }; });
     var items = [
-      { label: '科目', value: esc(sub) },
-      { label: '参考人数', value: total + ' 人', tipItems: allStudents },
-      { label: '班级平均', value: avg.toFixed(1) },
-      { label: '最高分', value: max, tipItems: maxNames },
-      { label: '最低分', value: min, tipItems: minNames }
+      { label: '学生', value: esc(s.name) },
+      { label: '当前班级', value: esc(clsLabel(s)) },
+      { label: '最近考试', value: esc(last) },
+      { label: '最新总分', value: totalLast == null ? '—' : totalLast }
     ];
     if (exams.length >= 2) {
-      var prev = exams[exams.length - 2], prevScores = [], upNames = [], downNames = [];
-      gRows.forEach(function (r) {
-        var a = scoreAt(r.campus + '|' + r.cls + '|' + r.name, prev), b = r.scores[exams.length - 1];
-        if (typeof a === 'number' && typeof b === 'number') {
-          var d = Math.round((b - a) * 10) / 10;
-          if (b > a) upNames.push({ name: r.name, value: '+' + d, tone: 'good' });
-          else if (b < a) downNames.push({ name: r.name, value: '' + d, tone: 'bad' });
-        }
-        if (typeof a === 'number') prevScores.push(a);
-      });
-      if (prevScores.length) {
-        var prevAvg = prevScores.reduce(function (a, b) { return a + b; }, 0) / prevScores.length;
-        var d = Math.round((avg - prevAvg) * 10) / 10;
-        items.push({ label: '平均变化', value: fmtDelta(d), cls: d > 0 ? 'font-up' : d < 0 ? 'font-down' : 'font-flat' });
-      }
-      items.push({ label: '进步人数', value: upNames.length + ' 人', cls: upNames.length ? 'font-up' : '', tipItems: upNames });
-      items.push({ label: '退步人数', value: downNames.length + ' 人', cls: downNames.length ? 'font-down' : '', tipItems: downNames });
+      items.push({ label: '较上次总分', value: fmtDelta(totDelta), cls: totDelta == null ? '' : totDelta > 0 ? 'font-up' : totDelta < 0 ? 'font-down' : 'font-flat' });
+      items.push({ label: '进步科目', value: upCount + ' 科', cls: upCount ? 'font-up' : '' });
+      items.push({ label: '退步科目', value: downCount + ' 科', cls: downCount ? 'font-down' : '' });
     }
-    var panel = analysisPanel([{ title: '单科全班综合表现', items: items }]);
-    var cols = [
-      { label: '序号', width: 56, sticky: true, sortable: false, render: function (r, i) { return '<td style="font-weight:700">' + (i + 1) + '</td>'; } },
-      { label: '班级', width: 170, sticky: true, sortable: true, getValue: function (r) { return r.cls; }, render: function (r) { return '<td class="cell-subject">' + esc(clsLabel(r)) + '</td>'; } },
-      { label: '姓名', width: 100, sticky: true, sortable: true, getValue: function (r) { return r.name; }, render: function (r) { return '<td style="font-weight:700">' + esc(r.name) + '</td>'; } }
-    ];
-    exams.forEach(function (ex, i) {
-      cols.push({
-        label: ex, width: 110, sortable: true,
-        getValue: function (r) { return r.scores[i] == null ? -Infinity : r.scores[i]; },
-        render: function (r) {
-          var s = r.scores[i], prevS = i > 0 ? r.scores[i - 1] : null;
-          var up = r._streaks.up[i], down = r._streaks.down[i];
-          var cellCls = up ? 'cell-streak-up' : down ? 'cell-streak-down' : '';
-          var diffHtml = '';
-          if (i > 0 && s !== null && prevS !== null) {
-            var d = Math.round((s - prevS) * 10) / 10;
-            diffHtml = d > 0 ? '<span class="score-diff diff-up">↑+' + d + '</span>'
-              : d < 0 ? '<span class="score-diff diff-down">↓' + d + '</span>'
-              : '<span class="score-diff diff-flat">—0</span>';
-          }
-          var rank = s != null ? rankValsByCol[i].indexOf(s) + 1 : null;
-          return '<td class="' + cellCls + '"><span class="score-main">' + (s != null ? s : '—') + '</span>' +
-            diffHtml + (rank ? '<span class="score-diff">(排名' + rank + ')</span>' : '') + '</td>';
-        }
+    var paras = [];
+    if (highestSub) paras.push('最强科目：<b class="hl">' + esc(highestSub.sub) + '</b>（' + highestSub.v + ' 分）。');
+    if (lowestSub && highestSub && lowestSub.sub !== highestSub.sub) paras.push('最薄弱科目：<b class="hl">' + esc(lowestSub.sub) + '</b>（' + lowestSub.v + ' 分）。');
+    if (bestUp && bestUp.d > 0) paras.push('进步最明显：<b>' + esc(bestUp.sub) + '</b>，<b class="font-up">+' + bestUp.d + '</b> 分。');
+    if (bestDown && bestDown.d < 0) paras.push('退步最明显：<b>' + esc(bestDown.sub) + '</b>，<b class="font-down">' + bestDown.d + '</b> 分。');
+    var panel = analysisPanel([{ title: '个人综合表现', items: items, paras: paras }]);
+    var cards = '<div class="chart-grid-5">';
+    subs.forEach(function (sub, idx) {
+      var cid = 'trend-' + state.ctx + '-' + idx;
+      var data = exams.map(function (ex) {
+        var rr = byExam[ex]; var v = rr && rr.scores[sub];
+        return typeof v === 'number' ? v : null;
       });
+      pendingCharts.push({ id: cid, labels: exams, datasets: [{
+        label: sub, data: data, borderColor: CHART_COLORS[idx % CHART_COLORS.length],
+        backgroundColor: 'rgba(59,130,246,.15)', tension: .4, fill: true,
+        pointRadius: 3, pointHoverRadius: 5, spanGaps: true
+      }] });
+      cards += '<div class="chart-card"><h4 title="' + esc(sub) + '">' + esc(sub) + ' 成绩趋势</h4><div class="chart-box"><canvas id="' + cid + '"></canvas></div></div>';
     });
-    var wrap = 'trend-grid-' + (state.ctx || 'j');
-    pendingGrids.push({ wrapId: wrap, cols: cols, rows: gRows, sortKey: 'trend-' + (state.ctx || 'j') });
-    var opts = subs.map(function (s) { return '<option value="' + esc(s) + '"' + (s === sub ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
-    var picker = '<div class="filter-row" style="margin-bottom:10px"><label>科目</label><select data-ctx="' + state.ctx + '" data-ui="trendSub" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:.85rem;outline:none">' + opts + '</select></div>';
-    return picker + panel + '<div id="' + wrap + '"></div>';
+    cards += '</div>';
+    return picker + panel + cards;
   }
 
   /* F6 周测达标率：选一次考试，科目×班级 为行，满分/最低线/标准线/人数/率/与上次对比 */
@@ -846,8 +793,8 @@
   function renderGoals(rows, exams, chosenCats, state) {
     if (!exams.length) return '<div class="empty">暂无考试记录</div>';
     var curExam = state && state.exam ? state.exam : exams[exams.length - 1];
-    var latest = rows.filter(function (r) { return r.exam === curExam; });
-    var cats = chosenCats.length ? chosenCats : catList().filter(function (cid) { return catKeyFromClass(latest.map(function (r) { return r.cls; }).join(' ')); });
+    var latest = latestPerStudent(rows, exams);
+    var cats = chosenCats.length ? chosenCats : catList();
     if (!cats.length) cats = catList();
     var opts = exams.map(function (e) {
       return '<option value="' + esc(e) + '"' + (e === curExam ? ' selected' : '') + '>' + esc(e) + '</option>';
@@ -869,6 +816,7 @@
       cats.forEach(function (c) { proj[c] = projection(r, c); });
       return { name: r.name, cls: r.cls, total: r.total, rank: r.rank, n: r.n, proj: proj };
     });
+    rowsG.sort(function (a, b) { return (b.total == null ? -1 : b.total) - (a.total == null ? -1 : a.total); });
     var rankLabel = state.ctx === 'joint' ? '总排' : '班排';
     var colsG = [
       { label: '学生', width: 110, sticky: true, getValue: function (r) { return r.name; }, render: function (r) { return '<td class="l" style="font-weight:700">' + esc(r.name) + '</td>'; } },
@@ -877,17 +825,19 @@
       { label: rankLabel, width: 90, getValue: function (r) { return r.rank == null ? -Infinity : r.rank; }, render: function (r) { return '<td>' + (r.rank != null ? r.rank + ' / ' + r.n : '—') + '</td>'; } }
     ];
     cats.forEach(function (c) {
-      colsG.push({ label: catLabel(c) + ' 预估可达', width: 220, sortable: false, render: function (r) {
+      colsG.push({ label: catLabel(c) + ' 预估可达', width: 230, sortable: false, render: function (r) {
         var p = r.proj[c];
-        if (!p || !p.school) return '<td><span class="muted">未达线</span></td>';
+        if (!p || !p.school) return '<td><span class="muted">未达线</span><br><span class="muted">预估位次 —</span></td>';
         var nature = p.school.nature === '公办' ? 'green' : p.school.nature === '民办' ? 'amber' : 'gray';
-        return '<td class="l"><span class="tag ' + nature + '">' + esc(p.school.nature || '—') + '</span> ' + esc(p.school.name) + '<br><span class="muted">最低 ' + p.school.minScore + ' 分 / 第 ' + (p.school.rank || '—') + ' 位</span></td>';
+        var rk = p.R_scale == null ? '—' : p.R_scale;
+        return '<td class="l"><span class="tag ' + nature + '">' + esc(p.school.nature || '—') + '</span> ' + esc(p.school.name) + '<br><span class="muted">最低 ' + p.school.minScore + ' 分 / 第 ' + (p.school.rank || '—') + ' 位</span><br><span class="muted">预估位次 第 ' + rk + ' 位</span></td>';
       } });
     });
     var wrapG = 'goals-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrapG, cols: colsG, rows: rowsG, sortKey: 'goals-' + (state.ctx || 'j') });
+    var methodNote = '计算方法：预估位次 = 本次参考排名 ÷ 参考人数 × 该类别总人数（等比例折合，向上取整）；再按一分一档表反查预估分，筛出 2026 年最低投档分不高于预估分的院校，取其中最低投档分最高的一所作为可达院校。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。');
     return picker + chipsHtml + '<div id="' + wrapG + '"></div>' +
-      '<div class="note">预估位次按' + (state.ctx === 'joint' ? '所选全部学生的总排名' : '班级排名') + '折合全省位次；所选大类可在上方筛选区单独调整。</div>';
+      '<div class="note">' + methodNote + '</div>';
   }
 
   var TABS = [
@@ -957,7 +907,7 @@
 
     var catBox = document.getElementById('jointGoalCats');
     catBox.innerHTML = catList().map(function (c) {
-      return '<label class="chip"><input type="checkbox" value="' + esc(c) + '"> ' + esc(catLabel(c)) + '</label>';
+      return '<label class="chip"><input type="checkbox" value="' + esc(c) + '" checked> ' + esc(catLabel(c)) + '</label>';
     }).join('');
   }
 
