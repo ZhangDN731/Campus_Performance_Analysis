@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-14",
   "generation": "27届",
   "campuses": {
     "龙泉校区": "01",
@@ -10149,6 +10149,17 @@
       "status": "在读",
       "enrollDate": "2026-12-09",
       "lastChange": "2026-12-09",
+      "remark": ""
+    },
+    {
+      "id": "2701020230",
+      "no": "2701020230",
+      "name": "石梓成",
+      "campus": "龙泉校区",
+      "cls": "2类2",
+      "status": "在读",
+      "enrollDate": "2026-12-14",
+      "lastChange": "2026-12-14",
       "remark": ""
     }
   ],
@@ -29348,6 +29359,21 @@
       "oldNo": "",
       "newNo": "2702040147",
       "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
+      "related": ""
+    },
+    {
+      "id": "2701020230",
+      "date": "2026-12-14",
+      "type": "新增",
+      "oldCampus": "龙泉校区",
+      "oldCls": "2类2",
+      "newCampus": "龙泉校区",
+      "newCls": "2类2",
+      "oldNo": "",
+      "newNo": "2701020230",
+      "applicant": "龙泉校区教务",
       "approver": "",
       "reason": "学生管理新增并自动赋号",
       "related": ""
