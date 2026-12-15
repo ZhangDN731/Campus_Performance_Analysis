@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15 10:31",
+  "updatedAt": "2026-12-15 11:01",
   "users": [
     {
       "u": "admin",
@@ -1169,6 +1169,227 @@
       "cls": "10类",
       "label": "廊坊十类班主任",
       "ut": 1797301044933
+    },
+    {
+      "u": "睿智一类",
+      "name": "1类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "1类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "1类",
+      "label": "睿智一类班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智二类",
+      "name": "2类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "2类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "2类",
+      "label": "睿智二类班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智三类一",
+      "name": "3类1班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "3类1"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "3类1",
+      "label": "睿智三类一班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智三类二",
+      "name": "3类2班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "3类2"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "3类2",
+      "label": "睿智三类二班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智四类",
+      "name": "4类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "4类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "4类",
+      "label": "睿智四类班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智五类一",
+      "name": "5类1班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "5类1"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "5类1",
+      "label": "睿智五类一班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智五类二",
+      "name": "5类2班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "5类2"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "5类2",
+      "label": "睿智五类二班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智六类",
+      "name": "6类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "6类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "6类",
+      "label": "睿智六类班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智七类",
+      "name": "7类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "7类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "7类",
+      "label": "睿智七类班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智八类",
+      "name": "8类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "8类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "8类",
+      "label": "睿智八类班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智九类一",
+      "name": "9类1班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "9类1"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "9类1",
+      "label": "睿智九类一班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智九类二",
+      "name": "9类2班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "9类2"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "9类2",
+      "label": "睿智九类二班主任",
+      "ut": 1797303675657
+    },
+    {
+      "u": "睿智十类",
+      "name": "10类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "10类"
+      ],
+      "createdAt": "2026-12-15 11:01",
+      "cls": "10类",
+      "label": "睿智十类班主任",
+      "ut": 1797303675657
     }
   ],
   "deletedUsers": [
@@ -1315,6 +1536,121 @@
       "defaultKey": "sk-vurvtuogykryurxlqtjrudlprrxfzgiygnxzqkdotooaltba"
     },
     "teachers": {
+      "龙泉周景辉": {
+        "mode": "self",
+        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
+        "share": ""
+      },
+      "龙泉颜立营": {
+        "mode": "self",
+        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
+        "share": ""
+      },
+      "龙泉吴恩乐": {
+        "mode": "self",
+        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
+        "share": ""
+      },
+      "龙泉陈莹哲": {
+        "mode": "self",
+        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
+        "share": ""
+      },
+      "龙泉杜翠花": {
+        "mode": "self",
+        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
+        "share": ""
+      },
+      "龙泉张迪楠": {
+        "mode": "self",
+        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
+        "share": ""
+      },
+      "龙泉王玄烨": {
+        "mode": "self",
+        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
+        "share": ""
+      },
+      "龙泉杜得京": {
+        "mode": "self",
+        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
+        "share": ""
+      },
+      "龙泉徐静娜": {
+        "mode": "self",
+        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
+        "share": ""
+      },
+      "龙泉尹雅蕾": {
+        "mode": "self",
+        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
+        "share": ""
+      },
+      "龙泉贾晓迈": {
+        "mode": "self",
+        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
+        "share": ""
+      },
+      "龙泉王敏婕": {
+        "mode": "self",
+        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
+        "share": ""
+      },
+      "龙泉李欣茹": {
+        "mode": "self",
+        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
+        "share": ""
+      },
+      "龙泉张洁": {
+        "mode": "self",
+        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
+        "share": ""
+      },
+      "龙泉杜佳雯": {
+        "mode": "self",
+        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
+        "share": ""
+      },
+      "龙泉赵晓亚": {
+        "mode": "self",
+        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
+        "share": ""
+      },
+      "龙泉丁然": {
+        "mode": "self",
+        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
+        "share": ""
+      },
+      "龙泉曹广汉": {
+        "mode": "self",
+        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
+        "share": ""
+      },
+      "龙泉周红": {
+        "mode": "self",
+        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
+        "share": ""
+      },
+      "睿智胡龙雪": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "睿智杨世霖": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "星耀崔秀芬": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
+      "星耀郄丽娟": {
+        "mode": "disabled",
+        "key": "",
+        "share": ""
+      },
       "zhoujinghui": {
         "mode": "self",
         "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
@@ -1408,121 +1744,6 @@
       "zhouhong": {
         "mode": "self",
         "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
-      "龙泉周景辉": {
-        "mode": "self",
-        "key": "sk-ejgbfrnzozqljizeyrbkxnocvylgcnsvwurgfpitwxfhbqpc",
-        "share": ""
-      },
-      "龙泉颜立营": {
-        "mode": "self",
-        "key": "sk-kskxgizfmjghldmiapdelqocunrhcissbtbshjsjkosusjbc",
-        "share": ""
-      },
-      "龙泉吴恩乐": {
-        "mode": "self",
-        "key": "sk-wftfqgkuivuadcxowxbqpryuwhwdlgkkslvexgomlwczlvyg",
-        "share": ""
-      },
-      "龙泉陈莹哲": {
-        "mode": "self",
-        "key": "sk-oytokbugzvqcozzdiafhrztquxvspdytbhpwcwpcvynmhkwk",
-        "share": ""
-      },
-      "龙泉杜翠花": {
-        "mode": "self",
-        "key": "sk-itiaabkvanernjveknntbbukatnlddontsuadrtbzvhbnxrp",
-        "share": ""
-      },
-      "龙泉张迪楠": {
-        "mode": "self",
-        "key": "sk-escbustmaypsmjwsqbyycypeimzimgnblhfpxtxywghwwprg",
-        "share": ""
-      },
-      "龙泉王玄烨": {
-        "mode": "self",
-        "key": "sk-rhxbeeomnxqebbqezqvbjcvbwczakanbvvwfhgeyyeioowhm",
-        "share": ""
-      },
-      "龙泉杜得京": {
-        "mode": "self",
-        "key": "sk-gvacydisvsaculszqdgeyfsqtyjjnzksszhpbzexjyblynvh",
-        "share": ""
-      },
-      "龙泉徐静娜": {
-        "mode": "self",
-        "key": "sk-rqgjttkzdmxveqdiybnjkjrjwzuyaoebodmxhikdbabokujf",
-        "share": ""
-      },
-      "龙泉尹雅蕾": {
-        "mode": "self",
-        "key": "sk-ilxoouwobhdshqtshgbrmqwoqcecefoqmsbynsuqsonmygqx",
-        "share": ""
-      },
-      "龙泉贾晓迈": {
-        "mode": "self",
-        "key": "sk-bpzxgoekpthvkereibqohndngpjkhmmdurgzoihcqulhvfke",
-        "share": ""
-      },
-      "龙泉王敏婕": {
-        "mode": "self",
-        "key": "sk-chfpxaoslrkitriignaisjklyxnnmoqtasgdvgmnauqigsrj",
-        "share": ""
-      },
-      "龙泉李欣茹": {
-        "mode": "self",
-        "key": "sk-btfklyhfqntzdygryvreqovojgddpkmsovgnogmbtoviqyuv",
-        "share": ""
-      },
-      "龙泉张洁": {
-        "mode": "self",
-        "key": "sk-gzvvtgyeqvqcczlsonhtpljamboqmchnbigcgiecuklynutn",
-        "share": ""
-      },
-      "龙泉杜佳雯": {
-        "mode": "self",
-        "key": "sk-hltcortfuhaamszaqdcxematobxxadbgfwzrlrspgutqddvl",
-        "share": ""
-      },
-      "龙泉赵晓亚": {
-        "mode": "self",
-        "key": "sk-qcwfzyxhldxcsocrdjxffyvcdysdtybnyduoogtoolvzqjbp",
-        "share": ""
-      },
-      "龙泉丁然": {
-        "mode": "self",
-        "key": "sk-keijnslgrdiubpxkeyfibqoomgdnfguzfhgpkejsmwpprgbu",
-        "share": ""
-      },
-      "龙泉周红": {
-        "mode": "self",
-        "key": "sk-kezvlsmsxemfpcivoxtuxycslcsgklujnbwhvbuqltafgzre",
-        "share": ""
-      },
-      "龙泉曹广汉": {
-        "mode": "self",
-        "key": "sk-avlwdqqkftdynkgakhlsonuworfmsimhranxnkhklxrfmdlo",
-        "share": ""
-      },
-      "睿智胡龙雪": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
-      "睿智杨世霖": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
-      "星耀崔秀芬": {
-        "mode": "disabled",
-        "key": "",
-        "share": ""
-      },
-      "星耀郄丽娟": {
-        "mode": "disabled",
-        "key": "",
         "share": ""
       },
       "龙泉同步审计乙": {
