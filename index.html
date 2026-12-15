@@ -495,6 +495,16 @@ function latestSaturdayExam(exams, sat) {
   return null;
 }
 
+/* 考试名归一：同一场考试在不同工作表里可能写成「12.12周测」「12月12日周测」「11月21周测」 */
+function normalizeExamName(name) {
+  const s = String(name == null ? '' : name).trim().replace(/[（(]\s*最新\s*[)）]/g, '').trim();
+  if (!s) return s;
+  const m = s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日?/);
+  if (!m) return s;
+  const rest = s.replace(/\d{1,2}\s*月\s*\d{1,2}\s*日?/, '').replace(/[（(]\s*[)）]/g, '').trim();
+  return m[1] + '.' + m[2] + (rest || '周测');
+}
+
 /* 轻量统计：只取班级数、考试名、学生数、满分变动情况 */
 function analyzeWorkbook(wb) {
   const res = { classes: [], exams: [], students: 0, subjects: new Set(), markChanges: 0 };
@@ -529,7 +539,7 @@ function analyzeWorkbook(wb) {
       for (let i = 1; i < rows.length; i++) {
         const row = rows[i] || [];
         const name = String(row[0] ?? '').trim();
-        const exam = String(row[1] ?? '').trim();
+        const exam = normalizeExamName(String(row[1] ?? '').trim());
         if (!name || !exam) continue;
         examSet.add(exam); n++;
         subs.forEach(h => note(exam, baseSubject(h), extractFM(h)));
@@ -538,11 +548,19 @@ function analyzeWorkbook(wb) {
     } else {
       /* 横向：第 1 行是考试名（合并单元格只在首列有值），第 2 行是科目 */
       const row0 = rows[0] || [], row1 = rows[1] || [];
+      const head = v => String(v == null ? '' : v).trim();
+      /* 有的表把考试名写在左上角（跨列合并），从第 2 列起找不到名字，需要回退用它 */
+      let globalExam = '';
+      for (let c = row0.length - 1; c >= 0; c--) {
+        const v = head(row0[c]);
+        if (v && !/^(考号|姓名)$/.test(v)) { globalExam = v; break; }
+      }
       let curExam = null;
       for (let c = 1; c < row1.length; c++) {
-        const e = String(row0[c] ?? '').trim();
-        const s = String(row1[c] ?? '').trim();
-        if (e) { curExam = e; examSet.add(e); }
+        const e = head(row0[c]);
+        const s = head(row1[c]);
+        if (e) { curExam = normalizeExamName(e); examSet.add(curExam); }
+        else if (s && !curExam && globalExam) { curExam = normalizeExamName(globalExam); examSet.add(curExam); }
         if (s && curExam) { res.subjects.add(baseSubject(s)); note(curExam, baseSubject(s), extractFM(s)); }
       }
       let n = 0;
@@ -588,7 +606,12 @@ function analyzeWorkbook(wb) {
     if (totalVals.size > 1) res.markChanges++;
   });
 
-  res.exams = [...examSet];
+  /* 考试按日期升序，最后一项才是最新一次（同一天不同写法已归一到一起） */
+  res.exams = [...examSet].sort((a, b) => {
+    const da = parseExamDate(a), db = parseExamDate(b);
+    const ka = da ? da.month * 100 + da.day : 0, kb = db ? db.month * 100 + db.day : 0;
+    return ka - kb;
+  });
   return res;
 }
 
@@ -609,33 +632,75 @@ function setBadge(rootKey, text, cls) {
   b.className = 'badge ' + cls;
 }
 
-async function fetchFirst(candidates) {
-  const MAX_RETRY = 2;        /* 每个 URL 最多重试 2 次（共 3 次尝试） */
-  const TIMEOUT_MS = 15000;   /* 单次请求 15 秒超时 */
-  const RETRY_DELAY = 800;    /* 重试间隔 800ms */
+/* 首页指标缓存：命中后不必重新解析 1MB 级 Excel，首屏几乎瞬时 */
+const SUM_CACHE_KEY = 'pw_home_summary_v1';
+function readSumCache() {
+  try { return JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function writeSumCache(key, val) {
+  try { const all = readSumCache(); all[key] = val; localStorage.setItem(SUM_CACHE_KEY, JSON.stringify(all)); } catch (e) { }
+}
+const satKeyNow = () => { const s = expectedSaturday(new Date()); return (s.getMonth() + 1) * 100 + s.getDate(); };
+/* 上传页写入的上传时间：比本地缓存新说明刚上传过，必须绕过缓存取最新文件 */
+async function uploadTime(campusName) {
+  try {
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 3000);
+    const res = await fetch('assets/config/upload-meta.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(tm);
+    if (!res.ok) return '';
+    const data = await res.json();
+    return (data && data[campusName] && data[campusName].time) || '';
+  } catch (e) { return ''; }
+}
+/* 把缓存里的统计结果直接铺到卡片上，不用等网络 */
+function applySummary(c, s) {
+  const sat = expectedSaturday(new Date());
+  const wrap = $('m-' + c.key);
+  const kl = wrap ? wrap.querySelector('[data-kl="updateLabel"]') : null;
+  if (kl) kl.textContent = satLabel(sat) + ' 周测';
+  setMetric(c.key, 'classes', s.classCount + ' 个');
+  setMetric(c.key, 'exams', s.examCount + ' 次');
+  setMetric(c.key, 'latest', s.latest || '—', 'cyan');
+  if (!s.examCount) { setMetric(c.key, 'update', '暂无成绩', 'muted'); return; }
+  const upd = wrap ? wrap.querySelector('[data-k="update"]') : null;
+  setMetric(c.key, 'update', s.updateState ? '已更新' : '未更新', '');
+  if (upd) upd.style.color = s.updateState ? '#15803d' : '#b45309';
+  if (s.markChanges > 0) setBadge(c.key, s.markChanges + ' 项满分变动 · 进入页面自动对齐最高满分', 'badge-ok');
+  else if (!s.updateState) setBadge(c.key, satLabel(sat) + '周测未更新 · 点击进入', 'badge-warn');
+  else setBadge(c.key, '数据已就绪 · 点击进入', 'badge-ok');
+}
 
-  for (const url of candidates) {
-    /* 加时间戳绕过 GitHub Pages CDN 缓存 */
-    const urlWithTs = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
-    for (let attempt = 0; attempt <= MAX_RETRY; attempt++) {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-        const res = await fetch(urlWithTs, { cache: 'no-store', signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) break;  /* HTTP 404 等错误不重试，直接换下一个候选 */
-        const buf = await res.arrayBuffer();
-        return { buf, url };
-      } catch (e) {
-        clearTimeout(timer);
-        if (attempt < MAX_RETRY) {
-          await new Promise(r => setTimeout(r, RETRY_DELAY));
-          continue;  /* 网络错误/超时才重试 */
-        }
-      }
+/* 取成绩文件：候选路径并行竞速 + 浏览器缓存优先 + 仅失败时重试一次
+   速度要点：
+     1) 默认用缓存地址（cache: default），文件没变时浏览器直接命中本地缓存；
+     2) 只有「刚上传过」才带时间戳强制取最新；
+     3) 单次 8 秒超时、最多重试 1 次，不会像原来那样卡到 45 秒。 */
+async function fetchFirst(candidates, force) {
+  const MAX_RETRY = 1;
+  const TIMEOUT_MS = 8000;
+  const RETRY_DELAY = 500;
+  const tryUrl = async (url, bust) => {
+    const u = bust ? url + (url.includes('?') ? '&' : '?') + 't=' + Date.now() : url;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+      const res = await fetch(u, { cache: bust ? 'no-store' : 'default', signal: controller.signal });
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      return { buf, url, size: buf.byteLength, etag: (res.headers.get('etag') || res.headers.get('last-modified') || '') };
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
     }
-  }
-  return null;
+  };
+  const hits = await Promise.all(candidates.map(url => tryUrl(url, force)));
+  const ok = hits.filter(Boolean);
+  if (ok.length) return ok.sort((a, b) => b.size - a.size)[0];  /* 多个候选都命中时取最完整的那个 */
+  await new Promise(r => setTimeout(r, RETRY_DELAY));
+  const again = await Promise.all(candidates.map(url => tryUrl(url, true)));
+  return again.filter(Boolean)[0] || null;
 }
 
 /* 把「上一周周六周测是否已更新」写进卡片第 4 项指标 */
@@ -660,14 +725,28 @@ function renderUpdateMetric(key, exams) {
 }
 
 async function loadCampus(c) {
-  const hit = await fetchFirst(c.candidates);
+  const satNow = satKeyNow();
+  const prev = readSumCache()[c.key];
+  /* 先用上次结果秒出，避免首屏一片「—」 */
+  if (prev && prev.classCount && prev.satKey === satNow) applySummary(c, prev);
+
+  const metaTime = await uploadTime(c.name);
+  const force = !!(prev && prev.classCount && metaTime && (!prev.metaTime || metaTime > prev.metaTime));
+
+  const hit = await fetchFirst(c.candidates, force);
   if (!hit) {
+    if (prev && prev.classCount) return prev;   /* 网络失败时保留缓存展示，不把卡片清空 */
     setBadge(c.key, '未找到成绩文件', 'badge-warn');
     setMetric(c.key, 'classes', '—', 'muted');
     setMetric(c.key, 'exams', '—', 'muted');
     setMetric(c.key, 'latest', '—', 'muted');
     renderUpdateMetric(c.key, null);
     return null;
+  }
+  /* 文件指纹没变 → 沿用上次解析结果，省掉整表解析 */
+  if (!force && prev && prev.classCount && prev.satKey === satNow && prev.etag && prev.etag === hit.etag) {
+    writeSumCache(c.key, Object.assign({}, prev, { t: Date.now(), metaTime: metaTime || prev.metaTime }));
+    return prev;
   }
   let info;
   try {
@@ -692,6 +771,11 @@ async function loadCampus(c) {
   } else {
     setBadge(c.key, '数据已就绪 · 点击进入', 'badge-ok');
   }
+  writeSumCache(c.key, {
+    classCount: info.classes.length, examCount: info.exams.length, latest: latest,
+    markChanges: info.markChanges, updateState: upd === true ? 1 : 0,
+    satKey: satNow, etag: hit.etag || '', size: hit.size || 0, metaTime: metaTime || '', t: Date.now()
+  });
   return info;
 }
 

@@ -1534,6 +1534,11 @@ function setScore(cls, name, exam, scores, no) {
 }
 /* 科目强制排序：按指定顺序排列，未在列表中的科目放最后（按拼音） */
 const SUBJECT_FIXED_ORDER = ['总分','语文','数学','英语','物理','化学','生物','历史','地理','政治','信息技术','美术','职测总分'];
+/* 考试按日期升序：同一天的不同写法已归一，顺序按「月.日」排，最后一项才是最新 */
+function sortExams() {
+  const key = e => { const m = String(e || '').match(/(\d{1,2})[.\-/月](\d{1,2})/); return m ? parseInt(m[1], 10) * 100 + parseInt(m[2], 10) : 0; };
+  state.examList.sort((a, b) => key(a) - key(b));
+}
 function sortSubjects() {
   const orderMap = new Map(SUBJECT_FIXED_ORDER.map((s, i) => [s, i]));
   const fallback = SUBJECT_FIXED_ORDER.length;
@@ -6197,6 +6202,7 @@ async function handleFileUpload(event) {
       }
     }
     sortSubjects();
+    sortExams();
     snapshotRaw();
     rebuildScores();
     finishLoad(files.length > 1 ? files.length + ' 个文件' : files[0].name);
