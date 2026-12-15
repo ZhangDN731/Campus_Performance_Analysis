@@ -10102,9 +10102,9 @@
       "name": "魏馨雨格",
       "campus": "星耀校区",
       "cls": "5类",
-      "status": "在读",
+      "status": "作废",
       "enrollDate": "2026-12-09",
-      "lastChange": "2026-12-09",
+      "lastChange": "2026-12-15",
       "remark": ""
     },
     {
@@ -29498,6 +29498,21 @@
       "newCls": "5类",
       "oldNo": "2702050128",
       "newNo": "2702050128",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "在读→作废；退学",
+      "related": ""
+    },
+    {
+      "id": "2702050146",
+      "date": "2026-12-15",
+      "type": "状态变更",
+      "oldCampus": "星耀校区",
+      "oldCls": "5类",
+      "newCampus": "星耀校区",
+      "newCls": "5类",
+      "oldNo": "2702050146",
+      "newNo": "2702050146",
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→作废；退学",
