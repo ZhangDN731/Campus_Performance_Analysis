@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15 10:17",
+  "updatedAt": "2026-12-15 10:28",
   "users": [
     {
       "u": "admin",
@@ -49,14 +49,15 @@
       "role": "dean",
       "subject": "",
       "campus": "睿智校区",
-      "pwd": "123456",
-      "defaultPwd": true,
+      "pwd": "sxjy123",
+      "defaultPwd": false,
       "status": "active",
       "classes": [],
       "createdAt": "预置账号",
       "label": "睿智校区教务",
       "file": "27届睿智周测成绩.xlsx",
-      "targetFile": "data/targets/睿智校区目标.xlsx"
+      "targetFile": "data/targets/睿智校区目标.xlsx",
+      "ut": 1797301696061
     },
     {
       "u": "langfang",
