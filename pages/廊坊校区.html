@@ -1024,8 +1024,8 @@ html,body{min-width:1024px}
 /* ============ 统一校区配置（唯一随校区变化的字段，改这里即可） ============ */
 const CAMPUS_CONFIG = {
   name: '廊坊校区',
-  dataFile: "",
-  dataCandidates: [],
+  dataFile: '../data/27届廊坊周测成绩.xlsx',
+  dataCandidates: ['../data/27届廊坊周测成绩.xlsx','../data/27届廊坊周测成绩.xls'],
   /* 学习目标：目标院校表由 GitHub 托管，仅 admin 可上传到该路径 */
   targetPath: 'data/targets/廊坊校区目标.xlsx'
 };
@@ -6963,7 +6963,12 @@ function loadEmbeddedGrade() {
   }
 }
 
-/* 自动加载：按候选文件名依次尝试，便于以后换文件名或放进 data/ 目录 */
+/* 自动加载：候选文件并行竞速 + 缓存优先 + 上传版本比对
+   速度策略：
+     1) 先读 upload-meta.json（约 300 字节）拿到本校区的上传时间；
+     2) 与上次成功加载记录的版本一致 → 直接用浏览器 HTTP 缓存，重复访问秒开；
+     3) 版本不一致或首次 → 带上时间戳强制取最新文件，避免看到旧数据；
+     4) 网络失败才回退内嵌成绩。 */
 function autoLoadData() {
   const cands = (CAMPUS_CONFIG.dataCandidates && CAMPUS_CONFIG.dataCandidates.length)
     ? CAMPUS_CONFIG.dataCandidates : [CAMPUS_CONFIG.dataFile].filter(Boolean);
@@ -6977,66 +6982,132 @@ function autoLoadData() {
     return;
   }
 
-  let i = 0;
-  let retryCount = 0;
-  const MAX_RETRY = 2;        /* 每个 URL 最多重试 2 次（共 3 次尝试） */
-  const TIMEOUT_MS = 15000;   /* 单次请求 15 秒超时 */
-  const RETRY_DELAY = 800;    /* 重试间隔 800ms */
+  const TIMEOUT_MS = 8000;   /* 单次请求 8 秒超时：失败要快，别让用户干等 */
+  const MAX_RETRY = 1;       /* 网络抖动只重试 1 次 */
+  const RETRY_DELAY = 600;
+  const VER_KEY = 'pw_grade_ver_' + CAMPUS_CONFIG.name;
+  const FILE_KEY = 'pw_grade_file_' + CAMPUS_CONFIG.name;
 
-  const tryNext = () => {
-    if (i >= cands.length) {
+  const mem = {
+    get: function (k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* 单个 URL 抓取：超时 + 一次重试 */
+  function grab(url, useTs) {
+    const u = url + (useTs ? (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() : '');
+    let tries = 0;
+    const once = function () {
+      return new Promise(function (resolve) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+        fetch(u, { cache: useTs ? 'no-store' : 'no-cache', signal: controller.signal })
+          .then(function (res) {
+            clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.arrayBuffer();
+          })
+          .then(function (buf) { resolve({ buf: buf, url: url }); })
+          .catch(function () {
+            clearTimeout(timer);
+            if (tries++ < MAX_RETRY) setTimeout(function () { once().then(resolve); }, RETRY_DELAY);
+            else resolve(null);
+          });
+      });
+    };
+    return once();
+  }
+
+  /* 同轮候选并行竞速：谁先成功用谁，避免串行逐个等 */
+  function race(list, useTs) {
+    return new Promise(function (resolve) {
+      if (!list.length) { resolve(null); return; }
+      let pending = list.length, done = false;
+      list.forEach(function (url) {
+        grab(url, useTs).then(function (hit) {
+          pending--;
+          if (!done && hit) { done = true; resolve(hit); }
+          else if (pending === 0 && !done) resolve(null);
+        });
+      });
+    });
+  }
+
+  /* 上传记录时间（几百字节），用于判断浏览器缓存是否已过期 */
+  function metaVersion() {
+    return new Promise(function (resolve) {
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, 3000);
+      fetch('../assets/config/upload-meta.json?t=' + Date.now(), { cache: 'no-store', signal: controller.signal })
+        .then(function (res) { clearTimeout(timer); if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (j) {
+          const rec = j && j[CAMPUS_CONFIG.name];
+          resolve(rec && rec.time ? String(rec.time) : null);
+        })
+        .catch(function () { clearTimeout(timer); resolve(null); });
+    });
+  }
+
+  async function consume(hit) {
+    try {
+      showLoading('正在解析成绩数据...');
+      await new Promise(function (r) { setTimeout(r, 16); });   /* 让「解析中」遮罩先画出来 */
+      const wb = XLSX.read(new Uint8Array(hit.buf), { type: 'array' });
+      resetAll();
+      ingestWorkbook(wb);
+      LAST_WORKBOOK = wb;
+      hideLoading();
+      finishLoad(hit.url.split('/').pop());
+    } catch (err) {
       hideLoading();
       if (loadEmbeddedGrade()) return;
-      setLoadStatus('未找到「' + CAMPUS_CONFIG.dataFile + '」，请手动上传', false);
-      $('alignStatus').textContent = '';
-      renderTabs();
-      $('contentArea').innerHTML = emptyTip(
-        '未能加载成绩文件 ' + esc(CAMPUS_CONFIG.dataFile) +
-        '。<br>可能原因：文件尚未部署、网络波动或 CDN 缓存未刷新。' +
-        '<br><br><button onclick="autoLoadData()" style="padding:8px 20px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">重新尝试加载</button>' +
-        '　或点击右上角「上传 Excel」手动选择文件。');
+      setLoadStatus('成绩文件解析失败', false);
+      $('contentArea').innerHTML = emptyTip('成绩文件解析失败：' + esc(err.message) +
+        '<br>请点击右上角「上传 Excel」重新选择文件。');
+    }
+  }
+
+  (async function () {
+    setLoadStatus('正在加载成绩…');
+    const ver = await metaVersion();
+    const cachedVer = mem.get(VER_KEY);
+    const cachedFile = mem.get(FILE_KEY);
+    /* 上传记录没变且上次就用的这个文件 → 走浏览器缓存，基本秒开 */
+    if (ver && cachedVer === ver && cachedFile && cands.indexOf(cachedFile) >= 0) {
+      const fast = await grab(cachedFile, false);
+      if (fast) { await consume(fast); return; }
+    }
+    let hit;
+    if (ver) {
+      /* 上传记录里有本校区且版本变了/首次：强制取最新文件，避免看到旧数据 */
+      setLoadStatus('正在获取最新成绩…');
+      hit = await race(cands, true);
+      if (!hit) hit = await race(cands, false);
+    } else {
+      /* 没有上传记录（记录被覆盖或从未上传）：走条件请求，文件没变时只回 304，同样很快 */
+      setLoadStatus('正在加载成绩…');
+      hit = await race(cands, false);
+    }
+    if (hit) {
+      mem.set(VER_KEY, ver || ('local:' + Date.now()));
+      mem.set(FILE_KEY, hit.url);
+      await consume(hit);
       return;
     }
-    const url = cands[i];
-    /* 加时间戳绕过 GitHub Pages CDN 缓存，确保刚上传的文件能立即取到 */
-    const urlWithTs = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
-    setLoadStatus('正在加载（' + (i + 1) + '/' + cands.length + '）' + (retryCount ? '· 第' + (retryCount + 1) + '次重试' : '') + '…');
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-    fetch(urlWithTs, { cache: 'no-store', signal: controller.signal })
-      .then(res => {
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.arrayBuffer();
-      })
-      .then(buf => {
-        showLoading('正在解析成绩数据...');
-        const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-        resetAll();
-        ingestWorkbook(wb);
-        LAST_WORKBOOK = wb;
-        hideLoading();
-        finishLoad(url.split('/').pop());
-      })
-      .catch(err => {
-        clearTimeout(timer);
-        const isNetError = err.name === 'AbortError' || !err.message || !err.message.startsWith('HTTP');
-        if (isNetError && retryCount < MAX_RETRY) {
-          /* 超时或网络错误才重试；HTTP 404 说明文件不存在，不重试 */
-          retryCount++;
-          setTimeout(tryNext, RETRY_DELAY);
-        } else {
-          retryCount = 0;
-          i++;
-          tryNext();
-        }
-      });
-  };
-  setLoadStatus('正在尝试自动加载…');
-  tryNext();
+    hideLoading();
+    if (loadEmbeddedGrade()) return;
+    setLoadStatus('未找到「' + CAMPUS_CONFIG.dataFile + '」，请手动上传', false);
+    const as = $('alignStatus');
+    if (as) as.textContent = '';
+    renderTabs();
+    $('contentArea').innerHTML = emptyTip(
+      '未能加载成绩文件 ' + esc(CAMPUS_CONFIG.dataFile) +
+      '。<br>可能原因：文件尚未部署、网络波动或 CDN 缓存未刷新。' +
+      '<br><br><button onclick="autoLoadData()" style="padding:8px 20px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">重新尝试加载</button>' +
+      '　或点击右上角「上传 Excel」手动选择文件。');
+  })();
 }
+
 
 const colorPool = [
   {border:'#4f46e5',bg:'rgba(79,70,229,.12)'},
