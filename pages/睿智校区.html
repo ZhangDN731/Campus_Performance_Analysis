@@ -1426,7 +1426,7 @@ function parseVertical(rows, className, layout) {
     const row = rows[i];
     if (!row || row.length < start + 1) continue;
     const name = String(row[layout.nameCol] ?? '').trim();
-    const exam = String(row[1] ?? '').trim();
+    const exam = normalizeExamName(String(row[1] ?? '').trim());
     if (!name || !exam) continue;
     const no = layout.noCol >= 0 ? String(row[layout.noCol] ?? '').trim() : '';
     registerExam(exam);
@@ -1444,18 +1444,37 @@ function parseVertical(rows, className, layout) {
 function parseHorizontal(rows, className, layout) {
   const row0 = rows[0] || [], row1 = rows[1] || [];
   const startCol = layout.startCol;
-  const groups = [];
-  let cur = null;
-  for (let c = startCol; c < row1.length; c++) {
-    const examName = String(row0[c] ?? '').trim();
-    const subName = String(row1[c] ?? '').trim();
-    if (examName) {
-      if (cur && cur.subjects.length) groups.push(cur);
-      cur = { exam: examName, subjects: [], start: c };
-    }
-    if (cur && subName) cur.subjects.push(subName);
+  const cell = (row, c) => String((row && row[c] != null) ? row[c] : '').trim();
+  /* 考试名有两种写法：多考试并排时写在分组首列；单考试时只写在左上角（跨列合并）。
+     后者若仍从 startCol 起找 examName 会全部落空，整张表被丢弃（廊坊 2类~10类就是这样丢的），
+     因此这里先定位所有考试名单元格，必要时回退成「整表同一次考试」。 */
+  const marks = [];
+  for (let c = 0; c < Math.max(row0.length, row1.length); c++) {
+    const v = cell(row0, c);
+    if (v && !/^(考号|姓名)$/.test(v)) marks.push({ c: c, v: v });
   }
-  if (cur && cur.subjects.length) groups.push(cur);
+  const groups = [];
+  const wholeSheet = examName => {
+    const subjects = [];
+    for (let c = startCol; c < row1.length; c++) { const s = cell(row1, c); if (s) subjects.push(s); }
+    if (subjects.length) groups.push({ exam: normalizeExamName(examName), subjects: subjects, start: startCol });
+  };
+  if (marks.length === 1 && marks[0].c < startCol) {
+    wholeSheet(marks[0].v);
+  } else {
+    let cur = null;
+    for (let c = startCol; c < row1.length; c++) {
+      const examName = cell(row0, c);
+      const subName = cell(row1, c);
+      if (examName) {
+        if (cur && cur.subjects.length) groups.push(cur);
+        cur = { exam: normalizeExamName(examName), subjects: [], start: c };
+      }
+      if (cur && subName) cur.subjects.push(subName);
+    }
+    if (cur && cur.subjects.length) groups.push(cur);
+    if (!groups.length && marks.length) wholeSheet(marks[0].v);
+  }
   if (!groups.length) return;
   groups.forEach(g => g.subjects.forEach(registerSubject));
   for (let r = 2; r < rows.length; r++) {
@@ -1478,7 +1497,17 @@ function parseHorizontal(rows, className, layout) {
     });
   }
 }
-const registerExam = e => { if (e && !state.examList.includes(e)) state.examList.push(e); };
+/* 考试名归一：同一场考试在工作表里可能写成「12.12周测」「12月12日周测」「12月12日周测（最新）」
+   等多种形式，如果不去重会被当成多次考试，这里统一成「月.日+类型」。 */
+function normalizeExamName(name) {
+  const s = String(name == null ? '' : name).trim().replace(/[（(]\s*最新\s*[)）]/g, '').trim();
+  if (!s) return s;
+  const m = s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日?/);
+  if (!m) return s;
+  const rest = s.replace(/\d{1,2}\s*月\s*\d{1,2}\s*日?/, '').replace(/[（(]\s*[)）]/g, '').trim();
+  return m[1] + '.' + m[2] + (rest || '周测');
+}
+const registerExam = e => { const n = normalizeExamName(e); if (n && !state.examList.includes(n)) state.examList.push(n); };
 function registerSubject(orig) {
   if (!orig) return;
   const b = normalizeSubjectKey(orig);
