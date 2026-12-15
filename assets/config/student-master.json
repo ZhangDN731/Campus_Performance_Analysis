@@ -10113,9 +10113,9 @@
       "name": "刘紫佳",
       "campus": "星耀校区",
       "cls": "4类",
-      "status": "在读",
+      "status": "作废",
       "enrollDate": "2026-12-09",
-      "lastChange": "2026-12-09",
+      "lastChange": "2026-12-15",
       "remark": ""
     },
     {
@@ -29587,6 +29587,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→休学；休学",
+      "related": ""
+    },
+    {
+      "id": "2702040144",
+      "date": "2026-12-15",
+      "type": "状态变更",
+      "oldCampus": "星耀校区",
+      "oldCls": "4类",
+      "newCampus": "星耀校区",
+      "newCls": "4类",
+      "oldNo": "2702040144",
+      "newNo": "2702040144",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "在读→作废；退学",
       "related": ""
     }
   ]
