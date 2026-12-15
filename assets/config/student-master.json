@@ -10161,6 +10161,17 @@
       "enrollDate": "2026-12-14",
       "lastChange": "2026-12-14",
       "remark": ""
+    },
+    {
+      "id": "2702020138",
+      "no": "2702020138",
+      "name": "徐新锐",
+      "campus": "星耀校区",
+      "cls": "2类1",
+      "status": "在读",
+      "enrollDate": "2026-12-15",
+      "lastChange": "2026-12-15",
+      "remark": ""
     }
   ],
   "history": [
@@ -29391,6 +29402,21 @@
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→作废；10.29退学",
+      "related": ""
+    },
+    {
+      "id": "2702020138",
+      "date": "2026-12-15",
+      "type": "新增",
+      "oldCampus": "星耀校区",
+      "oldCls": "2类1",
+      "newCampus": "星耀校区",
+      "newCls": "2类1",
+      "oldNo": "",
+      "newNo": "2702020138",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "学生管理新增并自动赋号",
       "related": ""
     }
   ]
