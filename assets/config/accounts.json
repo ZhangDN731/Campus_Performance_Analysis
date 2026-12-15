@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15 17:34",
+  "updatedAt": "2026-12-15 18:02",
   "users": [
     {
       "u": "admin",
@@ -1390,6 +1390,23 @@
       "cls": "10类",
       "label": "睿智十类班主任",
       "ut": 1797303675657
+    },
+    {
+      "u": "睿智十一类",
+      "name": "11类班主任",
+      "role": "homeroom",
+      "subject": "",
+      "campus": "睿智校区",
+      "pwd": "123456",
+      "defaultPwd": true,
+      "status": "active",
+      "classes": [
+        "11类"
+      ],
+      "createdAt": "2026-12-15 18:02",
+      "cls": "11类",
+      "label": "睿智十一类班主任",
+      "ut": 1797328960590
     }
   ],
   "deletedUsers": [
