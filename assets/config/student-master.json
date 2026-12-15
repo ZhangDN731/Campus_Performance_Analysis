@@ -9332,9 +9332,9 @@
       "name": "张若凡",
       "campus": "星耀校区",
       "cls": "9类1",
-      "status": "在读",
+      "status": "休学",
       "enrollDate": "",
-      "lastChange": "2026-11-28",
+      "lastChange": "2026-12-15",
       "remark": "首次赋号（原表无考号）"
     },
     {
@@ -29569,6 +29569,21 @@
       "newCls": "9类1",
       "oldNo": "2702090103",
       "newNo": "2702090103",
+      "applicant": "星耀校区教务",
+      "approver": "",
+      "reason": "在读→休学；休学",
+      "related": ""
+    },
+    {
+      "id": "2702090107",
+      "date": "2026-12-15",
+      "type": "状态变更",
+      "oldCampus": "星耀校区",
+      "oldCls": "9类1",
+      "newCampus": "星耀校区",
+      "newCls": "9类1",
+      "oldNo": "2702090107",
+      "newNo": "2702090107",
       "applicant": "星耀校区教务",
       "approver": "",
       "reason": "在读→休学；休学",
