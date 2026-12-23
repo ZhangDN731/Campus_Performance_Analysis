@@ -1514,7 +1514,8 @@ async function doUpload(){
     let assignedNote = '';
     if(window.StudentRegistry){
       setProgress(32, '读取学生主档…');
-      await StudentRegistry.load();
+      /* 必须从 GitHub 取最新主档（大文件走 raw），否则本地缓存已过期会在保存时误报“刚被其他人更新” */
+      await StudentRegistry.load({ fresh: true, api: true });
       hadRoster = StudentRegistry.hasCampus(campusName);
       if(!hadRoster && currentAccount.role === 'homeroom'){
         throw new Error('本校区还没有学生主档，首次上传请由教务或管理员完成，系统会统一赋号');
@@ -2546,7 +2547,7 @@ async function deanEnsureHomerooms(){
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script>window.__AUTH_HOST = 'admin';</script>
 <script src="../assets/js/roster.js?v=1"></script>
-<script src="../assets/js/student-registry.js?v=5"></script>
+<script src="../assets/js/student-registry.js?v=6"></script>
 <script src="../assets/config/ai-config.js?v=2"></script>
 <script src="../assets/js/remote-sync.js?v=2"></script>
 <script src="../assets/js/auth.js?v=14"></script>

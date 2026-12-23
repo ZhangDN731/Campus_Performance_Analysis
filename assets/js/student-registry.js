@@ -24,6 +24,7 @@
   var STATE = {
     data: null,
     sha: '',
+    baseSha: '',
     baseText: '',
     loading: null,
     loadedFrom: ''
@@ -164,13 +165,32 @@
       throw new Error('无法连接 GitHub API（' + directError + '，本地转发器也不可用），请确认 tools/github_api_proxy.py 已启动');
     }
   }
+  /* 读取仓库里的学生主档（含 sha）。
+     注意：GitHub Contents API 对超过 1MB 的文件（encoding 为 none）不再返回 content，
+     必须再以 Accept: application/vnd.github.raw 取原始内容，否则会读到空文本——
+     那会导致 load 回退到静态文件、save 时误判「主档刚被其他人更新」而永远保存失败。 */
   async function apiGetMaster() {
     if (!CFG.token) throw new Error('未配置 GitHub Token');
-    var res = await apiFetch('/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH + '?ref=' + CFG.branch + '&t=' + Date.now());
+    var apiPath = '/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + MASTER_PATH;
+    var res = await apiFetch(apiPath + '?ref=' + CFG.branch + '&t=' + Date.now());
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('读取学生主档失败：HTTP ' + res.status);
     var j = await res.json();
-    return { sha: j.sha || '', text: b64ToUtf8(j.content || '') };
+    var sha = j.sha || '';
+    var text = j.content && j.encoding !== 'none' ? b64ToUtf8(j.content) : '';
+    if (!text) {
+      /* 大文件：同一个 contents 接口带 raw Accept 直接返回原始字节 */
+      var raw = await apiFetch(apiPath + '?ref=' + CFG.branch + '&t=' + Date.now(), {
+        headers: { 'Accept': 'application/vnd.github.raw' }
+      });
+      if (!raw.ok) throw new Error('读取学生主档失败：HTTP ' + raw.status);
+      text = await raw.text();
+      if (!text && j.download_url) {
+        var r2 = await fetch(j.download_url + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r2.ok) text = await r2.text();
+      }
+    }
+    return { sha: sha, text: text };
   }
 
   function load(opts) {
@@ -183,7 +203,7 @@
       if (opts.api === true && CFG.token) {
         try {
           var remote = await apiGetMaster();
-          if (remote) { text = remote.text; STATE.sha = remote.sha; from = 'api'; }
+          if (remote && remote.text) { text = remote.text; STATE.sha = remote.sha; STATE.baseSha = remote.sha; from = 'api'; }
         } catch (e) { /* 回退静态文件 */ }
       }
       if (!text) {
@@ -194,6 +214,7 @@
         from = 'static';
       }
       text = text.replace(/\r\n?/g, '\n');
+      if (from !== 'api') STATE.baseSha = '';   /* 静态文件可能落后于仓库，不能当作同版本 */
       STATE.data = ensureDataShape(JSON.parse(text));
       STATE.baseText = text;
       STATE.loadedFrom = from;
@@ -208,7 +229,12 @@
     if (!STATE.data) throw new Error('学生主档尚未加载');
     if (!CFG.token) throw new Error('未配置 GitHub Token，无法保存学生主档');
     var remote = await apiGetMaster();
-    if (remote && STATE.baseText && remote.text.replace(/\r\n?/g, '\n') !== STATE.baseText && !opts.force) {
+    /* 冲突判定：优先比对文件 sha（同一版本直接放行，不受换行/格式差异影响）；
+       没有 sha 时才退回到文本比对。只有「远程确实变了」才提示刷新，避免永远误报。 */
+    var remoteText = remote ? String(remote.text || '').replace(/\r\n?/g, '\n') : '';
+    var sameSha = !!(remote && STATE.baseSha && remote.sha && STATE.baseSha === remote.sha);
+    var changed = !!(remote && remoteText && STATE.baseText && remoteText !== STATE.baseText);
+    if (changed && !sameSha && !opts.force) {
       throw new Error('学生主档刚被其他人更新，请刷新页面后重试，避免考号重复');
     }
     STATE.data.updatedAt = today();
@@ -236,8 +262,17 @@
     }
     var out = await res.json();
     STATE.sha = out.content && out.content.sha ? out.content.sha : '';
+    STATE.baseSha = STATE.sha;
     STATE.baseText = serialized;
+    STATE.loadedFrom = 'api';
     saveCache(serialized);
+    /* 大文件保存后响应里可能不带 content.sha，回读一次确保下次保存用的是最新版本 */
+    if (!STATE.baseSha) {
+      try {
+        var fresh = await apiGetMaster();
+        if (fresh && fresh.sha) { STATE.sha = fresh.sha; STATE.baseSha = fresh.sha; }
+      } catch (e) { /* 下次 save 会以远程 sha 为准 */ }
+    }
     return out;
   }
 
