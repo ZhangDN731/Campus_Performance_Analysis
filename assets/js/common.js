@@ -350,49 +350,107 @@
   /* 候选下限：低于预估分 10 分以上的院校不列入 */
   var TIER_REACH = -10;
 
+  /* ---------- 大类「省内位次」：按投档分从高到低累加招生计划 ----------
+     与「河北省高职单招数据查询系统」同口径：
+     同一大类内按投档分降序（同分时计划数多的在前），第一条位次 = 其招生计划，
+     之后每条 = 前一条位次 + 本条招生计划；结果缓存，与任何排序无关。 */
+  var PLAN_RANK_CACHE = {};
+  function planRankRows(cid) {
+    if (PLAN_RANK_CACHE[cid]) return PLAN_RANK_CACHE[cid];
+    var c = global.DANZHAO_DATA_2026[cid];
+    if (!c || !c.majors) { PLAN_RANK_CACHE[cid] = []; return []; }
+    var rows = [];
+    c.majors.forEach(function (m, i) {
+      var plan = num(m['计划数']);
+      rows.push({
+        school: trim(m['院校名称']),
+        major: trim(m['专业名称']),
+        score: num(m['2026投档最低分']),
+        plan: plan == null ? 0 : plan,
+        idx: i
+      });
+    });
+    rows.sort(function (a, b) {
+      if (a.score == null && b.score == null) return b.plan - a.plan || a.idx - b.idx;
+      if (a.score == null) return 1;
+      if (b.score == null) return -1;
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.plan !== a.plan) return b.plan - a.plan;
+      return (a.school + a.major).localeCompare(b.school + b.major, 'zh');
+    });
+    var acc = 0;
+    rows.forEach(function (r) { acc += r.plan; r.rank = acc; });
+    PLAN_RANK_CACHE[cid] = rows;
+    return rows;
+  }
+
+  /* 按省内位次找最接近的一条院校专业（同距时公办优先，其次投档分更高者） */
+  function nearestSchoolByRank(cid, rank) {
+    if (rank == null) return null;
+    var rows = planRankRows(cid);
+    if (!rows.length) return null;
+    var c = global.DANZHAO_DATA_2026[cid];
+    var natureMap = {};
+    if (c && c.schools) c.schools.forEach(function (s) { natureMap[s['院校名称']] = trim(s['办学性质']); });
+    var bestD = null, pool = [];
+    rows.forEach(function (r) {
+      if (r.score == null || r.rank == null) return;
+      var d = Math.abs(r.rank - rank);
+      if (bestD == null || d < bestD - 1e-9) { bestD = d; pool = [r]; }
+      else if (Math.abs(d - bestD) < 1e-9) pool.push(r);
+    });
+    if (!pool.length) return null;
+    var pub = pool.filter(function (r) { return (natureMap[r.school] || '').indexOf('公办') >= 0; });
+    var chosen = (pub.length ? pub : pool).slice().sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.rank - b.rank;
+    })[0];
+    return {
+      name: chosen.school,
+      major: chosen.major,
+      minScore: chosen.score,
+      rank: chosen.rank,
+      plan: chosen.plan,
+      nature: natureMap[chosen.school] || ''
+    };
+  }
+
   /* ---------- 学生升学投影 ----------
      输入：cid, classRank(所选范围排名), n(范围参与排名人数),
            totalScore(当前总分, 原始满分), totalMax(本次考试满分)
-     两条口径各算一遍，最终位次取中间（平均）：
-       口径① 排名等比放大：班/大类排名 ÷ 人数 × 全省 N
-       口径② 分数折算到一分一档同口径后查位次
-     候选院校内只选最接近预估分的一所：公办优先、分差绝对值最小，school 即该院校。 */
+     预估位次 = 学生总分（按 750 分制折算）查本大类一分一档得到的累计位次；
+     再与「省内位次」（按投档分降序累加招生计划）逐条比较，
+     取位次最接近的一条院校专业作为“可达院校”。
+     排名口径 R_rank 仍保留，仅在没有总分时兜底。 */
   function buildProjection(cid, classRank, n, totalScore, totalMax) {
     var N = totalPopulation(cid);
-    var yy = global.DANZHAO_DATA_2026[cid] && global.DANZHAO_DATA_2026[cid].yifenyidang;
-    var yfdMax = null;
-    (yy || []).forEach(function (r) {
-      var s = num(r['分数']);
-      if (s != null && (yfdMax == null || s > yfdMax)) yfdMax = s;
-    });
+    var c = global.DANZHAO_DATA_2026[cid];
 
-    /* 口径①：排名等比放大 */
+    /* 口径①：排名等比放大（无总分时兜底） */
     var R_rank = (classRank && n) ? Math.ceil(classRank / n * N) : null;
 
-    /* 口径②：分数按满分折算到一分一档同口径，再查位次 */
+    /* 口径②：总分折算到 750 分制后查一分一档 */
     var convertedScore = null;
     if (totalScore != null) {
-      if (totalMax && totalMax > 0 && yfdMax && Math.abs(totalMax - yfdMax) > 1) {
-        convertedScore = Math.round(totalScore * yfdMax / totalMax);
+      if (totalMax && totalMax > 0 && Math.abs(totalMax - 750) > 1) {
+        convertedScore = Math.round(totalScore * 750 / totalMax);
       } else {
         convertedScore = totalScore;
       }
     }
     var R_score = convertedScore != null ? rankAtScore(cid, convertedScore) : null;
 
-    /* 取中间：两条口径位次平均（四舍五入）；缺一条则用另一条 */
-    var validR = [R_rank, R_score].filter(function (x) { return x != null; });
-    var R = validR.length ? Math.round(validR.reduce(function (a, b) { return a + b; }, 0) / validR.length) : null;
-    var projectedScore = R != null ? scoreAtRank(cid, R) : null;
+    /* 预估位次：一分一档位次为准 */
+    var R = R_score != null ? R_score : R_rank;
+    var projectedScore = convertedScore != null ? convertedScore : (R != null ? scoreAtRank(cid, R) : null);
 
     var list = schoolMinScoreList(cid);
-    var c = global.DANZHAO_DATA_2026[cid];
 
     /* 院校办学性质映射（公办 / 民办） */
     var natureMap = {};
     if (c) c.schools.forEach(function (s) { natureMap[s['院校名称']] = trim(s['办学性质']); });
 
-    /* 逐校计算分差（低于预估分 10 分以上不列入候选） */
+    /* 分数口径候选：仅用于「是否达到公办/民办线」的统计 */
     var matches = [];
     list.forEach(function (x) {
       if (projectedScore == null) return;
@@ -407,15 +465,8 @@
       });
     });
 
-    /* 只选最接近预估分的一所：公办优先，分差绝对值最小 */
-    function pickBest() {
-      if (!matches.length) return null;
-      var pub = matches.filter(function (m) { return m.nature === '公办'; });
-      var pool = (pub.length ? pub : matches).slice();
-      pool.sort(function (a, b) { return Math.abs(a.gap) - Math.abs(b.gap); });
-      return pool[0];
-    }
-    var best = pickBest();
+    /* 位次口径：与省内位次最接近的一条院校专业 */
+    var rankMatch = nearestSchoolByRank(cid, R);
 
     var reachablePublic = matches.some(function (x) { return x.nature === '公办'; });
     var reachablePrivate = matches.some(function (x) { return x.nature === '民办'; });
@@ -433,12 +484,15 @@
       matches: matches,
       reachablePublic: reachablePublic,
       reachablePrivate: reachablePrivate,
-      school: best ? {
-        name: best.name,
-        minScore: best.minScore,
-        rank: best.rank,
-        nature: best.nature,
-        gap: best.gap
+      school: rankMatch ? {
+        name: rankMatch.name,
+        major: rankMatch.major,
+        minScore: rankMatch.minScore,
+        rank: rankMatch.rank,
+        plan: rankMatch.plan,
+        nature: rankMatch.nature,
+        gap: (projectedScore != null && rankMatch.minScore != null)
+          ? Math.round((projectedScore - rankMatch.minScore) * 10) / 10 : null
       } : null,
       lowest: lowest ? {
         name: lowest.name,
@@ -466,6 +520,8 @@
     buildSchoolInfo: buildSchoolInfo,
     resolveSchool: resolveSchool,
     schoolMinScoreList: schoolMinScoreList,
+    planRankRows: planRankRows,
+    nearestSchoolByRank: nearestSchoolByRank,
     buildProjection: buildProjection
   };
 

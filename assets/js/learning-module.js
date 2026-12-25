@@ -385,8 +385,8 @@
         '<th class="lm-rank">大类排名</th><th class="lm-class-col">班级</th><th class="lm-name">姓名</th>' +
         keys.map(function (k) { return '<th>' + esc(k) + '</th>'; }).join('') +
         '<th>目标院校</th><th>目标分</th>' +
-        '<th title="排名口径与分数口径两条结果取平均后的全省位次">预估位次</th>' +
-        '<th>可达院校</th><th>可达分</th><th>可达位次</th>' +
+        '<th title="本次总分（折合 750 分制）查本大类一分一档得到的全省位次">预估位次</th>' +
+        '<th>可达院校</th><th>可达分</th><th title="院校专业的省内位次：按大类投档分从高到低累加招生计划得到">可达位次</th>' +
         '</tr></thead>';
 
       var tbody = '<tbody>' + rows.map(function (r) {
@@ -409,8 +409,11 @@
         var reachCells;
         if (p && p.school) {
           var sc = p.school;
+          var scTitle = sc.name + (sc.major ? ' · ' + sc.major : '') +
+            '（省内位次 ' + (sc.rank != null ? sc.rank : '—') +
+            '，招生计划 ' + (sc.plan != null ? sc.plan : '—') + '）';
           reachCells =
-            '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(sc.name) + '" title="' + esc(sc.name) + '">' + esc(sc.name) + '</span></td>' +
+            '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(sc.name) + '" title="' + esc(scTitle) + '">' + esc(sc.name) + '</span></td>' +
             '<td>' + sc.minScore + '</td><td>' + (sc.rank != null ? sc.rank : '—') + '</td>';
         } else {
           reachCells = '<td><span class="lm-muted-cell">' + (p && p.lowest ? '未达线' : '—') + '</span></td><td>—</td><td>—</td>';
@@ -763,16 +766,19 @@
         return head + '<div class="lm-mini-note">本次考试缺少总分，暂无法推算。</div>';
       }
       var note = '<div class="lm-gap-row">' +
-        '预估全省位次按两条口径各算一遍再取平均：排名口径（大类第 <b>' + mRank + ' / ' + mN + '</b> 名 × 全省 ' + proj.N + ' 人）≈ 第 <b>' + (proj.R_rank != null ? proj.R_rank : '—') + '</b> 位；' +
-        '分数口径（折合分约 ' + (proj.projectedScore != null ? proj.projectedScore : '—') + ' 分）查表 ≈ 第 <b>' + (proj.R_score != null ? proj.R_score : '—') + '</b> 位；' +
-        '两条口径取平均后最终约为第 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位。</div>';
+        '预估全省位次：本次总分折合 750 分制约 <b>' + (proj.convertedScore != null ? proj.convertedScore : '—') + '</b> 分，' +
+        '查本大类一分一档得第 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位；' +
+        '再与该大类各院校专业的「省内位次」（按投档分从高到低累加招生计划）逐条比较，' +
+        '取位次最接近 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位的一条（同距时公办优先）。</div>';
 
       function matchLine(m) {
         return '<div class="lm-school-line">' +
-          '<span class="lm-sl-name lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(m.name) + '">' + esc(m.name) + '</span> ' +
+          '<span class="lm-sl-name lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(m.name) + '">' + esc(m.name) + '</span>' +
+          (m.major ? '<span class="lm-major-tag">' + esc(m.major) + '</span>' : '') +
           '<span class="lm-sl-nums">' +
             '<div class="lm-num-chip violet"><b>' + m.minScore + '</b><span>最低录取分</span></div>' +
-            '<div class="lm-num-chip"><b>' + (m.rank != null ? m.rank : '—') + '</b><span>累计位次</span></div>' +
+            '<div class="lm-num-chip"><b>' + (m.rank != null ? m.rank : '—') + '</b><span>省内位次</span></div>' +
+            '<div class="lm-num-chip"><b>' + (m.plan != null ? m.plan : '—') + '</b><span>招生计划</span></div>' +
           '</span></div>';
       }
 
@@ -787,7 +793,7 @@
         body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线，继续努力。</div>';
       }
       return head + note + body +
-        '<div class="lm-gap-row">取与预估折合分最接近的一所院校；分差 = 预估折合分 − 院校最低投档分；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
+        '<div class="lm-gap-row">可达院校取「省内位次」与预估位次最接近的一条院校专业，同距时公办优先；分差 = 预估总分 − 该专业最低投档分；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
     }
 
     function adviceBlock(classObj, exam, examIdx, student, d, stats) {
@@ -1050,9 +1056,9 @@
           '<div class="lm-card lm-filter-card">' +
             '<div class="lm-filter-head">' +
               '<div class="lm-data-status" id="lmDataStatus">正在加载数据…</div>' +
-              '<div class="lm-calc-note" title="① 排名口径：大类排名 ÷ 大类参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次；③ 两条口径取平均为最终预估位次；④ 取与预估折合分最接近的一所院校，公办优先。">' +
+              '<div class="lm-calc-note" title="① 预估位次：本次总分折合 750 分制后，查本大类一分一档表得到的累计位次；② 可达院校：把预估位次与「河北省高职单招数据查询系统」按大类投档分从高到低累加招生计划得到的「省内位次」逐条比较，取最接近的一条院校专业；③ 两条位次距离相同时公办优先。">' +
                 '<b>预估逻辑</b>' +
-                '<span>排名口径与分数口径各算一遍再取平均；取与预估分最接近的一所院校，公办优先。</span>' +
+                '<span>预估位次＝总分查本大类一分一档；可达院校＝与省内位次（计划累计）最接近的一所，同距公办优先。</span>' +
               '</div>' +
               '<div class="lm-search-box" style="flex:1;max-width:320px">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +

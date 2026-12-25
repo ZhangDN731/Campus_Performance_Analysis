@@ -809,13 +809,13 @@
         var rk = p.R == null ? '—' : p.R;
         return '<td class="l">' +
           '<span class="tag ' + nature + '">' + esc(sc.nature || '—') + '</span> ' + esc(sc.name) +
-          '<br><span class="muted">最低 ' + sc.minScore + ' 分 / 第 ' + (sc.rank || '—') + ' 位</span>' +
+          '<br><span class="muted">最低 ' + sc.minScore + ' 分 / 省内位次 ' + (sc.rank || '—') + (sc.major ? ' / ' + esc(sc.major) : '') + '</span>' +
           '<br><span class="muted">预估位次 第 ' + rk + ' 位</span></td>';
       } });
     });
     var wrapG = 'goals-grid-' + (state.ctx || 'j');
     pendingGrids.push({ wrapId: wrapG, cols: colsG, rows: rowsG, sortKey: 'goals-' + (state.ctx || 'j') });
-    var methodNote = '计算方法：预估位次按两条口径各算一遍再取平均——① 排名口径：参考排名 ÷ 参考人数 × 该类别总人数；② 分数口径：折合分查一分一档表得到位次。两条口径取平均后反查预估分，取与预估折合分最接近的一所院校（公办优先）。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。') + ' 排序：总分由高到低；总分相同依次按非语文、数学科目总分、语文、数学由高到低。';
+    var methodNote = '计算方法：预估位次＝本次总分（按 750 分制折算）查本大类一分一档得到的累计位次；可达院校＝把预估位次与各院校专业的「省内位次」（按大类投档分从高到低累加招生计划）逐条比较，取最接近的一条（同距时公办优先）。' + (state.ctx === 'joint' ? '联合查询按总排名折合，快速查询按班级排名折合。' : '本表按班级排名折合。') + ' 排序：总分由高到低；总分相同依次按非语文、数学科目总分、语文、数学由高到低。';
     return picker + chipsHtml + '<div id="' + wrapG + '"></div>' +
       '<div class="note">' + methodNote + '</div>';
   }

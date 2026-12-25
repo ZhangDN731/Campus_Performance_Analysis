@@ -302,7 +302,7 @@ const COLUMNS = {
     {key:'学制',label:'学制'},
     {key:'学费',label:'学费'},
     {key:'投档分',label:'投档分',score:true},
-    {key:'省内位次',label:'省内位次'},
+    {key:'省内位次',label:'省内位次',title:'按大类内投档分从高到低累加招生计划：第一条位次=其招生计划，之后每条=前一条位次+本条招生计划；数值固定，不随表格排序变化'},
   ],
   scoreLines: [
     {key:'院校名称',label:'院校名称',link:true},
@@ -473,8 +473,38 @@ function refreshMoreMenuActive(){
 }
 
 /* ============ 综合数据 ============ */
+/* 省内位次（计划累计口径，全站统一规则）：
+   ① 同一大类内，按投档分从高到低排序（同分时招生计划多的在前，再按院校名）；
+   ② 第一条（分数最高的院校专业）的位次 = 自己的招生计划；
+   ③ 之后每一条 = 前一条的位次 + 本条的招生计划；
+   ④ 该值在数据装载时一次算好并固化在行数据里，表格排序、筛选、翻页都不会改变它。 */
+function computePlanRanks(rows, planKey, scoreKey){
+  const order = rows.slice().sort((a, b) => {
+    const sa = parseFloat(a[scoreKey]);
+    const sb = parseFloat(b[scoreKey]);
+    const na = isNaN(sa), nb = isNaN(sb);
+    const pa = parseInt(a[planKey], 10) || 0;
+    const pb = parseInt(b[planKey], 10) || 0;
+    if(na && nb) return pb - pa;
+    if(na) return 1;
+    if(nb) return -1;
+    if(sb !== sa) return sb - sa;
+    if(pb !== pa) return pb - pa;
+    return String(a['院校名称'] + a['专业名称']).localeCompare(String(b['院校名称'] + b['专业名称']), 'zh');
+  });
+  let acc = 0;
+  order.forEach(r => {
+    acc += parseInt(r[planKey], 10) || 0;
+    r['省内位次'] = acc;
+  });
+  rows.forEach(r => {
+    if(r['省内位次'] === undefined) r['省内位次'] = '—';
+  });
+  return rows;
+}
+
 function buildComprehensiveData(catId){
-  const map = {};
+  const out = [];
   const cats = catId === 'all' ? Object.values(DATA) : [DATA[catId]];
   const addrMap = {};
   cats.forEach(cat => {
@@ -494,16 +524,19 @@ function buildComprehensiveData(catId){
       const key = s['院校名称'] + '||' + s['专业名称'];
       scoreMap[key] = s['录取投档分'];
     });
+    const seen = {};
+    const rows = [];
     cat.plans.forEach(plan => {
       const school = plan['院校名称'];
       const major = plan['专业名称'];
-      const key = school + '||' + major + '||' + cat.id;
-      if(map[key]) return;
+      const key = school + '||' + major;
+      if(seen[key]) return;
+      seen[key] = true;
       const schoolInfo = schoolMap[school] || {};
-      const rawScore = scoreMap[school + '||' + major];
+      const rawScore = scoreMap[key];
       const scoreNum = parseFloat(rawScore);
       const hasNumScore = !isNaN(scoreNum);
-      map[key] = {
+      rows.push({
         '院校名称': school,
         '专业名称': major,
         '考试类': cat.name,
@@ -514,11 +547,16 @@ function buildComprehensiveData(catId){
         '学制': plan['学制'],
         '学费': plan['学费(元/年)'],
         '投档分': hasNumScore ? scoreNum : (rawScore || '—'),
-        '省内位次': hasNumScore ? (getRankFromYifenyidang(cat.id, scoreNum) || '—') : '—',
-      };
+        '省内位次': '—',
+        '_score': hasNumScore ? scoreNum : '',
+        '_plan': parseInt(plan['计划数'], 10) || 0,
+      });
     });
+    /* 只在本大类内部排序累加，结果与大类外的数据、与表格排序完全无关 */
+    computePlanRanks(rows, '_plan', '_score');
+    rows.forEach(r => { delete r._score; delete r._plan; out.push(r); });
   });
-  return Object.values(map);
+  return out;
 }
 
 function getMergedData(type){
@@ -742,7 +780,13 @@ function getFilteredData(data){
     result.sort((a,b) => {
       let va = a[sortKey], vb = b[sortKey];
       const na = parseFloat(va), nb = parseFloat(vb);
-      if(!isNaN(na) && !isNaN(nb)) return sortAsc ? na - nb : nb - na;
+      if(!isNaN(na) && !isNaN(nb)){
+        if(na !== nb) return sortAsc ? na - nb : nb - na;
+        /* 同分时按省内位次（计划累计）升序，保证位次列始终单调可读 */
+        const ra = parseFloat(a['省内位次']), rb = parseFloat(b['省内位次']);
+        if(!isNaN(ra) && !isNaN(rb) && ra !== rb) return ra - rb;
+        return 0;
+      }
       return sortAsc ? String(va).localeCompare(String(vb),'zh') : String(vb).localeCompare(String(va),'zh');
     });
   }
@@ -771,7 +815,7 @@ function renderTable(){
   thead.innerHTML = '<tr>' + cols.map(c => {
     const sorted = sortKey === c.key ? ' sorted' : '';
     const icon = sortKey === c.key ? (sortAsc ? '▲' : '▼') : '⇅';
-    return '<th data-key="'+c.key+'">'+c.label+'<span class="sort-icon">'+icon+'</span></th>';
+    return '<th data-key="'+c.key+'"'+(c.title ? ' title="'+c.title+'"' : '')+'>'+c.label+'<span class="sort-icon">'+icon+'</span></th>';
   }).join('') + '</tr>';
   thead.querySelectorAll('th').forEach(th => th.onclick = () => {
     const key = th.dataset.key;

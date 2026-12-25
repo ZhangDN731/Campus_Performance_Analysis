@@ -257,6 +257,7 @@ table.lm-data .lm-muted-cell{ color:var(--lm-ink-faint); }
 .lm-school-line{ display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap; }
 .lm-school-line .lm-sl-name{ font-size:16.5px;font-weight:700;cursor:pointer; }
 .lm-school-line .lm-sl-name:hover{ text-decoration:underline; }
+.lm-school-line .lm-major-tag{ font-size:12px;font-weight:600;color:var(--lm-ink-soft);background:#f1f5f9;border:1px solid var(--lm-line);border-radius:8px;padding:3px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .lm-school-line .lm-sl-nums{ margin-left:auto;display:flex;gap:10px;flex-wrap:wrap; }
 .lm-num-chip{ border:1px solid var(--lm-line);border-radius:10px;padding:6px 12px;background:#fbfcff;text-align:center;min-width:86px; }
 .lm-num-chip b{ display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2; }

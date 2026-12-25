@@ -862,6 +862,15 @@ table.data-table td.grid-empty{height:110px;color:var(--text-muted);font-size:.9
 
 .seat-batch-empty { font-size: 13px; color: #64748b; padding: 8px 0; }
 
+/* ===== F12 目标最低分达线对比：达标率变化与平均分差值配色 ===== */
+.f12-diff{display:inline-block;padding:2px 7px;border-radius:6px;font-weight:800;font-size:.8rem;line-height:1.4;font-variant-numeric:tabular-nums}
+.f12-diff.pos{color:#15803d;background:rgba(220,252,231,.9)}
+.f12-diff.neg{color:#b91c1c;background:rgba(254,226,226,.9)}
+.f12-diff.flat{color:var(--text-muted);background:rgba(241,245,249,.9)}
+.f12-tag{display:inline-block;padding:1px 6px;border-radius:5px;font-weight:700;font-size:.74rem}
+.f12-tag.up,.f12-tag.pos{color:#15803d;background:rgba(220,252,231,.9)}
+.f12-tag.down,.f12-tag.neg{color:#b91c1c;background:rgba(254,226,226,.9)}
+
 @media print{
   body::before,#particleCanvas{display:none!important}
   .topbar{position:static}
@@ -1040,6 +1049,7 @@ const TOP_TABS = [
     pages: [
       { id: 'f6',  label: '周测达标率' },
       { id: 'f7',  label: '总分四线达标率' },
+      { id: 'f12', label: '目标最低分达线对比' },
       { id: 'f5',  label: '历次平均分汇总' },
       { id: 'f3a', label: '全班单科成绩汇总' },
       { id: 'f1a', label: '个人成绩变化' },
@@ -1076,7 +1086,7 @@ const PAGE_NAMES = {
   f2a: '班级整体趋势', f2b: '多班三分对比',
   f3a: '全班单科成绩汇总', f3b: '单科进退步榜',
   f4a: '全班成绩图',
-  f5: '历次平均分汇总', f6: '周测达标率', f7: '总分四线达标率', f8: '单科分析报告', f9: '多班级批量成绩分析报告', f10: '座位表写成绩', f11: '指定范围名单导出',
+  f5: '历次平均分汇总', f6: '周测达标率', f7: '总分四线达标率', f12: '目标最低分达线对比', f8: '单科分析报告', f9: '多班级批量成绩分析报告', f10: '座位表写成绩', f11: '指定范围名单导出',
   goals: '预估学习目标'
 };
 
@@ -1123,7 +1133,7 @@ window.renderGoals = renderGoals;
 const sortState = {
   classTable:{col:-1,asc:true}, rank:{col:-1,asc:true}, stability:{col:-1,asc:true},
   progress:{col:-1,asc:true}, seg:{col:-1,asc:true}, rate:{col:-1,asc:true}, detail:{col:-1,asc:true},
-  f7line:{col:-1,asc:true}, f7linePlus:{col:-1,asc:true}
+  f7line:{col:-1,asc:true}, f7linePlus:{col:-1,asc:true}, f12:{col:-1,asc:true}
 };
 
 const $ = id => document.getElementById(id);
@@ -2923,6 +2933,206 @@ function drawF7() {
 
   renderGridTable(leadingCols.concat(buildLineCols(false)), rows, 'f7line', baseWrap, drawF7);
   if (plusWrap) renderGridTable(leadingCols.concat(buildLineCols(true)), rows, 'f7linePlus', plusWrap, drawF7);
+}
+
+/* ============================================================
+ *  F12 目标最低分达线情况对比
+ *  —— 取「河北省高职单招数据查询系统」中各大类的最低公办分，
+ *     按各科满分占 750 分的比例折算成分科分数线：
+ *       及格分     = 该科满分 × 60%
+ *       最低达标分 = 大类最低公办分 × (该科满分 ÷ 750)
+ *       标准达标分 = (大类最低公办分 + 50) × (该科满分 ÷ 750)
+ *     分别统计每个班级各科在三档线上的达标人数与达标率，并与上一次考试同口径对比；
+ *     同时给出「实际平均分 − 分数线」的差值，用颜色区分高于 / 低于分数线。
+ * ============================================================ */
+const F12_TOTAL_BASE = 750;      /* 单招总分 750，用于折算科目占分比例 */
+const F12_PASS_PCT = 0.6;        /* 及格分 = 满分 × 60% */
+const F12_STD_ADD = 50;          /* 标准达标分 = 最低公办分 + 50 */
+
+function f12FullMark(cls, exam, sub) {
+  const info = repFullMark(cls, exam, sub);
+  const fm = info && info.value != null ? info.value : null;
+  return fm != null && fm > 0 ? fm : null;
+}
+/* 三档分数线：满分不同（如物理 105/140）时按同一口径自动缩放 */
+function f12Lines(fullMark, publicLine) {
+  const fm = Number(fullMark), line = Number(publicLine);
+  if (!(fm > 0) || !(line > 0)) return null;
+  const ratio = fm / F12_TOTAL_BASE;
+  return {
+    fullMark: fm,
+    ratio: ratio,
+    pass: Math.round(fm * F12_PASS_PCT),
+    min: Math.round(line * ratio),
+    std: Math.round((line + F12_STD_ADD) * ratio)
+  };
+}
+function renderF12(root) {
+  root.innerHTML =
+    '<div id="f12Summary"></div>' +
+    '<div class="card">' +
+      '<div class="page-title">目标最低分达线情况对比</div>' +
+      '<div class="filter-row">' +
+        '<div class="filter-group"><label>考试</label><select id="f12Exam">' +
+          state.examList.map((ex, i, a) => '<option value="' + i + '"' + (i === a.length - 1 ? ' selected' : '') + '>' + esc(ex) + (i === a.length - 1 ? '（最新）' : '') + '</option>').join('') +
+        '</select></div>' +
+        '<span class="info-text" style="white-space:normal;flex:1 1 460px;line-height:1.75">' +
+          '三档分数线按该科满分折算（单招总分按 750 计）：及格分＝满分×60%；最低达标分＝大类最低公办分×（满分÷750）；标准达标分＝（最低公办分＋50）×（满分÷750）。' +
+          '达标率＝达线人数÷参考人数；“对比”为与上一次考试同口径达标率之差，<span class="f12-tag up">绿=上升</span> <span class="f12-tag down">红=下降</span>；' +
+          '“差值”＝实际平均分−分数线，<span class="f12-tag pos">绿=高于线</span> <span class="f12-tag neg">红=低于线</span>。点击表头可排序，鼠标移到达标率上可看未达线名单' +
+        '</span>' +
+      '</div>' +
+      '<div id="f12Table"></div>' +
+    '</div>';
+  $('f12Exam').addEventListener('change', drawF12);
+  drawF12();
+}
+function drawF12() {
+  const wrap = $('f12Table');
+  const summaryWrap = $('f12Summary');
+  if (!wrap) return;
+  const fail = msg => {
+    wrap.innerHTML = '<div class="empty-hint">' + msg + '</div>';
+    if (summaryWrap) summaryWrap.innerHTML = '';
+  };
+  const examVal = $('f12Exam').value;
+  if (examVal === '' || examVal == null) { fail('请先选择考试'); return; }
+  const examIdx = parseInt(examVal, 10);
+  if (Number.isNaN(examIdx) || !state.examList[examIdx]) { fail('暂无可选考试'); return; }
+  const curExam = state.examList[examIdx];
+  const prevExam = examIdx > 0 ? state.examList[examIdx - 1] : null;
+  const classes = getGlobalClasses();
+  const subs = getGlobalSubjects().filter(sub => !isAggregate(sub));
+  if (!classes.length) { fail('请先在顶部勾选班级'); return; }
+  if (!subs.length) { fail('请先在顶部勾选科目'); return; }
+
+  const rows = [];
+  classes.forEach(cls => {
+    const type = getClassType(cls);
+    if (!type) return;
+    const publicLine = (CLASS_LINE_MAP[type] || {}).public;
+    const students = (state.classes[cls] || {}).students || {};
+    subs.forEach(sub => {
+      const lines = f12Lines(f12FullMark(cls, curExam, sub), publicLine);
+      if (!lines) return;
+      const scores = [];
+      const miss = { pass: [], min: [], std: [] };
+      for (const name in students) {
+        const v = students[name] && students[name][curExam] ? students[name][curExam][sub] : null;
+        if (typeof v !== 'number' || Number.isNaN(v)) continue;
+        scores.push(v);
+        ['pass', 'min', 'std'].forEach(k => {
+          if (v < lines[k]) miss[k].push({ name: name, value: '' + Math.round(v * 10) / 10 + ' 分' });
+        });
+      }
+      if (!scores.length) return;
+      const total = scores.length;
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / total * 10) / 10;
+      /* 上一次考试：同科目同班级同口径重算分数线，避免满分变化造成虚高/虚低 */
+      let prev = null;
+      if (prevExam) {
+        const plines = f12Lines(f12FullMark(cls, prevExam, sub), publicLine);
+        if (plines) {
+          const pv = [];
+          for (const name in students) {
+            const v = students[name] && students[name][prevExam] ? students[name][prevExam][sub] : null;
+            if (typeof v === 'number' && !Number.isNaN(v)) pv.push(v);
+          }
+          if (pv.length) {
+            prev = {
+              total: pv.length,
+              pass: pv.filter(v => v >= plines.pass).length / pv.length,
+              min: pv.filter(v => v >= plines.min).length / pv.length,
+              std: pv.filter(v => v >= plines.std).length / pv.length
+            };
+          }
+        }
+      }
+      rows.push({
+        type: type, cls: cls, sub: sub, total: total, avg: avg,
+        fullMark: lines.fullMark, ratio: lines.ratio,
+        passLine: lines.pass, minLine: lines.min, stdLine: lines.std,
+        passRate: (total - miss.pass.length) / total,
+        minRate: (total - miss.min.length) / total,
+        stdRate: (total - miss.std.length) / total,
+        missPass: miss.pass, missMin: miss.min, missStd: miss.std,
+        prev: prev
+      });
+    });
+  });
+  if (!rows.length) { fail('所选班级/科目在本次考试中没有可比对的数据（请确认班级对应大类与科目满分已标注）'); return; }
+
+  /* 综合总结：按班级汇总三档平均达标率，一行 chips 快速扫读 */
+  const groups = {};
+  rows.forEach(r => {
+    if (!groups[r.cls]) groups[r.cls] = { cls: r.cls, type: r.type, rows: [] };
+    groups[r.cls].rows.push(r);
+  });
+  const groupList = Object.values(groups).sort((a, b) => {
+    const ta = parseInt(a.type, 10), tb = parseInt(b.type, 10);
+    if (!Number.isNaN(ta) && !Number.isNaN(tb) && ta !== tb) return ta - tb;
+    return a.cls.localeCompare(b.cls, 'zh');
+  });
+  const meanOf = (list, key) => {
+    const v = list.map(r => r[key]).filter(x => x != null);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const rateClsT = v => v >= 0.8 ? 'rate-good' : v >= 0.5 ? 'rate-mid' : 'rate-low';
+  let chips = '';
+  groupList.forEach(g => {
+    const segs = [['及格', meanOf(g.rows, 'passRate')], ['最低', meanOf(g.rows, 'minRate')], ['标准', meanOf(g.rows, 'stdRate')]]
+      .map(([lb, v]) => '<span class="seg ' + (v == null ? '' : rateClsT(v)) + '">' + lb + ' ' + (v == null ? '-' : pct(v)) + '</span>').join(' · ');
+    chips += '<span class="sum-chip"><i>' + esc(g.type) + '</i><b>' + esc(classLabel(g.cls)) + '</b>' + segs + '</span>';
+  });
+  if (summaryWrap) {
+    summaryWrap.innerHTML = '<div class="analysis-panel"><div class="analysis-panel-title">综合分析总结<span class="tip">各班级三档平均达标率</span></div><div class="summary-chips">' + chips + '</div></div>';
+  }
+
+  const rateCls = v => v >= 0.8 ? 'rate-good' : v >= 0.5 ? 'rate-mid' : 'rate-low';
+  /* 与上一次考试的达标率对比（百分点），涨绿跌红 */
+  const deltaCell = (r, key) => {
+    const prevV = r.prev ? r.prev[key] : null;
+    if (prevV == null) return '<td><span class="rate-delta flat">—</span></td>';
+    const d = (r[key + 'Rate'] - prevV) * 100;
+    if (Math.abs(d) < 0.05) return '<td><span class="rate-delta flat">0.0pp</span></td>';
+    return '<td><span class="rate-delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + 'pp</span></td>';
+  };
+  /* 实际平均分与分数线的差值：高于线绿、低于线红 */
+  const diffCell = (avg, line) => {
+    const d = Math.round((avg - line) * 10) / 10;
+    if (d === 0) return '<td><span class="f12-diff flat">0</span></td>';
+    return '<td><span class="f12-diff ' + (d > 0 ? 'pos' : 'neg') + '">' + (d > 0 ? '+' : '') + d + '</span></td>';
+  };
+  const rateCell = (r, key, missList, label) => {
+    const passed = r.total - missList.length;
+    const tip = ' data-tip-title="' + esc(label + '达线 ' + passed + ' / ' + r.total + ' 人 · 未达线 ' + missList.length + ' 人') +
+      '" data-tip-items=\'' + JSON.stringify(missList.slice().sort((a, b) => a.name.localeCompare(b.name, 'zh'))).replace(/'/g, '&#39;') + '\'';
+    return '<td class="rate-cell ' + rateCls(r[key + 'Rate']) + '"' + tip + '>' + pct(r[key + 'Rate']) + '</td>';
+  };
+
+  const cols = [
+    { label: '序号', width: 56, sticky: true, sortable: false, render: (r, i) => '<td style="font-weight:700">' + (i + 1) + '</td>' },
+    { label: '大类', width: 66, sticky: true, sortable: true, getValue: r => r.type, render: r => '<td class="cell-class" style="font-weight:700">' + esc(r.type) + '</td>' },
+    { label: '班级', width: 96, sticky: true, sortable: true, getValue: r => r.cls, render: r => '<td class="cell-subject">' + esc(classLabel(r.cls)) + '</td>' },
+    { label: '科目', width: 92, sticky: true, sortable: true, getValue: r => r.sub, render: r => '<td class="cell-subject">' + esc(subjectLabel(r.sub)) + '</td>' },
+    { label: '参考人数', width: 84, sortable: true, getValue: r => r.total, render: r => '<td>' + r.total + '</td>' },
+    { label: '本次满分', width: 84, sortable: true, getValue: r => r.fullMark, render: r => '<td>' + r.fullMark + '</td>' },
+    { label: '满分占比', width: 84, sortable: true, getValue: r => r.ratio, render: r => '<td>' + (r.ratio * 100).toFixed(1) + '%</td>' },
+    { label: '实际平均分', width: 98, sortable: true, getValue: r => r.avg, render: r => '<td style="font-weight:800">' + r.avg + '</td>' }
+  ];
+  const missKeyMap = { pass: 'missPass', min: 'missMin', std: 'missStd' };
+  [
+    { key: 'pass', label: '及格分' },
+    { key: 'min', label: '最低达标分' },
+    { key: 'std', label: '标准达标分' }
+  ].forEach(g => {
+    const lineKey = g.key + 'Line';
+    cols.push({ label: g.label, width: 104, sortable: true, getValue: r => r[lineKey], render: r => '<td>' + r[lineKey] + '</td>' });
+    cols.push({ label: g.label + '达标率', width: 108, sortable: true, getValue: r => r[g.key + 'Rate'], render: r => rateCell(r, g.key, r[missKeyMap[g.key]], g.label) });
+    cols.push({ label: g.label + '·对比', width: 106, sortable: true, getValue: r => (r.prev && r.prev[g.key] != null) ? r[g.key + 'Rate'] - r.prev[g.key] : -99999, render: r => deltaCell(r, g.key) });
+    cols.push({ label: g.label + '·差值', width: 106, sortable: true, getValue: r => Math.round((r.avg - r[lineKey]) * 10) / 10, render: r => diffCell(r.avg, r[lineKey]) });
+  });
+  renderGridTable(cols, rows, 'f12', wrap, drawF12);
 }
 
 /* ============================================================
@@ -6021,6 +6231,7 @@ function dispatchPage(page, root) {
   else if (page === 'f5') renderF5(root);
   else if (page === 'f6') renderF6(root);
   else if (page === 'f7') renderF7(root);
+  else if (page === 'f12') renderF12(root);
   else if (page === 'f8') renderF8(root);
   else if (page === 'f9') renderF9(root);
   else if (page === 'f10') renderF10(root);
