@@ -25,6 +25,7 @@
     data: null,
     sha: '',
     baseSha: '',
+    baseAt: 0,
     baseText: '',
     loading: null,
     loadedFrom: ''
@@ -203,7 +204,7 @@
       if (opts.api === true && CFG.token) {
         try {
           var remote = await apiGetMaster();
-          if (remote && remote.text) { text = remote.text; STATE.sha = remote.sha; STATE.baseSha = remote.sha; from = 'api'; }
+          if (remote && remote.text) { text = remote.text; STATE.sha = remote.sha; STATE.baseSha = remote.sha; STATE.baseAt = Date.now(); from = 'api'; }
         } catch (e) { /* 回退静态文件 */ }
       }
       if (!text) {
@@ -214,7 +215,7 @@
         from = 'static';
       }
       text = text.replace(/\r\n?/g, '\n');
-      if (from !== 'api') STATE.baseSha = '';   /* 静态文件可能落后于仓库，不能当作同版本 */
+      if (from !== 'api') { STATE.baseSha = ''; STATE.baseAt = 0; }   /* 静态文件可能落后于仓库，不能当作同版本 */
       STATE.data = ensureDataShape(JSON.parse(text));
       STATE.baseText = text;
       STATE.loadedFrom = from;
@@ -228,7 +229,15 @@
     opts = opts || {};
     if (!STATE.data) throw new Error('学生主档尚未加载');
     if (!CFG.token) throw new Error('未配置 GitHub Token，无法保存学生主档');
-    var remote = await apiGetMaster();
+    /* 刚用 api 方式读过（120 秒内）的版本可以直接作为基准提交，
+       省掉一次 1.25MB 的重复下载——这是「新增学生慢」的主要耗时之一。 */
+    var recent = !!(STATE.baseSha && STATE.baseAt && (Date.now() - STATE.baseAt) < 120000 && STATE.loadedFrom === 'api');
+    var remote;
+    if (opts.skipCheck && recent) {
+      remote = { sha: STATE.baseSha, text: '' };
+    } else {
+      remote = await apiGetMaster();
+    }
     /* 冲突判定：优先比对文件 sha（同一版本直接放行，不受换行/格式差异影响）；
        没有 sha 时才退回到文本比对。只有「远程确实变了」才提示刷新，避免永远误报。 */
     var remoteText = remote ? String(remote.text || '').replace(/\r\n?/g, '\n') : '';
@@ -258,11 +267,15 @@
     if (!res.ok) {
       var err = '';
       try { err = (await res.json()).message || ''; } catch (e) {}
+      if (res.status === 409 || res.status === 422) {
+        throw new Error('学生主档刚被其他人更新，请刷新页面后重试，避免考号重复');
+      }
       throw new Error('保存学生主档失败：HTTP ' + res.status + (err ? ' ' + err : ''));
     }
     var out = await res.json();
     STATE.sha = out.content && out.content.sha ? out.content.sha : '';
     STATE.baseSha = STATE.sha;
+    STATE.baseAt = Date.now();
     STATE.baseText = serialized;
     STATE.loadedFrom = 'api';
     saveCache(serialized);
@@ -270,7 +283,7 @@
     if (!STATE.baseSha) {
       try {
         var fresh = await apiGetMaster();
-        if (fresh && fresh.sha) { STATE.sha = fresh.sha; STATE.baseSha = fresh.sha; }
+        if (fresh && fresh.sha) { STATE.sha = fresh.sha; STATE.baseSha = fresh.sha; STATE.baseAt = Date.now(); }
       } catch (e) { /* 下次 save 会以远程 sha 为准 */ }
     }
     return out;
@@ -378,8 +391,65 @@
     return s;
   }
 
-  function transferStudent(idOrNo, newCampus, newCls, opts) {
+  /* 批量新增：逐条赋号，最后统一保存一次（一次网络往返即可写入上百名学生） */
+  function addMany(list, opts) {
     opts = opts || {};
+    var added = [], failed = [];
+    (list || []).forEach(function (x, i) {
+      try {
+        var s = addStudent(x.campus, x.cls, x.name, {
+          applicant: opts.applicant || '',
+          approver: opts.approver || '',
+          reason: opts.reason || '批量新增并自动赋号',
+          remark: x.remark || opts.remark || ''
+        });
+        added.push(s);
+      } catch (e) {
+        failed.push({ line: x.line || (i + 1), name: x.name, cls: x.cls, campus: x.campus, reason: e.message });
+      }
+    });
+    return { added: added, failed: failed };
+  }
+
+  /* 解析粘贴的学生名单：
+     · 一行一个姓名
+     · 从 Excel 复制「班级  姓名」（制表符分隔）或「班级,姓名」
+     · 也支持「睿智校区  3类1  姓名」三段式
+     · 兼容带序号 / 考号列：取最后的姓名 */
+  function parseBulk(text, opts) {
+    opts = opts || {};
+    var campDefault = trim(opts.campus), clsDefault = trim(opts.cls);
+    var items = [], bad = [];
+    String(text || '').split(/\r?\n/).forEach(function (raw, i) {
+      var line = trim(raw);
+      if (!line) return;
+      var fields = line.split(/[\t,，;；、|]+|\s{2,}/).map(trim).filter(function (x) { return x !== ''; });
+      if (!fields.length) return;
+      /* 表头行整行跳过，避免把「序号 姓名」当成学生 */
+      if (fields.every(function (f) { return /^(序号|编号|排号|考号|学号|学生考号|姓名|学生姓名|名字|班级|校区)$/.test(f); })) return;
+      var campus = campDefault, cls = clsDefault;
+      if (fields.length >= 2 && /校区$/.test(fields[0])) {
+        campus = fields[0]; fields = fields.slice(1);
+        if (fields.length >= 2 && /^\d{1,2}类(\d{1,2})?$/.test(fields[0])) { cls = fields[0]; fields = fields.slice(1); }
+      } else if (fields.length >= 2 && /^\d{1,2}类(\d{1,2})?$/.test(fields[0])) {
+        cls = fields[0]; fields = fields.slice(1);
+      }
+      /* 取第一个「像中文姓名」的字段，自动跳过序号 / 考号 / 其他列 */
+      var name = '';
+      for (var k = 0; k < fields.length; k++) {
+        if (/^[\u4e00-\u9fa5·]{2,15}$/.test(fields[k])) { name = fields[k]; break; }
+      }
+      if (!name) name = fields[0];
+      if (!name) { bad.push({ line: i + 1, reason: '没有识别到姓名' }); return; }
+      if (/^(姓名|学生姓名|名字)$/.test(name)) return;   /* 表头行 */
+      if (!campus || !cls) { bad.push({ line: i + 1, name: name, reason: '缺少校区或班级' }); return; }
+      try { classParts(cls); } catch (e) { bad.push({ line: i + 1, name: name, reason: e.message }); return; }
+      items.push({ line: i + 1, campus: campus, cls: cls, name: name });
+    });
+    return { items: items, bad: bad };
+  }
+
+  function transferStudent(idOrNo, newCampus, newCls, opts) {    opts = opts || {};
     var s = findByAnyNo(idOrNo);
     if (!s) throw new Error('找不到学生：' + idOrNo);
     if (!statusActive(s.status)) throw new Error('该生当前状态为“' + s.status + '”，不能转班');
@@ -655,6 +725,8 @@
     hasCampus: hasCampus,
     hasClass: hasClass,
     addStudent: addStudent,
+    addMany: addMany,
+    parseBulk: parseBulk,
     transferStudent: transferStudent,
     setStatus: setStatus,
     assignWorkbook: assignWorkbook,

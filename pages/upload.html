@@ -2186,6 +2186,7 @@ function renderStudentPanel(){
           '</select>' +
           '<input type="text" id="stuSearch" value="' + esc2(stuUI.q) + '" placeholder="搜索姓名 / 考号 / 班级">' +
           '<button type="button" class="stu-btn-sm stu-add" onclick="stuShowAdd()">+ 新增学生</button>' +
+          '<button type="button" class="stu-btn-sm" onclick="stuShowBulk()">批量新增</button>' +
           '<button type="button" class="stu-btn-sm" onclick="stuDownloadMaster()">下载学生主档</button>' +
           '<button type="button" class="stu-btn-sm" onclick="stuRefresh()">刷新</button>' +
         '</div>' +
@@ -2306,33 +2307,58 @@ function stuModalMsg(text, type){
   el.style.color = type === 'ok' ? '#15803d' : '#b91c1c';
   el.textContent = text;
 }
+function stuAddFields(prefix, campus, cls, role){
+  const campusField = role === 'admin'
+    ? '<div class="stu-form-group"><label>校区</label><select id="' + prefix + 'Campus" onchange="stuAddCampusChanged(\'' + prefix + '\')">' +
+      stuCampusOptions().map(c => '<option value="' + esc2(c) + '"' + (campus === c ? ' selected' : '') + '>' + esc2(c.replace('校区', '')) + '</option>').join('') + '</select></div>'
+    : '<div class="stu-form-group"><label>校区</label><input type="text" value="' + esc2(String(campus).replace('校区', '')) + '" readonly></div>';
+  const clsField = role === 'homeroom'
+    ? '<div class="stu-form-group"><label>班级</label><input type="text" value="' + esc2(cls) + '" readonly></div>'
+    : '<div class="stu-form-group"><label>班级</label><input type="text" id="' + prefix + 'Cls" list="' + prefix + 'ClsList" value="' + esc2(cls) + '" placeholder="如 1类、2类1"><datalist id="' + prefix + 'ClsList">' + stuClassDatalist(campus) + '</datalist></div>';
+  return '<div class="stu-form-row">' + campusField + clsField + '</div>';
+}
 function stuShowAdd(){
   if(!currentAccount) return;
   const role = stuRole();
   const campus = role === 'admin' ? (stuUI.campus || '') : (currentAccount.campus || '');
   const cls = role === 'homeroom' ? (currentAccount.cls || '') : (stuUI.cls || '');
-  const campusField = role === 'admin'
-    ? '<div class="stu-form-group"><label>校区</label><select id="stuAddCampus" onchange="stuAddCampusChanged()">' +
-      stuCampusOptions().map(c => '<option value="' + esc2(c) + '"' + (campus === c ? ' selected' : '') + '>' + esc2(c.replace('校区', '')) + '</option>').join('') + '</select></div>'
-    : '<div class="stu-form-group"><label>校区</label><input type="text" value="' + esc2(campus.replace('校区', '')) + '" readonly></div>';
-  const clsField = role === 'homeroom'
-    ? '<div class="stu-form-group"><label>班级</label><input type="text" value="' + esc2(cls) + '" readonly></div>'
-    : '<div class="stu-form-group"><label>班级</label><input type="text" id="stuAddCls" list="stuAddClsList" value="' + esc2(cls) + '" placeholder="如 1类、2类1"><datalist id="stuAddClsList">' + stuClassDatalist(campus) + '</datalist></div>';
+  stuUI.addCount = 0;
   stuModalOpen(
     '<h3>新增学生</h3>' +
-    '<p>提交后系统按 10 位规则自动赋号，写入学生主档并同步 GitHub。不可手工指定考号，也不提供删除。</p>' +
-    '<div class="stu-form-row">' + campusField + clsField + '</div>' +
-    '<div class="stu-form-group"><label>学生姓名</label><input type="text" id="stuAddName" placeholder="请输入真实姓名" autocomplete="off"></div>' +
+    '<p>提交后系统按 10 位规则自动赋号，写入学生主档并同步 GitHub。可连续录入：每次成功会保留校区班级，直接输入下一个姓名按回车即可。</p>' +
+    stuAddFields('stuAdd', campus, cls, role) +
+    '<div class="stu-form-group"><label>学生姓名</label><input type="text" id="stuAddName" placeholder="请输入真实姓名，回车提交" autocomplete="off"></div>' +
     '<div class="stu-form-group"><label>备注（可选）</label><input type="text" id="stuAddRemark" placeholder="如 招生来源、原学校"></div>' +
     '<div class="stu-form-msg" id="stuFormMsg"></div>' +
-    '<div class="stu-modal-actions"><button type="button" class="stu-btn-sm" onclick="stuModalClose()">取消</button><button type="button" class="stu-btn-sm primary" id="stuAddSubmit" onclick="stuAddSave()">确认新增并赋号</button></div>'
+    '<div class="stu-modal-actions"><button type="button" class="stu-btn-sm" onclick="stuModalClose()">关闭</button><button type="button" class="stu-btn-sm primary" id="stuAddSubmit" onclick="stuAddSave()">确认新增并赋号</button></div>'
   );
-  const name = $('stuAddName'); if(name) name.focus();
+  const name = $('stuAddName');
+  if(name){
+    name.focus();
+    name.addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); stuAddSave(); } });
+  }
 }
-function stuAddCampusChanged(){
-  const el = $('stuAddCampus');
+function stuShowBulk(){
+  if(!currentAccount) return;
+  const role = stuRole();
+  const campus = role === 'admin' ? (stuUI.campus || '') : (currentAccount.campus || '');
+  const cls = role === 'homeroom' ? (currentAccount.cls || '') : (stuUI.cls || '');
+  stuModalOpen(
+    '<h3>批量新增学生</h3>' +
+    '<p>一行一个姓名即可；也可以直接从 Excel 复制「班级 + 姓名」两列粘贴（如 <b>3类1　张三</b>），系统自动识别序号、考号等多余列。整批只同步一次 GitHub，比逐个新增快得多。</p>' +
+    stuAddFields('stuBulk', campus, cls, role) +
+    '<div class="stu-form-group"><label>学生名单</label><textarea id="stuBulkNames" style="min-height:200px" placeholder="张三&#10;李四&#10;3类1　王五&#10;3类2,赵六"></textarea></div>' +
+    '<div class="stu-form-group"><label>备注（可选，整批统一写入）</label><input type="text" id="stuBulkRemark" placeholder="如 12月新生入学"></div>' +
+    '<div class="stu-form-msg" id="stuBulkMsg"></div>' +
+    '<div class="stu-modal-actions"><button type="button" class="stu-btn-sm" onclick="stuModalClose()">关闭</button><button type="button" class="stu-btn-sm primary" id="stuBulkSubmit" onclick="stuBulkSave()">确认批量新增并赋号</button></div>'
+  );
+  const ta = $('stuBulkNames'); if(ta) ta.focus();
+}
+function stuAddCampusChanged(prefix){
+  const pid = prefix || 'stuAdd';
+  const el = $(pid + 'Campus');
   const campus = el ? el.value : '';
-  const dl = $('stuAddClsList');
+  const dl = $(pid + 'ClsList');
   if(dl) dl.innerHTML = stuClassDatalist(campus);
 }
 async function stuAddSave(){
@@ -2355,18 +2381,87 @@ async function stuAddSave(){
       reason: '学生管理新增并自动赋号',
       remark: remark
     });
-    await StudentRegistry.save({ message: '学生管理：新增 ' + campus + ' ' + cls + ' ' + name + '（' + s.no + '）' });
+    await StudentRegistry.save({ message: '学生管理：新增 ' + campus + ' ' + cls + ' ' + name + '（' + s.no + '）', skipCheck: true });
     stuUpdateRosterCache(campus);
     stuUI.campus = campus; stuUI.cls = cls; stuUI.status = '全部'; stuUI.q = '';
-    stuModalClose();
+    stuUI.addCount = (stuUI.addCount || 0) + 1;
+    stuModalMsg('已新增 ' + name + '，考号 ' + s.no + '（本次已连续新增 ' + stuUI.addCount + ' 人）。可继续输入下一个姓名，按回车提交。', 'ok');
+    const nm = $('stuAddName'); if(nm){ nm.value = ''; nm.focus(); }
+    const rm = $('stuAddRemark'); if(rm) rm.value = '';
     renderStudentPanel();
-    setTimeout(() => alert('已新增 ' + name + '，当前考号：' + s.no + '\n已写入学生主档并同步 GitHub。'), 20);
   }catch(e){
     await StudentRegistry.load({fresh:true, api:true}).catch(() => {});
     stuModalMsg(e.message || '保存失败');
   }finally{
     stuUI.busy = false;
     const b = $('stuAddSubmit'); if(b) b.disabled = false;
+  }
+}
+function stuBulkMsg(html, type){
+  const el = $('stuBulkMsg');
+  if(!el) return;
+  el.style.color = type === 'err' ? '#b91c1c' : (type === 'ok' ? '#15803d' : '#475569');
+  el.innerHTML = html;
+}
+async function stuBulkSave(){
+  if(stuUI.busy) return;
+  const role = stuRole();
+  const campus = role === 'admin' ? ($('stuBulkCampus') ? $('stuBulkCampus').value : '') : (currentAccount.campus || '');
+  const cls = role === 'homeroom' ? (currentAccount.cls || '') : (($('stuBulkCls') ? $('stuBulkCls').value : '') || '').trim();
+  const text = $('stuBulkNames') ? $('stuBulkNames').value : '';
+  const remark = ($('stuBulkRemark') ? $('stuBulkRemark').value : '').trim();
+  if(!campus) return stuBulkMsg('请选择校区。', 'err');
+  const parsed = StudentRegistry.parseBulk(text, { campus: campus, cls: cls });
+  if(!parsed.items.length && !parsed.bad.length) return stuBulkMsg('请先粘贴或输入学生名单。', 'err');
+  if(!parsed.items.length){
+    const onlyNoCls = parsed.bad.length && parsed.bad.every(b => b.reason === '缺少校区或班级');
+    if(onlyNoCls) return stuBulkMsg('请先在上面填写班级（如 3类1）；也可以在每行名单前带上班级，如「3类1　张三」。', 'err');
+    return stuBulkMsg('没有可用行：' + parsed.bad.slice(0, 6).map(b => '第' + b.line + '行 ' + b.reason).join('；'), 'err');
+  }
+  const btn = $('stuBulkSubmit'); if(btn) btn.disabled = true;
+  stuUI.busy = true;
+  stuBulkMsg('正在读取最新学生主档…', 'info');
+  try{
+    await StudentRegistry.load({fresh:true, api:true});
+    const res = StudentRegistry.addMany(parsed.items, {
+      applicant: (currentAccount.label || currentAccount.user || ''),
+      reason: '批量新增并自动赋号',
+      remark: remark
+    });
+    if(res.added.length){
+      stuBulkMsg('已赋号 ' + res.added.length + ' 人，正在同步 GitHub…', 'info');
+      const campusSet = {};
+      res.added.forEach(s => { campusSet[s.campus] = 1; });
+      await StudentRegistry.save({
+        message: '学生批量新增 ' + res.added.length + ' 人（' + Object.keys(campusSet).join('、') + '）',
+        skipCheck: true
+      });
+      Object.keys(campusSet).forEach(c => stuUpdateRosterCache(c));
+    }
+    const fails = parsed.bad.concat(res.failed || []);
+    let html = '';
+    if(res.added.length){
+      html += '✅ 已新增 <b>' + res.added.length + '</b> 人，考号已同步 GitHub：<br>' +
+        res.added.slice(0, 10).map(s => esc2(s.name) + '（' + esc2(s.no) + '）').join('、') +
+        (res.added.length > 10 ? ' 等' : '');
+    }
+    if(fails.length){
+      html += (html ? '<br><br>' : '') + '⚠️ 跳过 <b>' + fails.length + '</b> 行：<br>' +
+        fails.slice(0, 10).map(f => '第' + f.line + '行 ' + (f.name ? esc2(f.name) + '：' : '') + esc2(f.reason)).join('<br>') +
+        (fails.length > 10 ? '<br>…等 ' + fails.length + ' 行' : '');
+    }
+    stuBulkMsg(html, res.added.length ? 'ok' : 'err');
+    if(res.added.length){
+      stuUI.campus = campus; stuUI.cls = cls || stuUI.cls; stuUI.status = '全部'; stuUI.q = '';
+      const ta = $('stuBulkNames'); if(ta) ta.value = '';
+      renderStudentPanel();
+    }
+  }catch(e){
+    stuBulkMsg((e.message || '批量新增失败') + '（已成功赋号但未写入 GitHub 的学生不会保留，请重试）', 'err');
+    await StudentRegistry.load({fresh:true, api:true}).catch(() => {});
+  }finally{
+    stuUI.busy = false;
+    const b = $('stuBulkSubmit'); if(b) b.disabled = false;
   }
 }
 function stuShowTransfer(id){
@@ -2547,7 +2642,7 @@ async function deanEnsureHomerooms(){
 <script>if(!window.XLSX){document.write('<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');}</script>
 <script>window.__AUTH_HOST = 'admin';</script>
 <script src="../assets/js/roster.js?v=1"></script>
-<script src="../assets/js/student-registry.js?v=6"></script>
+<script src="../assets/js/student-registry.js?v=7"></script>
 <script src="../assets/config/ai-config.js?v=2"></script>
 <script src="../assets/js/remote-sync.js?v=2"></script>
 <script src="../assets/js/auth.js?v=14"></script>
