@@ -108,10 +108,10 @@
   }
 
   /* 页签分组：核心分析（含预估学习目标）/ 报表处理组 / 拓展分析 */
-  const PAGES_CORE = ['f6', 'f7', 'f5', 'f3a', 'f1a', 'goals'];
+  const PAGES_CORE = ['f6', 'f7', 'f12', 'f5', 'f3a', 'f1a', 'goals'];
   const PAGES_REPORT = ['f8', 'f9', 'f10', 'f11'];
   const PAGES_EXTRA = ['f2a', 'f2b', 'f3b', 'f4a'];
-  const PAGES_GUEST = ['f6', 'f7', 'f5', 'f3a', 'f1a'];
+  const PAGES_GUEST = ['f6', 'f7', 'f12', 'f5', 'f3a', 'f1a'];
   const PAGES_HOMEROOM = PAGES_CORE.concat(PAGES_EXTRA);
   const PAGES_TEACHER = PAGES_CORE.concat(PAGES_REPORT, PAGES_EXTRA);
   const PAGES_BASE = PAGES_GUEST;
