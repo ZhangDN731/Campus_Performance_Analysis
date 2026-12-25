@@ -269,7 +269,9 @@
     for (var i = 0; i < rows.length; i++) {
       if (rows[i].s <= score) return rows[i].n;
     }
-    return rows[rows.length - 1].n;
+    /* 分数低于一分一档表的最低分段：表里没有该分数段，位次应视为未知，
+       不能拿末行的累计人数顶替（否则所有低分都会被算成同一个位次并错配到最低分院校） */
+    return null;
   }
 
   /* 累计位次 → 分数（找累计人数 ≥ rank 的第一行） */
@@ -384,8 +386,13 @@
     return rows;
   }
 
-  /* 按省内位次找最接近的一条院校专业（同距时公办优先，其次投档分更高者） */
-  function nearestSchoolByRank(cid, rank) {
+  /* 按「院校专业的投档位次」找最接近的一条院校专业。
+     说明：学生侧用的是「考生位次」（总分查一分一档得到的累计人数），
+     所以院校侧也必须换算成考生口径——即该专业投档最低分在同一张一分一档表里的
+     累计人数（行业内称「投档位次」），两者才可比。
+     「省内位次」（按投档分从高到低累加招生计划）是名额口径，数量级与考生位次不同，
+     直接相减会把学生系统性地压低到低分院校，仅作参考展示，不参与匹配。 */
+  function nearestSchoolByRank(cid, rank, preferScore) {
     if (rank == null) return null;
     var rows = planRankRows(cid);
     if (!rows.length) return null;
@@ -394,22 +401,33 @@
     if (c && c.schools) c.schools.forEach(function (s) { natureMap[s['院校名称']] = trim(s['办学性质']); });
     var bestD = null, pool = [];
     rows.forEach(function (r) {
-      if (r.score == null || r.rank == null) return;
-      var d = Math.abs(r.rank - rank);
+      if (r.score == null) return;
+      var kr = rankAtScore(cid, r.score);
+      if (kr == null) return;
+      var d = Math.abs(kr - rank);
       if (bestD == null || d < bestD - 1e-9) { bestD = d; pool = [r]; }
       else if (Math.abs(d - bestD) < 1e-9) pool.push(r);
     });
     if (!pool.length) return null;
+    /* 顶端一段一分一档很稀疏（如 9 类表首 629 分累计 52 人），多个院校会落成同一个投档位次；
+       此时优先取投档分不高于考生分的院校（避免“够不上还推荐”），仍再优先公办 */
+    var asc = false;
+    if (preferScore != null) {
+      var under = pool.filter(function (r) { return r.score <= preferScore; });
+      if (under.length) pool = under;
+      else asc = true;   /* 连最低投档分都高于考生分：取该池里最低分的院校，把差距说得最小 */
+    }
     var pub = pool.filter(function (r) { return (natureMap[r.school] || '').indexOf('公办') >= 0; });
     var chosen = (pub.length ? pub : pool).slice().sort(function (a, b) {
-      if (b.score !== a.score) return b.score - a.score;
+      if (a.score !== b.score) return asc ? a.score - b.score : b.score - a.score;
       return a.rank - b.rank;
     })[0];
     return {
       name: chosen.school,
       major: chosen.major,
       minScore: chosen.score,
-      rank: chosen.rank,
+      rank: rankAtScore(cid, chosen.score),   /* 投档位次：与预估位次同口径 */
+      seatRank: chosen.rank,                  /* 省内位次：计划累计，仅作参考 */
       plan: chosen.plan,
       nature: natureMap[chosen.school] || ''
     };
@@ -418,9 +436,12 @@
   /* ---------- 学生升学投影 ----------
      输入：cid, classRank(所选范围排名), n(范围参与排名人数),
            totalScore(当前总分, 原始满分), totalMax(本次考试满分)
-     预估位次 = 学生总分（按 750 分制折算）查本大类一分一档得到的累计位次；
-     再与「省内位次」（按投档分降序累加招生计划）逐条比较，
-     取位次最接近的一条院校专业作为“可达院校”。
+     预估位次 = 学生总分（按 750 分制折算）查本大类一分一档得到的累计位次（考生口径）；
+     可达院校 = 把各院校专业的投档最低分查同一张一分一档表得到「投档位次」，
+     与预估位次逐条比较取最接近的一条（同距时公办优先）。
+     注意：「省内位次」（按投档分累加招生计划）的名额口径与考生位次数量级不同，
+     直接比较会系统性把学生匹配到低分院校，故只作参考展示，不参与匹配。
+     分数低于该大类最低投档分时不再给院校，直接判为未达线。
      排名口径 R_rank 仍保留，仅在没有总分时兜底。 */
   function buildProjection(cid, classRank, n, totalScore, totalMax) {
     var N = totalPopulation(cid);
@@ -440,8 +461,9 @@
     }
     var R_score = convertedScore != null ? rankAtScore(cid, convertedScore) : null;
 
-    /* 预估位次：一分一档位次为准 */
-    var R = R_score != null ? R_score : R_rank;
+    /* 预估位次：一分一档位次为准；仅当完全没有总分时才退回排名口径兜底，
+       有总分但分数低于一分一档最低分段时位次视为未知（不能拿排名口径硬折） */
+    var R = R_score != null ? R_score : (convertedScore == null ? R_rank : null);
     var projectedScore = convertedScore != null ? convertedScore : (R != null ? scoreAtRank(cid, R) : null);
 
     var list = schoolMinScoreList(cid);
@@ -465,14 +487,16 @@
       });
     });
 
-    /* 位次口径：与省内位次最接近的一条院校专业 */
-    var rankMatch = nearestSchoolByRank(cid, R);
+    var all = list.slice().sort(function (a, b) { return a.score - b.score; });
+    var lowest = all.length ? all[0] : null;
+
+    /* 位次口径：与「院校投档位次」最接近的一条院校专业（同口径可比） */
+    var rankMatch = nearestSchoolByRank(cid, R, convertedScore);
+    /* 分数低于该大类最低投档分 → 一所院校都报不上，直接判未达线，避免错配到最低分院校 */
+    if (convertedScore != null && lowest && convertedScore < lowest.score) rankMatch = null;
 
     var reachablePublic = matches.some(function (x) { return x.nature === '公办'; });
     var reachablePrivate = matches.some(function (x) { return x.nature === '民办'; });
-
-    var all = list.slice().sort(function (a, b) { return a.score - b.score; });
-    var lowest = all.length ? all[0] : null;
 
     return {
       N: N,
@@ -489,8 +513,10 @@
         major: rankMatch.major,
         minScore: rankMatch.minScore,
         rank: rankMatch.rank,
+        seatRank: rankMatch.seatRank,
         plan: rankMatch.plan,
         nature: rankMatch.nature,
+        rankGap: (R != null && rankMatch.rank != null) ? (rankMatch.rank - R) : null,
         gap: (projectedScore != null && rankMatch.minScore != null)
           ? Math.round((projectedScore - rankMatch.minScore) * 10) / 10 : null
       } : null,

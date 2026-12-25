@@ -386,7 +386,7 @@
         keys.map(function (k) { return '<th>' + esc(k) + '</th>'; }).join('') +
         '<th>目标院校</th><th>目标分</th>' +
         '<th title="本次总分（折合 750 分制）查本大类一分一档得到的全省位次">预估位次</th>' +
-        '<th>可达院校</th><th>可达分</th><th title="院校专业的省内位次：按大类投档分从高到低累加招生计划得到">可达位次</th>' +
+        '<th>可达院校</th><th>可达分</th><th title="院校投档位次：把该专业的投档最低分查本大类一分一档得到的累计位次，与预估位次同一把尺子">可达位次</th>' +
         '</tr></thead>';
 
       var tbody = '<tbody>' + rows.map(function (r) {
@@ -410,7 +410,9 @@
         if (p && p.school) {
           var sc = p.school;
           var scTitle = sc.name + (sc.major ? ' · ' + sc.major : '') +
-            '（省内位次 ' + (sc.rank != null ? sc.rank : '—') +
+            '（投档位次 ' + (sc.rank != null ? sc.rank : '—') +
+            '，投档分 ' + sc.minScore +
+            (sc.seatRank != null ? '，省内位次 ' + sc.seatRank : '') +
             '，招生计划 ' + (sc.plan != null ? sc.plan : '—') + '）';
           reachCells =
             '<td><span class="lm-school-link-cell lm-school-link" data-cid="' + esc(c.cid) + '" data-name="' + esc(sc.name) + '" title="' + esc(scTitle) + '">' + esc(sc.name) + '</span></td>' +
@@ -768,8 +770,8 @@
       var note = '<div class="lm-gap-row">' +
         '预估全省位次：本次总分折合 750 分制约 <b>' + (proj.convertedScore != null ? proj.convertedScore : '—') + '</b> 分，' +
         '查本大类一分一档得第 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位；' +
-        '再与该大类各院校专业的「省内位次」（按投档分从高到低累加招生计划）逐条比较，' +
-        '取位次最接近 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位的一条（同距时公办优先）。</div>';
+        '再把该大类每个院校专业的投档最低分也查同一张一分一档表得到<b>投档位次</b>，' +
+        '取与 <b>' + (proj.R != null ? proj.R : '—') + '</b> 位最接近的一条（同距时公办优先）。</div>';
 
       function matchLine(m) {
         return '<div class="lm-school-line">' +
@@ -777,7 +779,7 @@
           (m.major ? '<span class="lm-major-tag">' + esc(m.major) + '</span>' : '') +
           '<span class="lm-sl-nums">' +
             '<div class="lm-num-chip violet"><b>' + m.minScore + '</b><span>最低录取分</span></div>' +
-            '<div class="lm-num-chip"><b>' + (m.rank != null ? m.rank : '—') + '</b><span>省内位次</span></div>' +
+            '<div class="lm-num-chip"><b>' + (m.rank != null ? m.rank : '—') + '</b><span>投档位次</span></div>' +
             '<div class="lm-num-chip"><b>' + (m.plan != null ? m.plan : '—') + '</b><span>招生计划</span></div>' +
           '</span></div>';
       }
@@ -786,14 +788,16 @@
       if (proj.school) {
         body = matchLine(proj.school);
       } else if (proj.lowest) {
-        body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线；该类投档线最低的院校为：' +
+        body = '<div class="lm-mini-note">本次折合分低于该大类最低投档分（' + proj.lowest.minScore + ' 分），暂无可报考院校；' +
+          '投档线最低的院校为：' +
           '<span class="lm-school-link" data-cid="' + esc(classObj.cid) + '" data-name="' + esc(proj.lowest.name) + '">' + esc(proj.lowest.name) + '</span>' +
           '（' + proj.lowest.minScore + ' 分 / 第 ' + proj.lowest.rank + ' 位），继续努力。</div>';
       } else {
-        body = '<div class="lm-mini-note">当前水平暂未达到该类院校最低投档线，继续努力。</div>';
+        body = '<div class="lm-mini-note">本次成绩缺少总分或位次，暂无法推算可报考院校。</div>';
       }
       return head + note + body +
-        '<div class="lm-gap-row">可达院校取「省内位次」与预估位次最接近的一条院校专业，同距时公办优先；分差 = 预估总分 − 该专业最低投档分；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
+        '<div class="lm-gap-row">可达院校取「投档位次」与预估位次最接近的一条院校专业（同距时公办优先）；分差 = 预估总分 − 该专业投档最低分，负值表示还差几分。' +
+        '「省内位次」（按投档分累加招生计划）是名额口径，与考生位次数量级不同，仅作参考；点击院校名称可查看招生专业、学费、地址等详细信息。</div>';
     }
 
     function adviceBlock(classObj, exam, examIdx, student, d, stats) {
@@ -1056,9 +1060,9 @@
           '<div class="lm-card lm-filter-card">' +
             '<div class="lm-filter-head">' +
               '<div class="lm-data-status" id="lmDataStatus">正在加载数据…</div>' +
-              '<div class="lm-calc-note" title="① 预估位次：本次总分折合 750 分制后，查本大类一分一档表得到的累计位次；② 可达院校：把预估位次与「河北省高职单招数据查询系统」按大类投档分从高到低累加招生计划得到的「省内位次」逐条比较，取最接近的一条院校专业；③ 两条位次距离相同时公办优先。">' +
+              '<div class="lm-calc-note" title="① 预估位次：本次总分折合 750 分制后，查本大类一分一档表得到的累计位次；② 可达院校：把每个院校专业的投档最低分也查同一张一分一档表得到「投档位次」，与预估位次逐条比较，取最接近的一条；③ 位次距离相同时公办优先；④ 折合分低于该大类最低投档分时判为未达线，不再推荐院校。">' +
                 '<b>预估逻辑</b>' +
-                '<span>预估位次＝总分查本大类一分一档；可达院校＝与省内位次（计划累计）最接近的一所，同距公办优先。</span>' +
+                '<span>预估位次＝总分查本大类一分一档；可达院校＝投档位次（投档分查同一张一分一档）最接近的一所，同距公办优先。</span>' +
               '</div>' +
               '<div class="lm-search-box" style="flex:1;max-width:320px">' +
                 '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
