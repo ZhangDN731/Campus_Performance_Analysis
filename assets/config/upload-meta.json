@@ -1,10 +1,10 @@
 {
   "廊坊校区": {
-    "role": "admin",
-    "user": "admin",
-    "name": "审核员",
+    "role": "dean",
+    "user": "langfang",
+    "name": "",
     "cls": "",
-    "time": "2026-12-15 17:55"
+    "time": "2026-12-30 14:06"
   },
   "睿智校区": {
     "role": "admin",
